@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#95e2f3">
 <meta name="description" content="点按或滑动拼出六张原创海岛明信片，可保存自己的作品。">
-<title>岛屿拼豆 · 海岛与西游</title>
+<title>岛屿拼豆 · 海岛谜画</title>
 <style>:root{--ink:#204866;--blue:#008c99;--paper:#fffaf0;--shade:#e1ba85;--unit:min(92vw,54.5vh,510px);--nav:78px;color:var(--ink);background:#8ddff1;font-family:"Arial Rounded MT Bold","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-weight:700;line-height:1.35;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}body,h1,h2,h3,p{margin:0}
 body{min-height:100vh;min-height:100svh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overscroll-behavior:none}
@@ -159,6 +159,103 @@ dialog .explain{text-align:left;padding:5px 0 12px}
 @media(min-width:801px) and (max-width:995px) and (min-height:761px){:root{--unit:min(50svh,480px)}}
 @media(min-width:996px) and (min-height:620px){header{pointer-events:none}nav{pointer-events:auto}:root{--unit:min(55svh,calc(94vw - 514px),510px)}}
 
+.dock{gap:1.6%}
+.dock button{font-size:clamp(12px,3.75cqw,17px)}
+.dock svg{width:5cqw;height:5cqw}
+#badge{flex:1.77}
+#badge svg{display:none}
+#mystery{background:linear-gradient(#ff8b52,#ee5639);border-color:#fff4d2;box-shadow:0 4px #c64e32,0 7px 10px #367e9136;color:white}
+#mystery svg{color:#813627;stroke-width:2.3}
+@media(max-width:355px){.dock svg{display:none}#badge{flex:2.1}}
+@media(max-height:535px) and (orientation:landscape){.dock{width:min(36vw,270px);gap:3px}.dock button{min-width:0;font-size:clamp(10px,1.75vw,13px)}#badge{flex:2.5;letter-spacing:-.4px}}
+dialog:has(.logic){width:min(96vw,510px);max-width:none;max-height:96svh;padding:16px 14px 19px;overscroll-behavior:contain}
+dialog:has(.logic) #ttl{font-size:20px;margin:0 0 13px}
+dialog:has(.logic) #close{width:35px;height:35px;top:10px}
+.logic{--tide:#116a77;--peach:#ff862d;font-size:14px}
+.logic .levelset{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px auto}
+.levelset button{background:#f5e8ce;flex-direction:column;border-radius:16px;gap:3px;padding:9px 3px;border:2px solid transparent}
+.levelset button b{font-size:18px}
+.levelset button.done{background:#cdf3e6;color:#05635f}
+.levelset button.here{border-color:#fb8940}
+.levelset small{font-size:12px}
+.levelset i{font-size:14px;color:#af590e;font-style:normal;line-height:1.15}
+.logic .mHead,.mBtns,.mActions,.lCount{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.logic .mHead{margin-bottom:8px}
+.mHead button,.mActions button{border-radius:14px;padding:8px 12px;background:#f2e6d0;min-height:37px}
+.mHead button:first-child{background:#d5f3ed;color:var(--tide)}
+.lCount{color:#1c6273;font-size:14px}
+.lCount b{color:#a84b14}
+.logic .puzzle{display:grid;background:#f2e3ca;padding:6px;border-radius:18px;border:2px solid #efdbb8;margin:0 auto;max-width:100%;width:min(100%,max(285px,55svh));aspect-ratio:1;touch-action:none;container-type:inline-size;isolation:isolate}
+.puzzle .clue,.puzzle .corner{display:flex;align-items:center;justify-content:center;gap:.27em;background:#fffaf0;color:#234e66;font-size:clamp(12px,min(5cqw,calc(62cqw / var(--extent))),22px);border-radius:7px;margin:1px;line-height:1.06;font-family:Arial,sans-serif;font-weight:900;font-variant-numeric:tabular-nums}
+.puzzle .col{flex-direction:column;gap:0}
+.puzzle .corner{font-size:clamp(10px,3.3cqw,15px);color:#9f4812;background:none}
+.puzzle .met{background:#bfe9d9;color:#0e7369}
+.puzzle .bad{background:#b73b3b;color:white}
+.puzzle .lamp{background:#ffe875;color:#71390c}
+.puzzle .hole{position:relative;aspect-ratio:1;border-radius:16%;touch-action:none;background:radial-gradient(circle at 50% 50%,#bc9e70 0% 9%,#fff9e4 11% 15%,#fdf3de 17% 54%,#dac399 57% 61%,transparent 63%);box-shadow:inset 0 0 0 .6px #d2b989}
+.hole[data-v="1"],.hole[data-v="2"]{background:#f3e4cd}
+.hole[data-v="2"]{background:#cce8ed}
+.hole img,.mBtns img{display:block;width:98%;height:98%;pointer-events:none;-webkit-user-drag:none}
+.hole[data-v="2"] img{width:63%;height:63%}
+.hole[data-v="2"]:after{content:'×';color:white;text-shadow:0 1px 2px #11586c;position:absolute;font:bold clamp(12px,4.5cqw,23px) Arial}
+.hole.glint:after{content:'';position:absolute;inset:2px;border-radius:50%;outline:3px solid #de5b1a;box-shadow:0 0 0 5px #ffef9f}
+.hole:focus-visible{z-index:1}
+.logic #lSay{min-height:3.6em;font-size:14px;line-height:1.5;margin:6px auto;display:grid;place-items:center;color:#365b6c;padding:3px 5px;border-radius:12px}
+#lSay.warn{background:#ffe5d8;color:#9c3621}
+#lSay.tip{background:#fff0b8;color:#7b4612}
+.mBtns{gap:10px}
+.mBtns button{flex:1;min-height:46px;border:2px solid transparent;border-radius:17px;background:#f1e8d8;box-shadow:0 3px #dfc69f;font-size:16px}
+.mBtns button[aria-pressed=true]{background:#ffedc5;border-color:#ec8732;color:#873e0d;box-shadow:0 3px #e58a3d}
+.mBtns button:last-child[aria-pressed=true]{background:#d9f3fa;color:#046179;border-color:#1193ac;box-shadow:0 3px #19869e}
+.mBtns img{width:33px;height:33px}
+.mActions{margin-top:13px}
+.mActions button{flex:1;min-height:40px;padding:4px 0}
+.mActions svg{height:18px;width:18px}
+.mActions button:last-child{background:#d0f0e5;color:#116559}
+.logic .win{font-size:19px;color:#a14816;margin:4px auto 5px}
+.logic .finishArt{display:block;width:min(82%,43svh);margin:10px auto;border-radius:22px;background:#f0e1c4;border:5px solid #efcf9f;box-shadow:0 5px #d0ad7a}
+.logic .ranking{font-size:32px;color:#ffb41d;letter-spacing:4px;text-shadow:0 2px #c7631e}
+.logic .award{display:flex;margin:8px auto;background:#ffdfa1;color:#7a420d;padding:9px 15px;border-radius:15px}
+.logic .rule{display:flex;align-items:center;justify-content:center;gap:5px;margin:10px 0 13px}
+.rule i{width:27px;height:27px;background:#ecdabc;border-radius:50%;box-shadow:inset 0 2px 3px #bf9f70}
+.rule img{width:28px}
+.logic .explain p{margin:7px 0}
+@media(max-height:730px) and (orientation:portrait){
+ dialog:has(.logic){padding:12px 9px 13px}
+ dialog:has(.logic) #ttl{font-size:18px;margin-bottom:9px}
+ .logic .puzzle{width:min(100%,max(257px,calc(95svh - 237px)))}
+ .logic #lSay{font-size:13px;min-height:3.35em;margin:4px 0}
+ .mBtns button{min-height:40px;font-size:14px}
+ .mActions{margin-top:10px}.mActions button{min-height:35px}
+ .logic .mHead{margin-bottom:5px}
+}
+@media(max-height:710px) and (orientation:landscape){
+ dialog:has(.playLogic){width:min(98vw,900px);padding:9px 13px}
+ dialog:has(.playLogic) #ttl{display:none}
+ .playLogic{display:grid;grid-template-columns:min(52%,88svh) 1fr;gap:0 14px;align-items:center}
+ .playLogic .puzzle{width:100%;grid-row:1/5;grid-column:1}
+ .playLogic .mHead{padding-right:39px;margin:0}.mHead button{padding:6px 7px}
+ .playLogic .mActions{margin:0}.playLogic .mActions svg{display:none}
+ .playLogic .mBtns button{font-size:14px}.playLogic .mBtns img{width:26px;height:26px}
+}
+@media(max-height:710px) and (orientation:landscape){
+ .playLogic .mHead,.playLogic .lCount{white-space:nowrap}
+ .playLogic .mHead{gap:3px}
+ .playLogic .mHead button,.playLogic .lCount{font-size:clamp(11px,2vw,14px)}
+ .playLogic .mHead button{padding:5px}
+ .playLogic .lCount{gap:2px}
+}
+@media(max-width:580px) and (max-height:535px) and (orientation:landscape){
+ .playLogic .mHead{padding-right:32px}
+ .playLogic .mBtns button{font-size:12px}
+ .playLogic .mBtns img{width:20px;height:20px}
+ .playLogic #lSay{font-size:12px}
+}
+@media(max-height:535px) and (orientation:landscape){
+ .dock{width:min(36vw,278px)}
+ .dock #badge{flex:2.3}
+}
+
 </style>
 </head>
 <body>
@@ -191,7 +288,7 @@ dialog .explain{text-align:left;padding:5px 0 12px}
 </header>
 <main>
 <div class="station">
-<div class="dock"><button id="travel" class="raised"></button><button id="badge" class="raised"></button><button id="bag" class="raised"></button></div>
+<div class="dock"><button id="travel" class="raised"></button><button id="mystery" class="raised" aria-label="推理挑战"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.3" fill="#fffbde"/><path d="m15.5 15.5 5.5 5.5M7.9 8a2.25 2.25 0 1 1 3.5 1.9L10 11m0 2.6v.1"/></svg>挑战</button><button id="badge" class="raised"></button><button id="bag" class="raised"></button></div>
 <section class="board">
  <div class="caption"><span id="num">01</span><h2 id="name"></h2><div id="meter" role="progressbar" aria-label="落豆进度" aria-valuemin="0"><i></i></div><strong id="score"></strong></div>
  <div class="mat"><canvas id="grid" width="900" height="900" tabindex="0" aria-label="拼豆板，方向键移动，数字键选色，空格落豆"></canvas></div>
@@ -534,6 +631,194 @@ const ranks=['见习豆匠','海风学徒','寻宝行者','水晶巧匠','踏云
 const materials=['经典豆','珍珠豆','水晶豆','星辰豆'], unlocks=[0,1,3,5];
 const bonuses=['仙桃','祥云','金箍棒'];
 const prizes=['','珍珠豆','瑶池仙桃图卡','水晶豆','七彩祥云图卡','星辰豆','如意金箍棒图卡'];
+// The puzzle data contains line clues only. Every solution follows from their intersections.
+const mysteries=[["珊瑚钻",[[3],[5],[5],[3],[1],[2],[4],[5],[4],[2]]],["山峰",[[1],[3],[5],[1],[1],[1],[2],[5],[2],[1]]],["红心",[[1,1],[5],[5],[3],[1],[2],[4],[4],[4],[2]]],["海星",[[1],[1],[5],[3],[1,1],[1],[3],[4],[3],[1]]],["花朵",[[2],[1,2,1],[6],[4],[1],[2],[2],[2,1],[6],[4],[2],[2]]],["椰树",[[2,2],[7],[3],[1,1,1],[1],[1],[7],[1,1],[2,1,1],[3,2],[4,1],[3,1],[2,1,1],[1,1]]],["锚",[[1],[1,1],[1],[5],[1,1,1],[2,1,2],[5],[2],[1,2],[1,1,1],[1,5],[1,1,1],[1,2],[2]]],["风车",[[2],[2,2],[5],[1],[5],[2,2],[2],[2],[2,2],[3,1],[3],[1,3],[2,2],[2]]],["海马",[[4],[2,3],[8],[3],[3],[5],[4,2],[2,1],[3,1],[1],[1,2],[2,4],[9],[1,5,1],[4,1],[3,1],[2,3],[1]]],["海鸟",[[2],[4],[2,2],[1,2],[2,3],[8],[6],[2],[4],[3],[3],[2,1],[5],[8],[7,1],[2,2],[2,1],[1]]],["小鲸鱼",[[1],[1,1],[1],[4,1],[1,4],[2,4],[7],[3],[2],[3],[1,1,2],[1,2,2],[1,5],[4],[3],[2,1]]],["海豚",[[2],[4],[5],[2,5],[6,1],[2,2],[1],[2],[2],[4],[3,2],[2,1],[2,1],[6],[6],[3],[2],[2]]]];
+const mysteryKey='island-beads.mystery.v1';
+let lr={},logicDisk=true;
+try{lr=JSON.parse(localStorage.getItem(mysteryKey)||'{}')||{}}catch{logicDisk=false}
+const lSave=mysteries.map(([name,c],id)=>{
+ const d=lr.games?.[id],len=c.length*c.length/4;
+ const safe=s=>typeof s==='string'&&s.length===len&&/^[012]+$/.test(s);
+ return {marks:safe(d?.marks)?d.marks:'0'.repeat(len),best:[1,2,3].includes(d?.best)?d.best:0,help:!!d?.help,miss:!!d?.miss,
+ past:Array.isArray(d?.past)?d.past.filter(safe).slice(-90):[]}
+});
+let logicAt=Number.isInteger(lr.at)&&lSave[lr.at]?lr.at:0;
+const logicWins=()=>lSave.filter(x=>x.best).length;
+function lWrite(){try{localStorage.setItem(mysteryKey,JSON.stringify({at:logicAt,games:lSave}))}catch{logicDisk=false}}
+const lPalette=['','#ff9135','#23a8c1'];
+function lImage(v){return sprite(lPalette[v],skin).toDataURL()}
+function lMenu(){
+ show('海岛谜画','<div class="logic"><p>已解开 '+logicWins()+' / 12　·　★ '+lSave.reduce((a,g)=>a+g.best,0)+' / 36</p><div class="levelset"></div><p>任意选关，解开 6 题得「海岛侦探」<br>解开 12 题得「推理大师」</p><div class="actions"><button class="dialogbtn" id="lExit">返回海岛</button><button id="lNext" class="cta">继续第 '+(logicAt+1)+' 题</button></div></div>');
+ mysteries.forEach(([name,c],i)=>{
+  const g=lSave[i],n=c.length/2,b=document.createElement('button');
+  b.className=(g.best?'done ':'')+(logicAt===i?'here':'');b.dataset.level=i;
+  b.innerHTML='<b>'+two(i+1)+'</b><small>'+n+' × '+n+'　'+(i<4?'入门':i<8?'进阶':'高手')+'</small><i>'+(g.best?'★'.repeat(g.best)+'☆'.repeat(3-g.best):/[12]/.test(g.marks)?'继续':'开始')+'</i>';
+  b.onclick=()=>openLogic(i);$('.levelset').append(b)
+ });
+ $('#lExit').onclick=closeDialog;$('#lNext').onclick=()=>openLogic(logicAt)
+}
+function lRules(){
+ let a='<img alt="橙豆" src="'+lImage(1)+'">',b='<img alt="蓝豆" src="'+lImage(2)+'">';
+ show('读懂行列线索','<div class="logic"><div class="explain"><p>左边从左往右看，上边从上往下看。数字代表连续橙豆的颗数。只有橙豆计入线索。</p><div class="rule"><b>3　</b><i></i>'+a.repeat(3)+'<i></i></div><p>「3」表示恰好一段 3 颗。5 格放 3 颗，不论从哪格开始，中间格必有一颗。</p><div class="rule"><b>2 1　</b>'+a.repeat(2)+b+a+'<i></i></div><p>「2 1」表示先连放 2 颗，再放 1 颗，两段之间至少隔一格。「0」表示整行或整列都没有橙豆。</p><p>蓝豆用来标记排除格，可不放。再次点同色豆即可擦除。青色线索表示橙豆段数和长度相符，红色表示这条线已经无法满足。</p><p>所有行列都符合时自动补蓝。过关得 1 星，不使用提示再得 1 星，全程没出现红色线索再得 1 星。</p></div><div class="actions"><button class="cta" id="lGo">继续解谜</button></div></div>');
+ $('#lGo').onclick=()=>openLogic(logicAt)
+}
+const lCache=new Map();
+function possibilities(n,clue){
+ const key=n+':'+clue.join();
+ if(lCache.has(key))return lCache.get(key);
+ const list=[];
+ for(let mask=0;mask<(1<<n);mask++){
+   const bits=mask.toString(2).padStart(n,'0'),runs=bits.match(/1+/g);
+   if((runs?runs.map(s=>s.length).join():'0')===clue.join())list.push(bits.replaceAll('0','2'))
+ }
+ lCache.set(key,list);return list
+}
+function lLines(id){
+ const c=mysteries[id][1],n=c.length/2;
+ return c.map((nums,j)=>({nums,id:j,name:'第 '+(j%n+1)+(j<n?' 行':' 列'),opts:possibilities(n,nums),
+ cells:Array.from({length:n},(_,k)=>j<n?j*n+k:k*n+j-n)}))
+}
+function lMatch(line,marks){
+ return line.opts.filter(p=>line.cells.every((i,k)=>marks[i]==='0'||marks[i]===p[k]))
+}
+function lAnalysis(lines,marks){
+ const temp=marks.split('');let move=null;
+ // Propagate compulsory positions first, so a contradiction never produces a misleading hint.
+ for(let round=0;round<=marks.length;round++){
+   let progress=false;
+   for(const line of lines){
+     const opts=lMatch(line,temp);
+     if(!opts.length)return {fail:line,round};
+     line.cells.forEach((i,k)=>{
+       if(temp[i]!=='0'||!opts.every(o=>o[k]===opts[0][k]))return;
+       const v=opts[0][k];temp[i]=v;progress=true;
+       if(!move)move={line,i,k,v,count:opts.length};
+     })
+   }
+   if(!progress)return {move,solution:temp.join('')};
+ }
+}
+function lSolved(lines,marks){const a=marks.replaceAll('0','2');return lines.every(l=>l.opts.includes(l.cells.map(i=>a[i]).join('')))}
+function lWin(id){
+ const g=lSave[id],n=mysteries[id][1].length/2,stars=3-Number(g.help)-Number(g.miss),fresh=!g.best;
+ g.best=Math.max(stars,g.best);lWrite();
+ const wins=logicWins(),unlocked=fresh&&(wins===6||wins===12)?wins===6?8:9:0;
+ const next=lSave.findIndex(x=>!x.best);
+ show('谜画揭晓 · '+mysteries[id][0],'<div class="logic"><div class="ranking">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</div><canvas class="finishArt" width="720" height="720"></canvas><div class="win">第 '+(id+1)+' 题解开了！</div><p>'+(g.help?'使用过提示':'独立解出')+'　·　'+(g.miss?'出现过冲突':'全程无冲突')+'　·　最佳 '+g.best+' 星</p>'+(unlocked?'<button class="award">获得「'+titles[unlocked]+'」 · 佩戴</button>':'')+'<div class="actions"><button class="dialogbtn" id="lPick">选关 '+wins+'/12</button><button class="cta" id="lContinue">'+(next<0?'查看称号':'下一道谜题')+'</button></div><button class="textbtn" id="lRedo">再挑战一次</button></div>');
+ const c=$('.finishArt').getContext('2d'),s=684/n;
+ for(let j=0;j<n*n;j++)bead(c,18+(j%n+.5)*s,18+(Math.floor(j/n)+.5)*s,s,g.marks[j]==='1'?'#ff9235':'#95e1eb');
+ $('#lPick').onclick=lMenu;$('#lRedo').onclick=()=>lClear(id);
+ $('#lContinue').onclick=()=>next<0?bag('titles'):openLogic(lSave.findIndex((x,j)=>j>id&&!x.best)<0?next:lSave.findIndex((x,j)=>j>id&&!x.best));
+ if(unlocked)$('.award').onclick=()=>{titleId=unlocked;save();syncDock();$('.award').textContent='已佩戴「'+titles[unlocked]+'」';$('.award').disabled=true};
+ [0,2,3,4].forEach((v,j)=>ring(v,.1*j,true))
+}
+function lClear(id){const g=lSave[id];g.marks='0'.repeat(g.marks.length);g.past=[];g.miss=g.help=false;openLogic(id)}
+function openLogic(id){
+ logicAt=id;lWrite();
+ const g=lSave[id],lines=lLines(id),n=lines.length/2;
+ if(lSolved(lines,g.marks))return lWin(id);
+ const images=['',lImage(1),lImage(2)];
+ const side=Math.max(1.08,Math.max(...lines.map(l=>l.nums.length))*.52+.25);
+ const scale=side+'fr repeat('+n+',minmax(0,1fr))';
+ show('海岛谜画 · '+two(id+1),'<div class="logic playLogic"><div class="mHead"><button id="lPick">选关 '+(id+1)+'/12</button><span class="lCount"></span><button id="lRule">玩法 ？</button></div><div class="puzzle" style="--extent:'+(n+side)+';grid-template-columns:'+scale+';grid-template-rows:'+scale+'"><div class="corner">橙豆</div></div><div role="status" id="lSay"></div><div class="mBtns"><button data-brush="1" aria-pressed="true"><img alt="" src="'+images[1]+'">放橙豆</button><button data-brush="2" aria-pressed="false"><img alt="" src="'+images[2]+'">标记排除</button></div><div class="mActions"><button id="lUndo">'+icon('back')+'撤销</button><button id="lReset">重开</button><button id="lHint">'+icon('bulb')+'推理提示</button></div></div>');
+ const mat=$('.puzzle'),say=$('#lSay'),holes=[],goal=lines.slice(0,n).reduce((v,l)=>v+l.nums.reduce((a,b)=>a+b,0),0);
+ let brush='1',drag=null,last=-1;
+ function label(l){
+   const el=document.createElement('div');el.className='clue'+(l.id>=n?' col':'');
+   el.innerHTML=l.nums.map(v=>'<span>'+v+'</span>').join('');el.setAttribute('aria-label',l.name+' 橙豆 '+l.nums.join('，'));
+   mat.append(el);l.el=el
+ }
+ lines.slice(n).forEach(label);
+ for(let i=0;i<n*n;i++){
+   if(i%n===0)label(lines[i/n]);
+   const b=document.createElement('button');b.className='hole';b.dataset.index=i;mat.append(b);holes.push(b);
+   b.onclick=e=>{if(e.detail===0&&!e.pointerType&&!drag){begin(i);finish()}};
+ }
+ function inform(s,cls=''){say.className=cls;say.textContent=s}
+ function render(){
+   let bad=null,met=0;
+   holes.forEach((b,i)=>{
+      const v=g.marks[i];b.classList.remove('glint');
+      if(b.dataset.v===v)return;
+      b.dataset.v=v;b.innerHTML=v==='0'?'':'<img alt="" src="'+images[v]+'">';
+      b.setAttribute('aria-label',(Math.floor(i/n)+1)+' 行 '+(i%n+1)+' 列 '+['空格','橙豆','排除'][v])
+   });
+   lines.forEach(l=>{
+     const ok=lMatch(l,g.marks),fit=ok.includes(l.cells.map(i=>g.marks[i]==='1'?'1':'2').join(''));
+     if(!ok.length)bad??=l;
+     if(fit)met++;
+     l.el.classList.toggle('met',fit);l.el.classList.toggle('bad',!ok.length);l.el.classList.remove('lamp')
+   });
+   const count=g.marks.split('1').length-1;
+   $('.lCount').innerHTML='橙豆 <b>'+count+' / '+goal+'</b>';
+   $('#lUndo').disabled=!g.past.length;$('#lReset').disabled=!g.past.length&&!g.help&&!g.miss&&!/[12]/.test(g.marks);
+   if(bad){inform(bad.name+' 与线索「'+bad.nums.join(' ')+'」冲突。点同色豆擦除，或撤销。','warn')}
+   else if(!logicDisk)inform('当前无法保存，离开前请完成本题。','warn');
+   else if(id===0&&!count)inform('先看左边的 5。这一行共 5 格，试着按住横滑，放满 5 颗橙豆。');
+   else if(id===0&&count<9)inform('左边看行，上面看列。数字 3 表示连续 3 颗橙豆，两端位置要结合另一方向判断。');
+   else if(brush==='2')inform('蓝豆只做排除标记。轻点已标记的蓝豆可擦除，不必填满所有空格。');
+   else if(!count&&id>1)inform('同一行或列有多个数字时，按顺序放橙豆，每两段之间至少空一格。');
+   else inform('已满足 '+met+' / '+(2*n)+' 条线索。青色表示当前排列相符，全部相符自动补蓝。');
+   return bad
+ }
+ function begin(i){
+   drag={before:g.marks,v:g.marks[i]===brush?'0':brush,seen:new Set()};last=-1;place(i)
+ }
+ function place(i){
+   if(!drag||i<0||i>=n*n||drag.seen.has(i))return;
+   drag.seen.add(i);last=i;
+   if(drag.v==='0'&&g.marks[i]!==brush)return;
+   g.marks=g.marks.slice(0,i)+drag.v+g.marks.slice(i+1);render()
+ }
+ function finish(){
+   if(!drag)return;
+   const old=drag.before;drag=null;last=-1;
+   if(old===g.marks)return;
+   g.past.push(old);if(g.past.length>90)g.past.shift();
+   if(render())g.miss=true;
+   lWrite();ring(brush==='1'?0:2);
+   if(lSolved(lines,g.marks))lWin(id)
+ }
+ mat.onpointerdown=e=>{
+   const b=e.target.closest('.hole');if(!b||drag||!e.isPrimary||e.button!==0)return;
+   e.preventDefault();mat.setPointerCapture(e.pointerId);begin(+b.dataset.index);drag.pid=e.pointerId
+ };
+ function slide(e){
+   if(!drag||drag.pid!==e.pointerId)return;
+   const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('.hole');if(!b)return;
+   const target=+b.dataset.index;
+   const dx=target%n-last%n,dy=Math.floor(target/n)-Math.floor(last/n);
+   if(!dx||!dy){const step=Math.sign(dx)||n*Math.sign(dy),from=last;
+      for(let j=1;j<=Math.abs(dx||dy);j++)place(from+j*step)
+   }else place(target)
+ }
+ mat.onpointermove=slide;
+ mat.onpointerup=e=>{if(drag?.pid===e.pointerId){slide(e);finish()}};
+ mat.onlostpointercapture=mat.onpointercancel=e=>{if(drag?.pid===e.pointerId)finish()};
+ mat.oncontextmenu=e=>e.preventDefault();
+ document.querySelectorAll('[data-brush]').forEach(b=>b.onclick=()=>{
+   finish();if(!b.isConnected)return;
+   brush=b.dataset.brush;document.querySelectorAll('[data-brush]').forEach(a=>a.setAttribute('aria-pressed',a===b));render()
+ });
+ $('#lPick').onclick=lMenu;$('#lRule').onclick=lRules;
+ $('#lUndo').onclick=()=>{if(!drag&&g.past.length){g.marks=g.past.pop();render();lWrite();ring(0)}};
+ $('#lReset').onclick=()=>{
+   show('重新挑战本题？','<div class="logic"><p>清空这道题的落豆和提示记录，保留历史最佳星数和称号。</p><div class="actions"><button id="lNo" class="dialogbtn">继续拼</button><button id="lYes" class="cta">重开本题</button></div></div>');
+   $('#lNo').onclick=()=>openLogic(id);$('#lYes').onclick=()=>lClear(id)
+ };
+ $('#lHint').onclick=()=>{
+   if(drag)return;
+   render();const {fail,move}=lAnalysis(lines,g.marks);
+   if(fail){inform('按目前的摆法继续推，'+fail.name+' 会出现矛盾。试试撤销最近几步。','warn');return}
+   if(!move)return;
+   g.help=true;$('#lReset').disabled=false;lWrite();
+   const {line,i,k,v,count}=move;
+   line.el.classList.add('lamp');holes[i].classList.add('glint');
+   inform(line.name+'「'+line.nums.join(' ')+'」有 '+count+' 种摆法，'+(line.id<n?'从左':'从上')+'第 '+(k+1)+' 格'+(v==='1'?'都要放橙豆。':'一定要留空，可标蓝。'),'tip')
+ };
+ render()
+}
+
 const vkey='island-beads.v2';
 function rank(){return route.filter(i=>pages[i].won).length}
 function treasure(){return pages.slice(6).filter(a=>a.won).length}
@@ -541,8 +826,8 @@ function acquired(i){return i<6||rank()>=gates[i-6]}
 function reachable(i){return i>=6?acquired(i):route.slice(0,route.indexOf(i)).every(j=>pages[j].won)}
 function goal(){return route.find(i=>!pages[i].won)}
 function unlockedSkin(i){return Number.isInteger(i)&&rank()>=unlocks[i]}
-function ownedTitle(i){return Number.isInteger(i)&&i>=0&&(i<=rank()||i===7&&treasure()===3)}
-const titles=[...ranks,'西游藏家'];
+function ownedTitle(i){return Number.isInteger(i)&&i>=0&&(i<=rank()||i===7&&treasure()===3||i===8&&logicWins()>=6||i===9&&logicWins()===12)}
+const titles=[...ranks,'西游藏家','海岛侦探','推理大师'];
 function currentTitle(){return titleId===-1?ranks[rank()]:titles[titleId]}
 function pickNext(i){
  if(journey)return goal()??[6,7,8].find(j=>acquired(j)&&!pages[j].won);
@@ -949,6 +1234,7 @@ function launch(i,mode){
  if(pages[i].strokes.flat().length===patterns[i].slots.length){journey=mode;load(i);postcard(i)}
  else start(i,mode)
 }
+$('#mystery').onclick=()=>openLogic(logicAt);
 $('#travel').onclick=mapPanel;
 $('#badge').onclick=()=>bag('titles');
 $('#bag').onclick=()=>bag('skins');
@@ -991,7 +1277,7 @@ function bag(tab='skins'){
      for(let i=-1;i<titles.length;i++){
        const ok=i===-1||ownedTitle(i),b=document.createElement('button');b.disabled=!ok;
        b.className='titleLine';b.setAttribute('aria-pressed',titleId===i);
-       b.innerHTML='<span>'+(i===-1?'自动':i===7?'珍藏':'Lv.'+i)+'</span><strong>'+(i===-1?'跟随等级':titles[i])+'</strong><em>'+(ok?titleId===i?'佩戴中':'佩戴':i===7?'拼完三张秘境':'海岛首通 '+i+' 张')+'</em>';
+       b.innerHTML='<span>'+(i===-1?'自动':i>=8?'挑战':i===7?'珍藏':'Lv.'+i)+'</span><strong>'+(i===-1?'跟随等级':titles[i])+'</strong><em>'+(ok?titleId===i?'佩戴中':'佩戴':i>=8?'解开 '+(i===8?6:12)+' 道谜题':i===7?'拼完三张秘境':'海岛首通 '+i+' 张')+'</em>';
        b.onclick=()=>{titleId=i;save();ring(2);syncDock();render('titles')};list.append(b)
      }
      list.insertAdjacentHTML('beforeend','<p>当前称号会盖在导出的明信片上。</p>')
@@ -1066,7 +1352,7 @@ function replay(i){
  const a=pages[i];a.strokes=[];a.tone=0;load(i);closeDialog();
 }
 $('#help').onclick=()=>{
- show('怎么玩','<div class="explain"><p>闯关按路线逐关前进，图册可自由选图。每张海岛图首次拼完自动升级，重拼保留奖品。点称号查看成就，背包里可以换豆、打开西游秘境。</p><p>选一颗编号豆，在同号的空位上点一下，或按住滑过一排。青色外圈表示当前能填的位置。</p><p>完成一种颜色会自动换色。撤销一次退回整笔，提示会圈出一个空位。手指点不准时，可以点提示条落豆。</p><p>拼完可以给明信片换配色。'+'图册里能换图、续拼和重玩。进度仅存在本机浏览器中。'+'</p><p>键盘操作时，聚焦拼豆板后按 1–4 选色，方向键切换空位，空格落豆，Z 撤销。</p><p>岛屿拼豆 · v0.2</p></div><div class="actions"><button class="dialogbtn" id="again">重拼本图</button><button class="cta" id="ok">知道了</button></div>');
+ show('怎么玩','<div class="explain"><p>点「挑战」进入海岛谜画。根据行列线索找出连续的橙豆，解开 6 道和 12 道谜题可获专属称号。</p><p>闯关按路线逐关前进，图册可自由选图。每张海岛图首次拼完自动升级，重拼保留奖品。点称号查看成就，背包里可以换豆、打开西游秘境。</p><p>选一颗编号豆，在同号的空位上点一下，或按住滑过一排。青色外圈表示当前能填的位置。</p><p>完成一种颜色会自动换色。撤销一次退回整笔，提示会圈出一个空位。手指点不准时，可以点提示条落豆。</p><p>拼完可以给明信片换配色。'+'图册里能换图、续拼和重玩。进度仅存在本机浏览器中。'+'</p><p>键盘操作时，聚焦拼豆板后按 1–4 选色，方向键切换空位，空格落豆，Z 撤销。</p><p>岛屿拼豆 · v0.3</p></div><div class="actions"><button class="dialogbtn" id="again">重拼本图</button><button class="cta" id="ok">知道了</button></div>');
  $('#ok').onclick=closeDialog;$('#again').onclick=()=>{
    if(empty()||complete())return replay(level);
    show('重拼这张图？','<p>当前这张的 '+placed.size+' 颗进度会清空。此前收藏的明信片会保留。</p><div class="actions"><button class="dialogbtn" id="cancel">继续拼</button><button class="cta" id="yes">确认重拼</button></div>');
@@ -1112,6 +1398,8 @@ function postcard(i){
 load(level);
 if(migrate&&rank()>0)msg('已继承 '+rank()+' 张海岛作品，称号和奖励已补发到背包',4600);
 document.getElementById('launch').remove();
+if(location.hash==='#challenge')openLogic(logicAt);
+window.addEventListener('hashchange',()=>{if(location.hash==='#challenge')openLogic(logicAt)});
 
 if(!persist)msg('当前浏览器无法存档，请在离开前保存明信片。',5800);
 
