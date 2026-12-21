@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#95e2f3">
 <meta name="description" content="点按或滑动拼出六张原创海岛明信片，可保存自己的作品。">
-<title>岛屿拼豆 · 海风明信片</title>
+<title>岛屿拼豆 · 海岛与西游</title>
 <style>:root{--ink:#204866;--blue:#008c99;--paper:#fffaf0;--shade:#e1ba85;--unit:min(92vw,54.5vh,510px);--nav:78px;color:var(--ink);background:#8ddff1;font-family:"Arial Rounded MT Bold","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-weight:700;line-height:1.35;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}body,h1,h2,h3,p{margin:0}
 body{min-height:100vh;min-height:100svh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overscroll-behavior:none}
@@ -98,6 +98,67 @@ dialog .explain{text-align:left;padding:5px 0 12px}
 #launch{position:fixed;inset:0;display:grid;z-index:50;place-items:center;background:linear-gradient(#79d6eb,#8be7da);padding:20px;text-align:center}
 #launch section{background:#fff9ea;max-width:22rem;padding:26px;border-radius:25px;box-shadow:0 6px #edc993}
 #launch h2{font-size:24px;margin-bottom:12px}#launch p{font-size:16px;line-height:1.65}#launch a{display:inline-block;margin-top:16px;background:#087779;color:white;padding:11px 25px;border-radius:16px;text-decoration:none}
+.dock,.switch,.profile,.titleLine,.prize,.stop,.dots{display:flex;align-items:center}
+.dock{justify-content:space-between;gap:2%;margin:0 0 max(14px,4cqw)}
+.dock button{height:clamp(36px,10.5cqw,46px);font-size:clamp(13px,4cqw,17px);gap:1cqw;flex:1;color:#194f64}
+.dock svg{width:5.6cqw;height:5.6cqw;max-width:25px;max-height:25px}
+#badge{flex:1.87;background:linear-gradient(#fff3c0,#ffdc80);color:#734014;border-color:#fff8df;white-space:nowrap}
+#bag{position:relative}
+#badge:focus-visible,#travel:focus-visible,#bag:focus-visible{outline-offset:3px}
+#items,.road{margin-top:14px}
+.switch{border-radius:18px;padding:4px;background:#efe6d3;gap:3px}
+.switch button{padding:10px 0;flex:1;border-radius:14px;font-size:15px}
+.switch [aria-pressed=true]{background:#fffdf4;color:#007e76;box-shadow:0 2px 5px #94794035}
+.road{position:relative;display:grid;gap:9px}
+.road:before{content:'';position:absolute;top:16px;bottom:16px;left:31px;border-left:3px dashed #dda258}
+.stop{position:relative;width:100%;border-radius:18px;text-align:left;justify-content:flex-start;gap:9px;padding:5px 12px;background:#f5ebd8;border:2px solid transparent}
+.stop:disabled,.pick:disabled,.sealed:disabled,.titleLine:disabled{opacity:1;color:#716651}
+.stop:disabled canvas,.pick:disabled canvas{filter:grayscale(.7);opacity:.65}
+.stop canvas{width:54px;max-width:15vw}
+.stop .step{width:32px;height:32px;display:grid;place-items:center;flex-shrink:0;border-radius:50%;color:#78634d;background:#e6d4b5;font:bold 15px Arial}
+.stop.lit{background:#e1f7eb;border-color:#22aa98}
+.stop.cleared{background:#fff1c6}
+.lit .step,.cleared .step{color:white;background:#0a9786}
+.stop b{margin-left:auto;font-size:14px}.lit b,.cleared b{color:#007770}
+.stop small,.prize small,.pick small,.albumArt small{display:block;font-size:13px;margin-top:3px}
+.booklink{width:100%;font-size:15px;padding:12px 9px;border-radius:16px;background:#d5f4ec;color:#096764;margin:12px 0 3px}
+.profile{text-align:left;margin:8px 0 14px;padding:14px;gap:13px;border-radius:20px;background:linear-gradient(120deg,#164967,#137f82);color:#fff}
+.profile .crest{width:50px;height:50px;background:#fff1c9;border-radius:50%;color:var(--ink);display:grid;place-items:center}
+.profile svg{width:34px;height:34px}.profile div:last-child{flex:1}
+.profile small{font-size:13px;color:#e2fff7}
+.dots{gap:4px;margin:7px 0}
+.dots i{height:7px;flex:1;border-radius:8px;background:#ffffff3d}.dots .sun{background:#ffd16a}
+.skins,.cards{display:grid;gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pick,.albumArt{flex-direction:column;font-size:16px;border-radius:18px;border:2px solid transparent;background:#f7edd9;padding:10px 0;gap:3px}
+.pick small{font-size:12px}
+.pick canvas{width:min(70px,14svh)}
+.albumArt{background:transparent;padding:0;font-size:clamp(13px,3.5vw,16px)}
+.albumArt canvas{width:100%;border-radius:10px;box-shadow:0 3px 6px #5e351739;margin-bottom:6px}
+.sealed canvas{filter:grayscale(.92);opacity:.66}
+.spanall{grid-column:1/-1}
+.pick[aria-pressed=true],.titleLine[aria-pressed=true]{background:#ddf7ee;border-color:#20a697}
+.pick em,.prize em,.titleLine em{color:#007c76;font-size:14px;font-style:normal}
+.pick:disabled em,.titleLine:disabled em{color:#837557}
+.titleLine{width:100%;text-align:left;justify-content:flex-start;padding:9px 10px;border-radius:14px;border:2px solid transparent;background:#f5ebd8;margin-bottom:6px;font-size:15px}
+.titleLine span{width:44px;font-size:14px;color:#896332}.titleLine em{margin-left:auto}
+#collector{width:min(100%,43svh);border-radius:15px;box-shadow:0 4px 12px #5d412753;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+.prize{width:100%;background:linear-gradient(115deg,#fff2bd,#ffe1a3);margin-bottom:12px;text-align:left;padding:8px 14px;justify-content:flex-start;gap:12px;border-radius:15px;line-height:1.2;color:#76451d}
+.prize span{flex:1}
+.prize canvas,.prize svg{height:48px;width:auto;max-width:48px}
+.prize em{padding:8px 13px;background:#fffaf0;border-radius:14px;font-size:14px}
+.prize:disabled{opacity:1}
+.prize+#post{max-width:36svh}
+@media(min-width:996px) and (min-height:620px){:root{--unit:min(53vw,55svh,510px)}}
+@media(max-height:760px) and (min-height:536px) and (max-width:995px){:root{--unit:min(90vw,50svh,450px)}}
+@media(max-height:620px) and (min-height:536px){:root{--unit:min(90vw,48.7svh)}}
+@media(max-width:360px){.dock button{font-size:12px}.titleLine{font-size:14px;padding:9px 7px}.prize{padding:6px 10px}.stop{gap:6px;padding-inline:8px}.profile{padding:10px}.profile small{font-size:12px}.pick small{font-size:11px}.prize+#post{max-width:30svh}}
+@media(max-height:535px) and (orientation:landscape){.dock{position:absolute;bottom:calc(100% + 7px);left:100%;width:104%;max-width:302px}.dock button{font-size:12px;height:32px}.dock svg{display:none}.dock{bottom:0;left:105%;width:min(34vw,270px);margin:0}.tray{top:21%;padding-block:2.7cqw}.swatch{width:15cqw;height:15cqw}#guide{top:0}#badge{flex:1.66}.dock button{min-width:0;font-size:clamp(10px,1.65vw,13px)}}
+@media(max-height:350px) and (orientation:landscape){.tray{top:17%;gap:3px}.tool{flex-direction:row}#guide{font-size:11px}}
+@media(max-height:685px){.prize+#post{max-width:30svh}#ttl{margin-bottom:9px}.pair{margin-top:5px}dialog{padding-block:17px}.textbtn{margin-top:4px}.actions{margin-top:8px}.profile{padding:8px}.pick canvas{width:50px}.stop canvas{width:40px}.road{gap:5px}}
+@media(min-width:801px) and (max-width:995px) and (min-height:761px){:root{--unit:min(50svh,480px)}}
+@media(min-width:996px) and (min-height:620px){header{pointer-events:none}nav{pointer-events:auto}:root{--unit:min(55svh,calc(94vw - 514px),510px)}}
+
 </style>
 </head>
 <body>
@@ -105,6 +166,9 @@ dialog .explain{text-align:left;padding:5px 0 12px}
 <canvas id="sea" aria-hidden="true"></canvas>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
 <defs>
+<symbol id="map" viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3Z" fill="#ffdc87"/><path d="M9 2v17m6-14v17"/><path d="m4 14 3-3 4 3 6-7 2 2" stroke="#b15438"/></symbol>
+<symbol id="medal" viewBox="0 0 24 24"><path fill="#ff9071" d="M3 2h6l3 7 3-7h6l-5 10H8Z"/><circle cx="12" cy="15" r="7" fill="#ffd45e"/><path d="m12 10 1.3 3 3.3.4-2.5 2.2.7 3.2-2.8-1.7-2.8 1.7.7-3.2-2.5-2.2 3.3-.4Z" fill="#bf7527" stroke="none"/></symbol>
+<symbol id="pack" viewBox="0 0 24 24"><path d="M9 5V2h6v3"/><rect x="4" y="5" width="16" height="17" rx="5" fill="#ffad72"/><rect x="7" y="12" width="10" height="7" rx="2" fill="#fff1b3"/><path d="M9 9h6m-3 3v2"/></symbol>
 <symbol id="album" viewBox="0 0 24 24"><path fill="#9ee5e3" d="M5 7 3 8l2 13 13-2 1-5"/><rect x="6" y="3" width="15" height="14" rx="2" fill="#fdfbf2"/><path d="m6 13 5-5 4 5 2-2 4 4" fill="#77d5ce"/><circle cx="17" cy="7" r="1" fill="#ffb34c" stroke="#ea8e32"/></symbol>
 <symbol id="loud" viewBox="0 0 24 24"><path fill="#5ed5cd" d="M3 9h4l5-5v16l-5-5H3Z"/><path d="M16 8a7 7 0 0 1 0 8m3-11a11 11 0 0 1 0 14"/></symbol>
 <symbol id="silent" viewBox="0 0 24 24"><path fill="#bbd5db" d="M3 9h4l5-5v16l-5-5H3Z"/><path d="m16 9 6 6m-6 0 6-6"/></symbol>
@@ -127,6 +191,7 @@ dialog .explain{text-align:left;padding:5px 0 12px}
 </header>
 <main>
 <div class="station">
+<div class="dock"><button id="travel" class="raised"></button><button id="badge" class="raised"></button><button id="bag" class="raised"></button></div>
 <section class="board">
  <div class="caption"><span id="num">01</span><h2 id="name"></h2><div id="meter" role="progressbar" aria-label="落豆进度" aria-valuemin="0"><i></i></div><strong id="score"></strong></div>
  <div class="mat"><canvas id="grid" width="900" height="900" tabindex="0" aria-label="拼豆板，方向键移动，数字键选色，空格落豆"></canvas></div>
@@ -254,6 +319,61 @@ const designs=[
  '..DD.....DD....'
  ]]
 ];
+// Three original scrolls. The numbered sockets are the playable part of each design.
+designs.push(
+ ['瑶池仙桃','云深处，捧回一颗春天。','fe8395 ffc16a 47bc88 fff2ce',[
+ '..........CCC..',
+ '..CCC...C333C..',
+ '..C333.C333C...',
+ '...C333nCC.....',
+ '.....CCn.AA....',
+ '....AAA1A11A...',
+ '...A11111111A..',
+ '..A11D4111111A.',
+ '.A114411111111A',
+ '.A11A111111111A',
+ '.A222221112222A',
+ '..B2222222222B.',
+ '...B24444442B..',
+ '....BD4444DB...',
+ '......BDDB.....'
+ ]],
+ ['七彩祥云','一朵云，载你去看更远的天。','fd9266 ffd556 31bfce fff2d8',[
+ '......AAA......',
+ '....A11111A....',
+ '...A12BBB21A...',
+ '..A12D444D21A..',
+ '..A2D4CCC4D2A..',
+ '.AA2D4C33C42AA.',
+ 'A11B4D3D33D411A',
+ 'A1D444DD44D44DA',
+ 'B2D3C4444D33C4B',
+ 'B24C3333C333D2B',
+ '.B24DCCCCC44BB.',
+ '..B22222222B...',
+ '...AA11AAA..C..',
+ '..C..AA...33C..',
+ '...CC33333CC...'
+ ]],
+ ['如意金箍棒','山海万里，一路随心。','e14c3b f8bf32 31c9bc fff1c0',[
+ '...........BB..',
+ '..D.......B42B.',
+ '.D4D.....B2242B',
+ '..D.....A1222B.',
+ '.......B2A12B..',
+ '......A1A2B1...',
+ '.....A11AA...D.',
+ '....A111A...D4D',
+ '...A111A.....D.',
+ '..B2A1A..C33C..',
+ '.B22B2..C3333C.',
+ 'B4422B.C33D333C',
+ '.B22B..C344C33C',
+ '..BB....C333CC.',
+ '......CC333C...'
+ ]]
+);
+
 const patterns=designs.map(([name,quote,palette,rows],i)=>{
  const width=Math.max(...rows.map(r=>r.length)),n=Math.max(width,rows.length),map=[];
  rows.forEach((r,y)=>[...r].forEach((key,x)=>{
@@ -407,11 +527,38 @@ function msg(text,ms=2300){
  warning=setTimeout(()=>n.hidden=true,ms);
 }
 // Save the drawing in strokes. The album keeps a separate finished edition.
-let mem={},persist=true;
-try{mem=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{persist=false}
+// Stable identifiers keep the drawing independent from the route order.
+const ids=['cat','melon','whale','flower','beacon','island','peach','cloud','staff'];
+const route=[0,4,5,1,3,2], gates=[2,4,6];
+const ranks=['见习豆匠','海风学徒','寻宝行者','水晶巧匠','踏云行者','星河绘师','海岛宗师'];
+const materials=['经典豆','珍珠豆','水晶豆','星辰豆'], unlocks=[0,1,3,5];
+const bonuses=['仙桃','祥云','金箍棒'];
+const prizes=['','珍珠豆','瑶池仙桃图卡','水晶豆','七彩祥云图卡','星辰豆','如意金箍棒图卡'];
+const vkey='island-beads.v2';
+function rank(){return route.filter(i=>pages[i].won).length}
+function treasure(){return pages.slice(6).filter(a=>a.won).length}
+function acquired(i){return i<6||rank()>=gates[i-6]}
+function reachable(i){return i>=6?acquired(i):route.slice(0,route.indexOf(i)).every(j=>pages[j].won)}
+function goal(){return route.find(i=>!pages[i].won)}
+function unlockedSkin(i){return Number.isInteger(i)&&rank()>=unlocks[i]}
+function ownedTitle(i){return Number.isInteger(i)&&i>=0&&(i<=rank()||i===7&&treasure()===3)}
+const titles=[...ranks,'西游藏家'];
+function currentTitle(){return titleId===-1?ranks[rank()]:titles[titleId]}
+function pickNext(i){
+ if(journey)return goal()??[6,7,8].find(j=>acquired(j)&&!pages[j].won);
+ const options=i<6?[0,1,2,3,4,5]:[6,7,8],start=options.indexOf(i);
+ return options.slice(start+1).concat(options.slice(0,start)).find(j=>!pages[j].won&&acquired(j))??goal()??[6,7,8].find(j=>acquired(j)&&!pages[j].won)
+}
+
+let mem={},persist=true,migrate=false;
+try{
+ const recent=JSON.parse(localStorage.getItem(vkey)||'null');
+ if(recent?.drawings)mem=recent;
+ else{mem=JSON.parse(localStorage.getItem(key)||'{}')||{};migrate=Array.isArray(mem.pages)}
+}catch{persist=false}
 const fresh=()=>({strokes:[],theme:0,won:false,tone:0});
 const pages=patterns.map((p,i)=>{
- const d=mem.pages?.[i],a=fresh(),used=new Set();
+ const d=mem.drawings?.[ids[i]]??mem.pages?.[i],a=fresh(),used=new Set();
  if(!d||!Array.isArray(d.strokes))return a;
  for(const line of d.strokes){
    if(!Array.isArray(line))continue;
@@ -422,12 +569,16 @@ const pages=patterns.map((p,i)=>{
  a.theme=[0,1,2].includes(d.theme)?d.theme:0;
  a.tone=[0,1,2,3].includes(d.tone)?d.tone:0;return a;
 });
-let level=Number.isInteger(mem.level)&&patterns[mem.level]?mem.level:0,sound=mem.sound!==false;
+let level=mem.current?Math.max(0,ids.indexOf(mem.current)):(Number.isInteger(mem.level)&&mem.level>=0&&mem.level<6?mem.level:0),sound=mem.sound!==false;
+let skin=unlockedSkin(mem.skin)?mem.skin:0, titleId=ownedTitle(mem.titleId)?mem.titleId:-1;
+let journey=mem.journey??!migrate, reward=null,trailOn=mem.trailOn!==false;
+if(!acquired(level)||journey&&!reachable(level))level=goal()??0;
+
 let p,d,placed,selected=0,remaining=[],gesture=null,keyboard=-1,glow=-1,glowTill=0,ending=0;
 let anim=0,bounce=new Map(),synth;
 function save(){
  if(!persist)return;
- try{localStorage.setItem(key,JSON.stringify({level,sound,pages}))}
+ try{localStorage.setItem(vkey,JSON.stringify({current:ids[level],sound,drawings:Object.fromEntries(ids.map((id,i)=>[id,pages[i]])),journey,skin,titleId,trailOn}))}
  catch{persist=false;msg('当前浏览器无法存档，请在离开前保存明信片。',6000)}
 }
 function soundIcon(){
@@ -460,8 +611,9 @@ function circle(c,x,y,r,f,stroke=0){
  if(!stroke){c.fillStyle=f;c.fill()}else{c.strokeStyle=f;c.lineWidth=stroke;c.stroke()}
 }
 const sprites=new Map();
-function sprite(hex){
- if(sprites.has(hex))return sprites.get(hex);
+function sprite(hex,kind=skin){
+ const cacheKey=hex+'-'+kind;
+ if(sprites.has(cacheKey))return sprites.get(cacheKey);
  const a=document.createElement('canvas');a.width=160;a.height=160;
  const c=a.getContext('2d'),disc=(x,y,r,f)=>circle(c,x,y,r,f);
  function grad(start,end,...stops){let g=c.createLinearGradient(60,start,98,end);stops.forEach(([s,f])=>g.addColorStop(s,f));return g}
@@ -475,9 +627,34 @@ function sprite(hex){
  disc(80,74,30,grad(45,102,[0,shade(hex,-.15)],[1,shade(hex,.48)]));
  disc(80,73,26.5,grad(48,104,[0,shade(hex,-.63)],[.53,shade(hex,-.38)],[1,shade(hex,-.19)]));
  disc(80,69,19,shade(hex,-.55));
- sprites.set(hex,a);return a;
+ if(kind===1){
+   const glint=c.createLinearGradient(32,9,125,144);
+   ['#ffb8f698','#fffcef90','#f2e3ff30','#9beaf9ae','#f7e1fc66'].forEach((k,i)=>glint.addColorStop(i/4,k));
+   circle(c,80,74,49,glint,42);
+   circle(c,80,73,66,'#ffeefa99',4);
+   const pearl=c.createRadialGradient(48,36,1,48,36,30);
+   pearl.addColorStop(0,'#fff');pearl.addColorStop(1,'#fff0');disc(48,36,29,pearl);
+   disc(53,32,9,'#fff');disc(39,48,4,'white');
+ }else if(kind===2){
+   const point=(j,r)=>[80+Math.cos(j*Math.PI/6)*r,73+Math.sin(j*Math.PI/6)*r];
+   for(let j=0;j<12;j++){
+     const u=point(j,71),v=point(j+1,71),w=point(j+.5,30),z=point(j+1.5,30);
+     c.beginPath();c.moveTo(...u);c.lineTo(...v);c.lineTo(...w);c.closePath();
+     c.fillStyle=['#08447048','#fff9','#d5ffff69','#fff3'][j%4];c.fill();
+     c.beginPath();c.moveTo(...v);c.lineTo(...w);c.lineTo(...z);c.closePath();
+     c.fillStyle=['#ffffffcc','#195eaa48','#fff6','#5e217843'][j%4];c.fill();
+   }
+   sparkle(c,47,34,18,'#fff');
+ }else if(kind===3){
+   circle(c,80,73,54,'#46209760',31);
+   circle(c,80,73,68,'#ffde89',5);
+   circle(c,80,73,29,'#ffedbb',4);
+   for(const [x,y,r] of [[45,38,20],[115,101,13],[109,28,8],[35,93,6],[81,122,8]])sparkle(c,x,y,r,'#fffbd9');
+ }
+
+ sprites.set(cacheKey,a);return a;
 }
-function bead(c,x,y,sz,hex){c.drawImage(sprite(hex),x-sz/2,y-sz/2,sz,sz)}
+function bead(c,x,y,sz,hex,kind=skin){c.drawImage(sprite(hex,kind),x-sz/2,y-sz/2,sz,sz)}
 const tones=(obj,theme)=>[obj.colors,['#ff8287','#ffc754','#31b8a5','#fff5df'],['#9d9bfa','#f89bcc','#5fcbef','#fff7df']][theme];
 function artwork(c,obj,x,y,size,theme=0){
  const s=size/obj.n,colors=tones(obj,theme);
@@ -486,6 +663,7 @@ function artwork(c,obj,x,y,size,theme=0){
 function draw(now=performance.now()){
  const c=ctx,s=grid.width/p.n;
  c.clearRect(0,0,grid.width,grid.height);
+ const star=skin===3&&trailOn&&!complete()&&now>=glowTill?p.slots.find(v=>v.tone===selected&&!placed.has(v.k))?.k:-1;
  c.textAlign='center';c.textBaseline='middle';c.font='900 '+(s*.49)+'px Arial';
  for(let k=0;k<p.n*p.n;k++){
    const v=p.byId.get(k),x=(k%p.n+.5)*s,y=(Math.floor(k/p.n)+.5)*s;
@@ -507,6 +685,7 @@ function draw(now=performance.now()){
       circle(c,x,y,s*.423,on?'#007e81':shade(hex,hex==='#fff5d9'?-.4:-.24),s*(on?.064:.036));
       c.fillStyle=on?'#075063':'#675858';
       c.fillText(v.key,x,y+s*.034);
+      if(k===star){circle(c,x,y,s*.438,'#584796',s*.079);circle(c,x+s*.285,y-s*.27,s*.135,'#5a43aa');sparkle(c,x+s*.285,y-s*.27,s*.113,'#ffef99')}
       if(hint){
          const pulse=reduce.matches?0:Math.sin(now/100);
          circle(c,x,y,s*(.49+pulse*.06),'#fff',s*.12);
@@ -538,17 +717,18 @@ function controls(){
     b.setAttribute('aria-label',(i+1)+' 号豆，还剩 '+remaining[i]+' 颗');
     b.querySelector('b').innerHTML=remaining[i]?i+1:icon('done');
  });
- d.tone=selected;guide();
+ d.tone=selected;guide();syncDock();
 }
 function choose(i,play=false){
  if(gesture||complete()||!remaining[i])return;
  selected=i;glowTill=0;controls();save();draw();if(play)ring(i)
 }
 function load(i){
+ if(!acquired(i)||journey&&!reachable(i))return;reward=null;
  clearTimeout(ending);gesture=null;bounce.clear();glowTill=0;keyboard=-1;
  level=i;p=patterns[level];d=pages[level];placed=new Set(d.strokes.flat());counts();
  selected=remaining[d.tone]?d.tone:Math.max(0,remaining.findIndex(n=>n>0));
- $('#name').textContent=p.name;$('#num').textContent=two(level+1);
+ $('#name').textContent=p.name;$('#num').textContent=level>=6?'秘'+(level-5):two(journey?route.indexOf(level)+1:level+1);
  $('#colors').replaceChildren();
  p.colors.forEach((hex,j)=>{
    const b=document.createElement('button');b.className='swatch';
@@ -584,7 +764,9 @@ function drop(v){
  if(!gesture.line.length)d.strokes.push(gesture.line);
  gesture.line.push(v.k);placed.add(v.k);remaining[v.tone]--;
  glowTill=0;if(!reduce.matches)bounce.set(v.k,performance.now());
- if(complete())d.won=true;
+ if(complete()&&!d.won){
+   d.won=true;reward={index:level,stage:rank(),secret:level>=6,master:level>=6&&treasure()===3};
+ }
  save();ring(v.tone);controls();draw();
 }
 function endStroke(){
@@ -672,21 +854,211 @@ dialog.addEventListener('click',e=>{
  const r=dialog.getBoundingClientRect();
  if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closeDialog();
 });
+// The illustrated front of each scroll is drawn at the export resolution.
+function relic(cv,j){
+ const c=cv.getContext('2d'),pal=[['#5a2448','#cc565b','#ffb978','#ffdf94','#983653'],['#113962','#107d92','#52c6ad','#ffdf9b','#174774'],['#23134f','#583381','#db7087','#ffdf9c','#321646']][j];
+ c.save();c.scale(cv.width/600,cv.height/850);
+ const gold=pal[3],pale='#fff1c4',ink=pal[0];
+ function path(fill,d,width=0){const p=new Path2D(d);if(width){c.lineWidth=width;c.strokeStyle=fill;c.stroke(p)}else{c.fillStyle=fill;c.fill(p)}}
+ function grad(y,h,...ss){const g=c.createLinearGradient(0,y,0,y+h);ss.forEach((s,i)=>g.addColorStop(i/(ss.length-1),s));return g}
+ function rect(x,y,w,h,r,col,l=0){c.beginPath();c.roundRect(x,y,w,h,r);if(l){c.strokeStyle=col;c.lineWidth=l;c.stroke()}else{c.fillStyle=col;c.fill()}}
+ function at(x,y,s,r,f){c.save();c.translate(x,y);c.rotate(r);c.scale(s,s);f();c.restore()}
+ function text(t,x,y,size,f){c.textAlign='center';c.font='900 '+size+'px "Songti SC","Noto Serif CJK SC",serif';c.fillStyle=f;c.fillText(t,x,y)}
+ function mist(){
+    let m='M-107 31 Q-128 12 -100 5 Q-97 -23 -67 -16 C-40 -68 40 -54 36 -9 Q73 -31 89 -2 Q121 12 145 -12 Q137 32 80 29 L-107 31';
+    path(grad(-49,88,pale,gold,'#f5ac60'),m);path(ink,m,2.8);
+    path('#ae5e47','M-107 17H39q26 -1 21 -18 q-4 -10 -15 -5 M-67 1q12 -17 30 -2q-20 -40 20 -40q32 -1 30 25q-4 17 -21 13q-15 -5 -4 -15q6 -3 9 2M65 16q46 6 64 -10',2.6)
+ }
+ rect(0,0,600,850,0,ink);rect(12,12,576,826,30,grad(10,790,pal[0],pal[1],pal[2],pal[0]));
+ c.save();c.beginPath();c.roundRect(25,25,550,800,22);c.clip();
+ for(let k=0;k<44;k++)at(300,353,1,k*Math.PI/22,()=>path('#fff7b510','M0 0 L-18 -505H18Z'));
+ for(let k=0;k<46;k++)sparkle(c,40+(k*133)%523,44+(k*53)%484,k%4+2,pale);
+ circle(c,300,348,208,grad(142,419,pale,gold,pal[2]));
+ for(const r of [219,225,250])circle(c,300,348,r,gold,r===225?2:1);
+ for(let k=0;k<32;k++)at(300,348,1,k*Math.PI/16,()=>sparkle(c,0,-238,k%4?4:10,gold));
+ for(let k=0;k<4;k++){
+    const base=457+k*57;
+    let m='M0 730';
+    for(let x=-30;x<660;x+=15){
+      const y=base-100*Math.pow(Math.cos((x+39*k)/113),4)-23*Math.sin(x/19+k)*Math.sin(x/49+1.3*k);
+      m+=' L'+x+' '+y;
+    }
+    m+='L650 810H0Z';path([pal[2],pal[1],pal[4],ink][k],m);path(gold,m,1.6)
+ }
+ at(48,290,.72,-.08,mist);at(522,214,.66,.05,mist);
+ at(112,530,.96,.02,mist);at(460,554,.96,-.05,mist);
+ if(j===0)at(298,345,1,0,()=>{
+   const leaf=()=>{const m='M0 0 Q70 -101 171 -72 Q138 14 0 0';path(grad(-85,90,'#84c968','#036861'),m);path('#205452',m,5);path('#ffde82','M10 -6Q96 -57 157 -68M71 -38l10 -22M100 -48l34 7',3)};
+   at(-17,89,1,.54,leaf);at(0,100,1.08,-2.02,leaf);at(4,69,.88,-.3,leaf);
+   const fruit='M-9 113 C-143 106 -166 -5 -85 -58 Q-20 -96 -6 -159 Q17 -112 89 -63 C164 -14 118 114 -9 113';
+   path(grad(-152,265,'#e43c43','#ff7673','#ffd49b','#fff4ba'),fruit);path('#a0433a',fruit,6);
+   path('#dc5347','M-6 -151 C-16 -47 -86 -12 -30 70 Q-66 -9 -2 -85 Q18 -111 -6 -151');
+   path('#fff2c4','M45 -60 Q84 -39 84 -8',13);
+   circle(c,86,15,5,pale);
+   for(let k=0;k<3;k++)at([-142,150,93][k],[-83,66,-134][k],.85,0,()=>{for(let l=0;l<5;l++)at(0,0,1,l*1.257,()=>circle(c,0,-14,11,'#f3818b'));circle(c,0,0,7,'#ffec9a')});
+ });
+ if(j===1)at(300,340,1,-.12,()=>{
+   for(let i=0;i<4;i++){
+     c.beginPath();c.arc(4,16,143-i*18,Math.PI*1.04,Math.PI*1.93);
+     c.strokeStyle=['#e06c59','#fcb34d','#67c7a0','#3296b5'][i];c.lineWidth=17;c.stroke()
+   }
+   path('#177980','M-123 29 Q36 27 -17 111 Q-56 169 -148 112 Q-33 143 -63 25Z');
+   at(-15,40,1.48,-.05,mist);at(70,85,.88,.04,mist);
+   for(let i=0;i<6;i++)sparkle(c,[14,70,83,-146,-84,30][i],[-31,-70,138,-109,131,-165][i],i%2?16:24,ink)
+ });
+ if(j===2)at(300,345,1,.59,()=>{
+    path('#ca3837','M-11 -140 C-66 -159 -91 -51 -162 -109 C-99 6 -74 -112 -8 -113Z');
+    path('#d83e35','M2 -124 Q72 -136 99 -61 Q53 -93 0 -80Z');
+    rect(-22,-218,44,436,10,'#612d32');rect(-17,-210,34,420,9,'#d6412c');rect(-10,-204,7,408,4,'#ff9064');
+    for(const sign of [0,Math.PI])at(0,0,1,sign,()=>{
+       rect(-29,-219,58,98,11,grad(-219,98,pale,'#eda32a',gold,'#cc7b19'),5);
+       rect(-27,-217,54,94,10,'#f7b633');rect(-20,-215,11,89,4,pale);
+       for(const y of [-209,-191,-153,-133,-109,-101])rect(-28,y,56,5,2,'#8d4c21');
+       path('#995123','M-25 -183H25L0 -159L-25 -183M-25 -159L0 -183L25 -159',3)
+    });
+    sparkle(c,-23,-211,40,'#fff');sparkle(c,30,120,30,pale);
+ });
+ for(let k=0;k<7;k++)path('#f2c37352','M0 '+(594+k*10)+'q135 -83 300 0t300 0',1.7);
+ c.restore();
+ for(const n of [13,23,30])rect(n,n,600-n*2,850-n*2,25,gold,n===23?5:1.6);
+ for(let k=0;k<4;k++)at(k%2?551:49,k<2?49:801,1,.785,()=>{rect(-14,-14,28,28,2,ink);rect(-14,-14,28,28,2,gold,2);sparkle(c,0,0,14,gold)});
+ rect(170,47,260,56,26,ink);rect(170,47,260,56,26,gold,2);
+ text('西 游 奇 遇   ·   '+['壹','贰','叁'][j],300,85,27,gold);
+ rect(97,620,406,150,25,ink);rect(97,620,406,150,25,gold,2);
+ text([...patterns[6+j].name].join(' '),300,693,54,pale);text(['花果山间寻仙桃','乘风踏遍九重天','定海一棒破千浪'][j],300,742,28,gold);
+ text('岛 屿 拼 豆    ✦    '+two(j+1)+' / 03',300,802,19,pale);c.restore()
+}
+
+function sparkle(c,x,y,r,col){
+ c.save();c.fillStyle=col;c.translate(x,y);c.scale(r,r);
+ c.fill(new Path2D('M0 -1Q.12 -.1 .86 0Q.1 .14 0 1Q-.12 .1 -.86 0Q-.1 -.1 0 -1'));c.restore()
+}
+function syncDock(){
+ const vals=[['travel','map',journey?'闯关':'自由'],['badge','medal','Lv.'+rank()+' '+currentTitle()],['bag','pack','背包']];
+ vals.forEach(([id,img,txt])=>{const el=$('#'+id);if(el.textContent!==txt)el.innerHTML=icon(img)+txt});
+ $('#travel').setAttribute('aria-label','地图与模式 · '+(journey?'闯关':'自由'));
+ $('#badge').setAttribute('aria-label','成就 · '+currentTitle()+' · 等级 '+rank());
+ $('#bag').setAttribute('aria-label','背包 · '+materials[skin]);
+}
+function start(i,mode){
+ if(!acquired(i)||mode&&!reachable(i))return;
+ journey=mode;load(i);closeDialog();
+}
+function launch(i,mode){
+ if(!acquired(i)||mode&&!reachable(i))return;
+ if(pages[i].strokes.flat().length===patterns[i].slots.length){journey=mode;load(i);postcard(i)}
+ else start(i,mode)
+}
+$('#travel').onclick=mapPanel;
+$('#badge').onclick=()=>bag('titles');
+$('#bag').onclick=()=>bag('skins');
+function mini(canvas,i){
+ const c=canvas.getContext('2d');artwork(c,patterns[i],8,8,174,pages[i].won?pages[i].theme:0);
+}
+function mapPanel(){
+ show('海岛航线','<div class="switch"><button id="trip" aria-pressed="true">闯关路线</button><button id="free">自由选图</button></div><p>每张海岛图首通升一级，进度互通</p><div class="road"></div><button class="booklink" id="secret">西游秘境 · '+treasure()+' / 3</button>');
+ $('#free').onclick=openGallery;
+ $('#trip').onclick=()=>{const next=goal();if(next!==undefined)start(next,true);else bag('cards')};
+ $('#secret').onclick=()=>bag('cards');
+ route.forEach((i,j)=>{
+   const a=pages[i],obj=patterns[i],n=a.strokes.flat().length,pass=a.won,ok=reachable(i)||pass;
+   const el=document.createElement('button');el.className='stop'+(pass?' cleared':ok?' lit':'');
+   el.disabled=!ok;
+   el.innerHTML='<span class="step">'+(pass?'✓':two(j+1))+'</span><canvas width="190" height="190"></canvas><span>'+obj.name+'<small>'+obj.slots.length+' 颗'+(!pass&&n?' · 已拼 '+n:'')+'</small></span><b>'+(pass?'已完成':ok?n?'继续':'出发':'待解锁')+'</b>';
+   mini(el.querySelector('canvas'),i);
+   el.onclick=()=>launch(i,reachable(i));
+   $('.road').append(el)
+ });
+}
+function bag(tab='skins'){
+ show('我的背包','<div class="profile"><div class="crest">'+icon('medal')+'</div><div><strong>Lv.'+rank()+'　'+currentTitle()+'</strong><div class="dots">'+route.map((_,i)=>'<i class="'+(i<rank()?'sun':'')+'"></i>').join('')+'</div><small>'+(rank()===6?'海岛六图已集齐 · 秘境 '+treasure()+'/3':'再完成一张新海岛图，获得'+prizes[rank()+1])+'</small></div></div><div class="switch" id="tabs"><button data-t="skins">拼豆</button><button data-t="titles">称号</button><button data-t="cards">西游图鉴</button></div><div id="items"></div>');
+ const list=$('#items');
+ function render(t){
+   document.querySelectorAll('#tabs button').forEach(b=>{b.setAttribute('aria-pressed',t===b.dataset.t);b.onclick=()=>render(b.dataset.t)});
+   list.replaceChildren();list.className=t;
+   if(t==='skins'){
+     const desc=['海岛原色，柔和磨砂','虹彩光晕，温润如贝','通透切面，折射光泽','星芒指引下一个空位'];
+     materials.forEach((label,i)=>{
+       const b=document.createElement('button'),ok=unlockedSkin(i);
+       b.className='pick';b.disabled=!ok;b.setAttribute('aria-pressed',skin===i);
+       b.innerHTML='<canvas width="160" height="160"></canvas><strong>'+label+'</strong><small>'+desc[i]+'</small><em>'+(!ok?'Lv.'+unlocks[i]+' 解锁':skin===i?'使用中':'换上')+'</em>';
+       bead(b.querySelector('canvas').getContext('2d'),80,80,160,['#ffb148','#f593ad','#35c9d1','#9172ec'][i],i);
+       b.onclick=()=>{equip(i);render('skins')};list.append(b)
+     });
+     if(skin===3){let toggle=document.createElement('button');toggle.className='booklink spanall';toggle.textContent='星芒引路 · '+(trailOn?'已开启':'已关闭');toggle.onclick=()=>{trailOn=!trailOn;save();draw();render('skins')};list.append(toggle)}
+     list.insertAdjacentHTML('beforeend','<p class="spanall">拼豆外观会同步用于棋盘和明信片。</p>')
+   }else if(t==='titles'){
+     for(let i=-1;i<titles.length;i++){
+       const ok=i===-1||ownedTitle(i),b=document.createElement('button');b.disabled=!ok;
+       b.className='titleLine';b.setAttribute('aria-pressed',titleId===i);
+       b.innerHTML='<span>'+(i===-1?'自动':i===7?'珍藏':'Lv.'+i)+'</span><strong>'+(i===-1?'跟随等级':titles[i])+'</strong><em>'+(ok?titleId===i?'佩戴中':'佩戴':i===7?'拼完三张秘境':'海岛首通 '+i+' 张')+'</em>';
+       b.onclick=()=>{titleId=i;save();ring(2);syncDock();render('titles')};list.append(b)
+     }
+     list.insertAdjacentHTML('beforeend','<p>当前称号会盖在导出的明信片上。</p>')
+   }else{
+     for(let j=0;j<3;j++){
+       const i=j+6,b=document.createElement('button'),ok=acquired(i);
+       b.className='albumArt'+(ok?'':' sealed');b.disabled=!ok;
+       b.innerHTML='<canvas width="600" height="850"></canvas><strong>'+patterns[i].name+'</strong><small>'+(!ok?'Lv.'+gates[j]+' 解锁':pages[i].won?'已集齐':'打开图卡')+'</small>';
+       relic(b.querySelector('canvas'),j);b.onclick=()=>viewRelic(j);
+       list.append(b)
+     }
+     list.insertAdjacentHTML('beforeend','<p class="spanall">海岛达到 2、4、6 级各得一张图卡。<br>拼完三张秘境图，获得「西游藏家」。</p>')
+   }
+   if(goal()!==undefined)list.insertAdjacentHTML('beforeend','<button id="advance" class="booklink spanall">继续闯关 · '+patterns[goal()].name+'</button>');
+   if($('#advance'))$('#advance').onclick=()=>start(goal(),true)
+ }
+ render(tab)
+}
+function equip(i){
+ if(!unlockedSkin(i))return;
+ skin=i;ring(2);save();draw();syncDock();
+ document.querySelectorAll('.swatch canvas').forEach((el,k)=>{const c=el.getContext('2d');c.clearRect(0,0,160,160);bead(c,80,80,160,p.colors[k])})
+}
+function viewRelic(j){
+ const i=j+6;if(!acquired(i))return;
+ const a=pages[i],n=a.strokes.flat().length;
+ show('西游 · '+patterns[i].name,'<img id="collector" alt="'+patterns[i].name+'收藏卡"><div class="actions"><button id="printArt" class="dialogbtn">保存图卡</button><button class="cta" id="playArt">'+(n===patterns[i].slots.length?'查看作品':n?'继续拼图':'进入秘境')+'</button></div><button class="textbtn" id="backArt">回到图鉴</button>');
+ const cv=document.createElement('canvas');cv.width=1080;cv.height=1530;relic(cv,j);$('#collector').src=cv.toDataURL();
+ $('#printArt').onclick=()=>{const a=document.createElement('a');a.href=$('#collector').src;a.download='西游图鉴-'+bonuses[j]+'.png';body.append(a);a.click();a.remove();$('#printArt').textContent='也可长按保存'};
+ $('#playArt').onclick=()=>launch(i,journey);$('#backArt').onclick=()=>bag('cards')
+}
+function showPrize(r,update){
+ const bar=document.createElement('button');bar.className='prize';bar.id='prize';
+ let title='',sub='',action='',activate,paint;
+ if(r.secret){
+   title=r.master?'称号 · 西游藏家':'秘境收藏 '+treasure()+' / 3';
+   sub=r.master?'已集齐三张西游作品':'已点亮「'+patterns[r.index].name+'」';
+   action=r.master?'佩戴':'图鉴';
+   activate=()=>{if(r.master){titleId=7;syncDock();save();update();bar.querySelector('em').textContent='佩戴中';bar.disabled=true}else bag('cards')};
+ }else{
+   const st=r.stage;
+   title='Lv.'+st+' · '+ranks[st];sub='获得 '+prizes[st];
+   if(st%2){const k=(st+1)/2;action='换上';activate=()=>{equip(k);update();bar.querySelector('em').textContent='已换上';bar.disabled=true};paint=cv=>bead(cv.getContext('2d'),80,80,160,['','#ee99b2','#4ad4d9','#9172ec'][k],k)}
+   else{const j=st/2-1;action='查看';activate=()=>viewRelic(j);paint=cv=>{cv.height=227;relic(cv,j)}}
+ }
+ bar.innerHTML=(paint?'<canvas width="160" height="160"></canvas>':icon('medal'))+'<span>'+title+'<small>'+sub+'</small></span><em>'+action+'</em>';
+ bar.onclick=activate;
+ if(paint)paint(bar.querySelector('canvas'));
+ $('#post').before(bar);
+}
+
 function openGallery(){
- show('海岛图册','<p>已收藏 '+pages.filter(v=>v.won).length+' / '+patterns.length+' 张 · 点击图案打开</p><div class="shelf"></div><p>'+(persist?'拼图进度和收藏保存在当前浏览器。':'此浏览器不支持存档，记得保存图片。')+'</p>');
- patterns.forEach((obj,i)=>{
+ show('自由拼豆','<p>海岛六图任意选，首通同样升级</p><div class="shelf"></div><p>'+(persist?'拼图进度和收藏保存在当前浏览器。':'此浏览器不支持存档，记得保存图片。')+'</p>');
+ patterns.slice(0,6).forEach((obj,i)=>{
    const b=document.createElement('button'),a=pages[i],num=a.strokes.flat().length;
    b.className=i===level?'current':'';
    b.innerHTML='<canvas width="240" height="240"></canvas>'+obj.name+'<small>'+(num===obj.slots.length?'查看明信片':num?'继续 '+num+'/'+obj.slots.length:a.won?'已收藏 · 重玩':obj.slots.length+' 颗')+'</small>';
    const c=b.querySelector('canvas').getContext('2d');
    artwork(c,obj,8,8,224,num===obj.slots.length?a.theme:0);
-   b.onclick=()=>{if(num===obj.slots.length)postcard(i);else{load(i);closeDialog()}};
+   b.onclick=()=>{if(num===obj.slots.length){journey=false;load(i);postcard(i)}else{start(i,false)}};
    $('.shelf').append(b);
  });
+ const book=document.createElement('button');book.className='booklink';book.textContent='西游图鉴 · 已解锁 '+gates.filter(v=>v<=rank()).length+'/3';book.onclick=()=>bag('cards');body.append(book);
  const replaying=pages.map((a,i)=>a.won&&a.strokes.flat().length<patterns[i].slots.length?i:-1).filter(i=>i!==-1);
  replaying.forEach(i=>{
     const b=document.createElement('button');b.className='textbtn';b.textContent='查看已收藏的「'+patterns[i].name+'」';
-    b.onclick=()=>postcard(i);body.appendChild(b);
+    b.onclick=()=>{journey=false;load(i);postcard(i)};body.appendChild(b);
  });
 }
 $('#open').onclick=openGallery;
@@ -694,7 +1066,7 @@ function replay(i){
  const a=pages[i];a.strokes=[];a.tone=0;load(i);closeDialog();
 }
 $('#help').onclick=()=>{
- show('怎么玩','<div class="explain"><p>选一颗编号豆，在同号的空位上点一下，或按住滑过一排。青色外圈表示当前能填的位置。</p><p>完成一种颜色会自动换色。撤销一次退回整笔，提示会圈出一个空位。手指点不准时，可以点提示条落豆。</p><p>拼完可以给明信片换配色。'+'图册里能换图、续拼和重玩。进度仅存在本机浏览器中。'+'</p><p>键盘操作时，聚焦拼豆板后按 1–4 选色，方向键切换空位，空格落豆，Z 撤销。</p></div><div class="actions"><button class="dialogbtn" id="again">重拼本图</button><button class="cta" id="ok">知道了</button></div>');
+ show('怎么玩','<div class="explain"><p>闯关按路线逐关前进，图册可自由选图。每张海岛图首次拼完自动升级，重拼保留奖品。点称号查看成就，背包里可以换豆、打开西游秘境。</p><p>选一颗编号豆，在同号的空位上点一下，或按住滑过一排。青色外圈表示当前能填的位置。</p><p>完成一种颜色会自动换色。撤销一次退回整笔，提示会圈出一个空位。手指点不准时，可以点提示条落豆。</p><p>拼完可以给明信片换配色。'+'图册里能换图、续拼和重玩。进度仅存在本机浏览器中。'+'</p><p>键盘操作时，聚焦拼豆板后按 1–4 选色，方向键切换空位，空格落豆，Z 撤销。</p><p>岛屿拼豆 · v0.2</p></div><div class="actions"><button class="dialogbtn" id="again">重拼本图</button><button class="cta" id="ok">知道了</button></div>');
  $('#ok').onclick=closeDialog;$('#again').onclick=()=>{
    if(empty()||complete())return replay(level);
    show('重拼这张图？','<p>当前这张的 '+placed.size+' 颗进度会清空。此前收藏的明信片会保留。</p><div class="actions"><button class="dialogbtn" id="cancel">继续拼</button><button class="cta" id="yes">确认重拼</button></div>');
@@ -716,13 +1088,13 @@ function makeCard(i){
  c.font='500 37px "PingFang SC","Microsoft YaHei",sans-serif';c.fillStyle='#437483';c.fillText(obj.quote,62,1090);
  c.save();c.translate(906,1029);c.rotate(.14);c.strokeStyle='#dc664b';c.lineWidth=4;
  circle(c,0,0,94,'#dc664b',4);circle(c,0,0,84,'#dc664b',2);
- c.fillStyle='#dc664b';c.textAlign='center';c.font='900 27px sans-serif';c.fillText('岛屿拼豆',0,-20);
+ c.fillStyle='#dc664b';c.textAlign='center';c.font='900 27px sans-serif';c.fillText(currentTitle(),0,-20,136);
  c.font='900 56px Arial';c.fillText(two(i+1),0,40);c.restore();return card.toDataURL('image/png');
 }
 function postcard(i){
  const a=pages[i],obj=patterns[i];
- const canNext=patterns.map((_,j)=>(i+1+j)%patterns.length).find(j=>!pages[j].won);
- show(obj.name+' · 已收藏','<img id="post" alt="完成的'+obj.name+'明信片"><div class="pair" role="group" aria-label="明信片配色"><button>晴空</button><button>蜜桃</button><button>暮紫</button></div><div class="actions"><button class="dialogbtn" id="save">'+icon('download')+'保存图片</button><button class="cta" id="more">'+(canNext===undefined?'查看图册':'下一张')+'</button></div><p id="tip">也可以长按图片保存</p><button class="textbtn" id="replay">'+(a.strokes.flat().length===obj.slots.length?'重拼这张':'继续重拼')+'</button>');
+ const canNext=pickNext(i);
+ show(obj.name+' · 已收藏','<img id="post" alt="完成的'+obj.name+'明信片"><div class="pair" role="group" aria-label="明信片配色"><button>晴空</button><button>蜜桃</button><button>暮紫</button></div><div class="actions"><button class="dialogbtn" id="save">'+icon('download')+'保存图片</button><button class="cta" id="more">'+(canNext===undefined?'查看成就':canNext>=6?'西游秘境':journey?'下一关':'下一张')+'</button></div><p id="tip">也可以长按图片保存</p><button class="textbtn" id="replay">'+(a.strokes.flat().length===obj.slots.length?'重拼这张':'继续重拼')+'</button>');
  const update=()=>{
    $('#post').src=makeCard(i);
    document.querySelectorAll('.pair button').forEach((b,j)=>{b.setAttribute('aria-pressed',j===a.theme);b.onclick=()=>{a.theme=j;save();update()}});
@@ -733,9 +1105,12 @@ function postcard(i){
    body.append(link);link.click();link.remove();$('#tip').textContent='若浏览器未下载，请长按或右键保存图片。';
  };
  $('#replay').onclick=()=>{if(a.strokes.flat().length===obj.slots.length)replay(i);else{load(i);closeDialog()}};
- $('#more').onclick=()=>{if(canNext===undefined)openGallery();else{load(canNext);closeDialog()}};
+ $('#more').onclick=()=>{if(canNext===undefined)bag('titles');else start(canNext,journey)};
+ if(reward?.index===i){const r=reward;reward=null;showPrize(r,update)}
+
 }
 load(level);
+if(migrate&&rank()>0)msg('已继承 '+rank()+' 张海岛作品，称号和奖励已补发到背包',4600);
 document.getElementById('launch').remove();
 
 if(!persist)msg('当前浏览器无法存档，请在离开前保存明信片。',5800);
