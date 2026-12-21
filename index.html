@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#95e2f3">
 <meta name="description" content="点按或滑动拼出六张原创海岛明信片，可保存自己的作品。">
-<title>岛屿拼豆 · 海岛谜画</title>
+<title>岛屿拼豆 · 海岛拼块</title>
 <style>:root{--ink:#204866;--blue:#008c99;--paper:#fffaf0;--shade:#e1ba85;--unit:min(92vw,54.5vh,510px);--nav:78px;color:var(--ink);background:#8ddff1;font-family:"Arial Rounded MT Bold","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-weight:700;line-height:1.35;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}body,h1,h2,h3,p{margin:0}
 body{min-height:100vh;min-height:100svh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overscroll-behavior:none}
@@ -256,6 +256,72 @@ dialog:has(.logic) #close{width:35px;height:35px;top:10px}
  .dock #badge{flex:2.3}
 }
 
+.station:not(.tiles) #blocks,.tiles>:is(.classic,.tray,#guide,#paintTop){display:none}
+#paintTop{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 10px;padding:0 3px;font-size:clamp(11px,3.5cqw,15px)}
+#paintTop span{color:#114b62;background:#e8fff9dc;padding:6px 10px;border-radius:24px}
+#paintTop .toggleArt{background:#14667a;color:white;box-shadow:0 3px #0d5268}
+@media(min-height:536px){.station:not(.tiles){width:min(var(--unit),max(250px,calc(50svh - 26px)))}}
+@media(min-width:996px) and (min-height:620px){.station:not(.tiles){width:min(var(--unit),max(270px,calc(54svh - 24px)))}}
+@media(max-height:535px) and (orientation:landscape){#paintTop{position:absolute;top:0;right:105%;display:block}#paintTop span{display:none}#paintTop button{writing-mode:vertical-rl;padding:10px 5px}}
+.toggleArt{font-size:clamp(12px,3.55cqw,16px);background:#d6f2e6;color:#096960;border:2px solid #fffaf3;border-radius:15px;box-shadow:0 3px #a9d5c4;min-height:37px;padding:0 2.65cqw;white-space:nowrap}
+.station.tiles{width:min(91vw,calc((100svh - var(--nav) - 42px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 1.78),467px)}
+.tiles .dock{margin-bottom:max(13px,3.4cqw)}
+#blocks{position:relative}
+.pBoard,#pRack{background:linear-gradient(150deg,#fffdf5 10%,#fff3d7);border-radius:7.1cqw;border:3px solid #fffef6;box-shadow:0 3px #ffe6ba,0 7px #d9ac75,0 11px #93602e32,0 15px 31px #1b637438}
+.pBoard{padding:0 3.4cqw}
+.pHead,.pBase,.pBase button,#pMeter,#pSay{display:flex;align-items:center}
+.pHead{gap:3cqw;height:21.2cqw}
+#zoomPiece{position:relative;width:17cqw;height:17cqw;border-radius:4cqw;background:#d6f4ed;box-shadow:0 2px #fff,inset 0 2px #90c9b683}
+#zoomPiece canvas{width:97%;height:97%}
+#zoomPiece svg{width:5.8cqw;height:5.8cqw;position:absolute;right:-.8cqw;bottom:-.6cqw;background:white;border-radius:40%;box-shadow:0 1px 3px #486c7e66}
+.pName{flex:1;font-size:clamp(11px,3.5cqw,16px);color:#447182;white-space:nowrap}
+#areaName{font-size:5.25cqw;color:#184665;line-height:1.35}
+#areaTitle{margin-top:.65cqw}
+#pField{border-radius:5.4cqw;background:#f2dfba;box-shadow:inset 0 3px 6px #92623355,0 2px #fff;overflow:hidden;position:relative}
+#pCanvas{border-radius:5cqw;display:block;cursor:pointer;width:100%;aspect-ratio:1;touch-action:none;-webkit-touch-callout:none}
+.pBase{height:13.6cqw;justify-content:space-between;gap:1cqw}
+.pBase button{height:100%;font-size:clamp(12px,3.9cqw,17px);padding-inline:.6cqw;gap:1.4cqw}
+.pBase button svg{width:5.5cqw;height:5.5cqw}
+#pMeter{font-size:clamp(12px,3.65cqw,16px);gap:1.1cqw;color:#31586c}
+#pMeter i{width:2.85cqw;height:2.85cqw;border-radius:50%;background:#ebdcbc;box-shadow:inset 0 1px 2px #91683966}
+#pMeter .full{background:#10b49f;box-shadow:inset 0 -2px #128b84}
+#pMeter span{margin-left:1cqw}
+#pSay{background:#14586de8;color:#fff;box-shadow:0 3px #134d6033,inset 0 2px #ffffff2e;border-radius:20px;margin:max(16px,5.1cqw) auto 2.8cqw;padding:1.6cqw 3.7cqw;min-height:9.9cqw;max-width:104%;font-size:clamp(12px,3.7cqw,16px);gap:1.6cqw;justify-content:center}
+#pSay svg{width:5cqw;height:5cqw}
+#pSay.warn{background:#993e25}
+#pSay.tip{background:#735213;color:#ffefac}
+#pRack{width:105%;margin-left:-2.5%;padding:2.4cqw;display:flex;align-items:center;gap:1.55cqw;justify-content:center;min-height:24cqw;border-radius:6cqw}
+.bit{position:relative;border-radius:4cqw;touch-action:none;cursor:grab;flex:1;min-width:0;padding:.5cqw;height:20cqw;background:#f4e7cb;box-shadow:inset 0 2px 3px #ab81444a;border:2px solid transparent;transition:transform .16s}
+.bit canvas{width:100%;pointer-events:none}
+.bit[aria-pressed=true]{background:#d2f6ec;border-color:#12a799;box-shadow:0 3px #0d907e;transform:translateY(-3px)}
+.bit:disabled{opacity:1;cursor:default}
+.bit:disabled canvas{opacity:.22;filter:grayscale(1)}
+.bit:disabled svg{position:absolute;background:#f1fff7;color:#008679;padding:.66cqw;width:6.5cqw;height:6.5cqw;border-radius:50%;stroke-width:3}
+#pRack .cta,#pRack .dialogbtn{font-size:clamp(14px,4cqw,18px)}
+#artZoom{display:block;width:min(95%,44svh);border-radius:20px;background:#f5e7cf;margin:0 auto 10px}
+#flyBlock{position:fixed;top:0;left:0;pointer-events:none;z-index:11;filter:drop-shadow(2px 5px 4px #23354466);opacity:.95}
+@media(min-width:996px) and (min-height:620px){.station.tiles{width:min(calc(94vw - 524px),calc((100svh - 52px) / 1.84),470px)}}
+@media(max-height:715px) and (orientation:portrait){
+ .station.tiles{width:min(92vw,calc((100svh - var(--nav) - 44px) / 1.83),446px)}
+ .pHead{height:max(20cqw,51px)}.tiles .dock{margin-bottom:11px}
+}
+@media(max-width:360px){.tiles .dock svg{display:none}.tiles .dock #badge{flex:2.1}.pName{font-size:11px}}
+@media(orientation:landscape) and (max-height:600px){
+ .station.tiles{width:min(48vw,calc((100svh - var(--nav) - 30px)/1.3));margin-right:min(40vw,362px)}
+ .tiles .dock,#pRack,#pSay{position:absolute;left:106%;width:min(40vw,360px);margin:0}
+ .tiles .dock{top:0;bottom:auto;z-index:1}
+ .tiles .dock button{height:34px;font-size:clamp(10px,1.7vw,14px);min-width:0}
+ .tiles .dock svg{display:none}.tiles #badge{flex:2.15}
+ #pSay{top:21%;font-size:clamp(10px,1.8vw,15px);padding:5px 2px;min-height:32px}
+ #pSay svg{display:none}
+ #pRack{bottom:1%;min-height:55%;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px}
+ #pRack:has(.bit:nth-child(4):last-child),#pRack:has(.cta){grid-template-columns:repeat(2,1fr)}
+ .bit{height:30cqw}.bit canvas{max-height:100%;width:auto;max-width:100%}
+ .pHead{gap:1cqw}.pName{font-size:clamp(9px,3.5cqw,14px)}
+ .toggleArt{font-size:clamp(10px,3.5cqw,13px);min-height:28px;padding:0 1.3cqw}
+ .pBase button{font-size:clamp(10px,3.75cqw,14px)}
+}
+
 </style>
 </head>
 <body>
@@ -289,7 +355,22 @@ dialog:has(.logic) #close{width:35px;height:35px;top:10px}
 <main>
 <div class="station">
 <div class="dock"><button id="travel" class="raised"></button><button id="mystery" class="raised" aria-label="推理挑战"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.3" fill="#fffbde"/><path d="m15.5 15.5 5.5 5.5M7.9 8a2.25 2.25 0 1 1 3.5 1.9L10 11m0 2.6v.1"/></svg>挑战</button><button id="badge" class="raised"></button><button id="bag" class="raised"></button></div>
-<section class="board">
+<section id="blocks" aria-label="海岛拼块">
+ <div class="pBoard">
+  <div class="pHead">
+   <button id="zoomPiece" aria-label="查看拼块在作品中的位置"><canvas width="206" height="206"></canvas><svg><use href="#album"/></svg></button>
+   <div class="pName"><h2 id="areaName"></h2><div id="areaTitle"></div></div>
+   <button class="toggleArt" id="toPaint" aria-label="切换到跟图辅助">跟图辅助</button>
+  </div>
+  <div id="pField"><canvas width="900" height="900" id="pCanvas" tabindex="0" aria-label="拼块板。方向键定位，空格放下，Z 撤销"></canvas></div>
+  <div class="pBase"><button id="pUndo"><svg><use href="#back"/></svg>撤销</button><button id="pMeter" aria-label="查看本关进度"></button><button id="pHint"><svg><use href="#bulb"/></svg>提示</button></div>
+ </div>
+ <button id="pSay" aria-live="polite"></button>
+ <div id="pRack" role="group" aria-label="可选拼块"></div>
+</section>
+<div id="paintTop"><button class="toggleArt" id="toBlock">返回拼块</button><span>跟图辅助 · 进度独立保存</span></div>
+
+<section class="board classic">
  <div class="caption"><span id="num">01</span><h2 id="name"></h2><div id="meter" role="progressbar" aria-label="落豆进度" aria-valuemin="0"><i></i></div><strong id="score"></strong></div>
  <div class="mat"><canvas id="grid" width="900" height="900" tabindex="0" aria-label="拼豆板，方向键移动，数字键选色，空格落豆"></canvas></div>
 </section>
@@ -830,6 +911,11 @@ function ownedTitle(i){return Number.isInteger(i)&&i>=0&&(i<=rank()||i===7&&trea
 const titles=[...ranks,'西游藏家','海岛侦探','推理大师'];
 function currentTitle(){return titleId===-1?ranks[rank()]:titles[titleId]}
 function pickNext(i){
+ if(inlay){
+   const order=journey?[...route,6,7,8]:ids.map((_,k)=>k),at=order.indexOf(i);
+   const nxt=order.slice(at+1).concat(order.slice(0,at)).find(z=>acquired(z)&&(!journey||reachable(z))&&!packed(z));
+   if(nxt!==undefined)return nxt;
+ }
  if(journey)return goal()??[6,7,8].find(j=>acquired(j)&&!pages[j].won);
  const options=i<6?[0,1,2,3,4,5]:[6,7,8],start=options.indexOf(i);
  return options.slice(start+1).concat(options.slice(0,start)).find(j=>!pages[j].won&&acquired(j))??goal()??[6,7,8].find(j=>acquired(j)&&!pages[j].won)
@@ -946,6 +1032,7 @@ function artwork(c,obj,x,y,size,theme=0){
  for(const v of obj.map)bead(c,x+(v.x+.5)*s,y+(v.y+.5)*s,s*1.065,v.tone>=0?colors[v.tone]:detail[v.key]);
 }
 function draw(now=performance.now()){
+ if(inlay){renderZone();return}
  const c=ctx,s=grid.width/p.n;
  c.clearRect(0,0,grid.width,grid.height);
  const star=skin===3&&trailOn&&!complete()&&now>=glowTill?p.slots.find(v=>v.tone===selected&&!placed.has(v.k))?.k:-1;
@@ -1021,7 +1108,7 @@ function load(i){
    bead(b.querySelector('canvas').getContext('2d'),80,80,160,hex);
    b.onclick=()=>choose(j,true);$('#colors').appendChild(b);
  });
- controls();save();draw();
+ controls();save();enterBoard();draw();
 }
 function undo(){
  if(gesture||complete()||empty())return;
@@ -1231,7 +1318,7 @@ function start(i,mode){
 }
 function launch(i,mode){
  if(!acquired(i)||mode&&!reachable(i))return;
- if(pages[i].strokes.flat().length===patterns[i].slots.length){journey=mode;load(i);postcard(i)}
+ if(finishedArt(i)){journey=mode;load(i);postcard(i)}
  else start(i,mode)
 }
 $('#mystery').onclick=()=>openLogic(logicAt);
@@ -1242,15 +1329,15 @@ function mini(canvas,i){
  const c=canvas.getContext('2d');artwork(c,patterns[i],8,8,174,pages[i].won?pages[i].theme:0);
 }
 function mapPanel(){
- show('海岛航线','<div class="switch"><button id="trip" aria-pressed="true">闯关路线</button><button id="free">自由选图</button></div><p>每张海岛图首通升一级，进度互通</p><div class="road"></div><button class="booklink" id="secret">西游秘境 · '+treasure()+' / 3</button>');
+ show('海岛航线','<div class="switch"><button id="trip" aria-pressed="true">闯关路线</button><button id="free">自由选图</button></div><p>'+(inlay?'海岛拼块':'跟图辅助')+' · 两种玩法独立存档，首通奖励共享</p><div class="road"></div><button class="booklink" id="secret">西游秘境 · '+treasure()+' / 3</button>');
  $('#free').onclick=openGallery;
- $('#trip').onclick=()=>{const next=goal();if(next!==undefined)start(next,true);else bag('cards')};
+ $('#trip').onclick=()=>{const next=inlay?route.find(i=>!packed(i)&&reachable(i)):goal();if(next!==undefined)start(next,true);else bag('cards')};
  $('#secret').onclick=()=>bag('cards');
  route.forEach((i,j)=>{
-   const a=pages[i],obj=patterns[i],n=a.strokes.flat().length,pass=a.won,ok=reachable(i)||pass;
+   const a=pages[i],obj=patterns[i],n=progressArt(i),pass=finishedArt(i),ok=reachable(i)||a.won;
    const el=document.createElement('button');el.className='stop'+(pass?' cleared':ok?' lit':'');
    el.disabled=!ok;
-   el.innerHTML='<span class="step">'+(pass?'✓':two(j+1))+'</span><canvas width="190" height="190"></canvas><span>'+obj.name+'<small>'+obj.slots.length+' 颗'+(!pass&&n?' · 已拼 '+n:'')+'</small></span><b>'+(pass?'已完成':ok?n?'继续':'出发':'待解锁')+'</b>';
+   el.innerHTML='<span class="step">'+(pass?'✓':two(j+1))+'</span><canvas width="190" height="190"></canvas><span>'+obj.name+'<small>'+progressLabel(i)+(!pass&&n?' · 已拼 '+n:'')+'</small></span><b>'+(pass?'已完成':ok?n?'继续':'出发':'待解锁')+'</b>';
    mini(el.querySelector('canvas'),i);
    el.onclick=()=>launch(i,reachable(i));
    $('.road').append(el)
@@ -1263,7 +1350,7 @@ function bag(tab='skins'){
    document.querySelectorAll('#tabs button').forEach(b=>{b.setAttribute('aria-pressed',t===b.dataset.t);b.onclick=()=>render(b.dataset.t)});
    list.replaceChildren();list.className=t;
    if(t==='skins'){
-     const desc=['海岛原色，柔和磨砂','虹彩光晕，温润如贝','通透切面，折射光泽','星芒指引下一个空位'];
+     const desc=['海岛原色，柔和磨砂','虹彩光晕，温润如贝','通透切面，折射光泽','跟图时指引下一个空位'];
      materials.forEach((label,i)=>{
        const b=document.createElement('button'),ok=unlockedSkin(i);
        b.className='pick';b.disabled=!ok;b.setAttribute('aria-pressed',skin===i);
@@ -1272,7 +1359,7 @@ function bag(tab='skins'){
        b.onclick=()=>{equip(i);render('skins')};list.append(b)
      });
      if(skin===3){let toggle=document.createElement('button');toggle.className='booklink spanall';toggle.textContent='星芒引路 · '+(trailOn?'已开启':'已关闭');toggle.onclick=()=>{trailOn=!trailOn;save();draw();render('skins')};list.append(toggle)}
-     list.insertAdjacentHTML('beforeend','<p class="spanall">拼豆外观会同步用于棋盘和明信片。</p>')
+     list.insertAdjacentHTML('beforeend','<p class="spanall">拼豆外观会同步用于拼块、跟图和明信片。</p>')
    }else if(t==='titles'){
      for(let i=-1;i<titles.length;i++){
        const ok=i===-1||ownedTitle(i),b=document.createElement('button');b.disabled=!ok;
@@ -1298,13 +1385,13 @@ function bag(tab='skins'){
 }
 function equip(i){
  if(!unlockedSkin(i))return;
- skin=i;ring(2);save();draw();syncDock();
+ skin=i;ring(2);save();draw();syncDock();if(inlay)renderRack();
  document.querySelectorAll('.swatch canvas').forEach((el,k)=>{const c=el.getContext('2d');c.clearRect(0,0,160,160);bead(c,80,80,160,p.colors[k])})
 }
 function viewRelic(j){
  const i=j+6;if(!acquired(i))return;
- const a=pages[i],n=a.strokes.flat().length;
- show('西游 · '+patterns[i].name,'<img id="collector" alt="'+patterns[i].name+'收藏卡"><div class="actions"><button id="printArt" class="dialogbtn">保存图卡</button><button class="cta" id="playArt">'+(n===patterns[i].slots.length?'查看作品':n?'继续拼图':'进入秘境')+'</button></div><button class="textbtn" id="backArt">回到图鉴</button>');
+ const a=pages[i],n=progressArt(i);
+ show('西游 · '+patterns[i].name,'<img id="collector" alt="'+patterns[i].name+'收藏卡"><div class="actions"><button id="printArt" class="dialogbtn">保存图卡</button><button class="cta" id="playArt">'+(finishedArt(i)?'查看作品':n?'继续拼图':'进入秘境')+'</button></div><button class="textbtn" id="backArt">回到图鉴</button>');
  const cv=document.createElement('canvas');cv.width=1080;cv.height=1530;relic(cv,j);$('#collector').src=cv.toDataURL();
  $('#printArt').onclick=()=>{const a=document.createElement('a');a.href=$('#collector').src;a.download='西游图鉴-'+bonuses[j]+'.png';body.append(a);a.click();a.remove();$('#printArt').textContent='也可长按保存'};
  $('#playArt').onclick=()=>launch(i,journey);$('#backArt').onclick=()=>bag('cards')
@@ -1332,16 +1419,16 @@ function showPrize(r,update){
 function openGallery(){
  show('自由拼豆','<p>海岛六图任意选，首通同样升级</p><div class="shelf"></div><p>'+(persist?'拼图进度和收藏保存在当前浏览器。':'此浏览器不支持存档，记得保存图片。')+'</p>');
  patterns.slice(0,6).forEach((obj,i)=>{
-   const b=document.createElement('button'),a=pages[i],num=a.strokes.flat().length;
+   const b=document.createElement('button'),a=pages[i],num=progressArt(i);
    b.className=i===level?'current':'';
-   b.innerHTML='<canvas width="240" height="240"></canvas>'+obj.name+'<small>'+(num===obj.slots.length?'查看明信片':num?'继续 '+num+'/'+obj.slots.length:a.won?'已收藏 · 重玩':obj.slots.length+' 颗')+'</small>';
+   b.innerHTML='<canvas width="240" height="240"></canvas>'+obj.name+'<small>'+(finishedArt(i)?'查看明信片':num?'继续 '+num+'/'+sizeArt(i):progressLabel(i))+'</small>';
    const c=b.querySelector('canvas').getContext('2d');
-   artwork(c,obj,8,8,224,num===obj.slots.length?a.theme:0);
-   b.onclick=()=>{if(num===obj.slots.length){journey=false;load(i);postcard(i)}else{start(i,false)}};
+   artwork(c,obj,8,8,224,finishedArt(i)?a.theme:0);
+   b.onclick=()=>launch(i,false);
    $('.shelf').append(b);
  });
  const book=document.createElement('button');book.className='booklink';book.textContent='西游图鉴 · 已解锁 '+gates.filter(v=>v<=rank()).length+'/3';book.onclick=()=>bag('cards');body.append(book);
- const replaying=pages.map((a,i)=>a.won&&a.strokes.flat().length<patterns[i].slots.length?i:-1).filter(i=>i!==-1);
+ const replaying=pages.map((a,i)=>a.won&&acquired(i)&&!finishedArt(i)?i:-1).filter(i=>i!==-1);
  replaying.forEach(i=>{
     const b=document.createElement('button');b.className='textbtn';b.textContent='查看已收藏的「'+patterns[i].name+'」';
     b.onclick=()=>{journey=false;load(i);postcard(i)};body.appendChild(b);
@@ -1349,10 +1436,12 @@ function openGallery(){
 }
 $('#open').onclick=openGallery;
 function replay(i){
+ if(inlay){resetZone(i);load(i);closeDialog();return}
  const a=pages[i];a.strokes=[];a.tone=0;load(i);closeDialog();
 }
 $('#help').onclick=()=>{
- show('怎么玩','<div class="explain"><p>点「挑战」进入海岛谜画。根据行列线索找出连续的橙豆，解开 6 道和 12 道谜题可获专属称号。</p><p>闯关按路线逐关前进，图册可自由选图。每张海岛图首次拼完自动升级，重拼保留奖品。点称号查看成就，背包里可以换豆、打开西游秘境。</p><p>选一颗编号豆，在同号的空位上点一下，或按住滑过一排。青色外圈表示当前能填的位置。</p><p>完成一种颜色会自动换色。撤销一次退回整笔，提示会圈出一个空位。手指点不准时，可以点提示条落豆。</p><p>拼完可以给明信片换配色。'+'图册里能换图、续拼和重玩。进度仅存在本机浏览器中。'+'</p><p>键盘操作时，聚焦拼豆板后按 1–4 选色，方向键切换空位，空格落豆，Z 撤销。</p><p>岛屿拼豆 · v0.3</p></div><div class="actions"><button class="dialogbtn" id="again">重拼本图</button><button class="cta" id="ok">知道了</button></div>');
+ if(inlay)return tileHelp();
+ show('怎么玩','<div class="explain"><p>点「挑战」进入海岛谜画。根据行列线索找出连续的橙豆，解开 6 道和 12 道谜题可获专属称号。</p><p>闯关按路线逐关前进，图册可自由选图。每张海岛图首次拼完自动升级，重拼保留奖品。点称号查看成就，背包里可以换豆、打开西游秘境。</p><p>选一颗编号豆，在同号的空位上点一下，或按住滑过一排。青色外圈表示当前能填的位置。</p><p>完成一种颜色会自动换色。撤销一次退回整笔，提示会圈出一个空位。手指点不准时，可以点提示条落豆。</p><p>拼完可以给明信片换配色。'+'图册里能换图、续拼和重玩。进度仅存在本机浏览器中。'+'</p><p>键盘操作时，聚焦拼豆板后按 1–4 选色，方向键切换空位，空格落豆，Z 撤销。</p><p>岛屿拼豆 · v0.4</p></div><div class="actions"><button class="dialogbtn" id="again">重拼本图</button><button class="cta" id="ok">知道了</button></div>');
  $('#ok').onclick=closeDialog;$('#again').onclick=()=>{
    if(empty()||complete())return replay(level);
    show('重拼这张图？','<p>当前这张的 '+placed.size+' 颗进度会清空。此前收藏的明信片会保留。</p><div class="actions"><button class="dialogbtn" id="cancel">继续拼</button><button class="cta" id="yes">确认重拼</button></div>');
@@ -1375,7 +1464,7 @@ function makeCard(i){
  c.save();c.translate(906,1029);c.rotate(.14);c.strokeStyle='#dc664b';c.lineWidth=4;
  circle(c,0,0,94,'#dc664b',4);circle(c,0,0,84,'#dc664b',2);
  c.fillStyle='#dc664b';c.textAlign='center';c.font='900 27px sans-serif';c.fillText(currentTitle(),0,-20,136);
- c.font='900 56px Arial';c.fillText(two(i+1),0,40);c.restore();return card.toDataURL('image/png');
+ c.font='900 56px Arial';c.fillText(i>=6?'秘'+(i-5):two(journey?route.indexOf(i)+1:i+1),0,40);c.restore();return card.toDataURL('image/png');
 }
 function postcard(i){
  const a=pages[i],obj=patterns[i];
@@ -1390,18 +1479,395 @@ function postcard(i){
    const link=document.createElement('a');link.href=$('#post').src;link.download='岛屿拼豆-'+obj.name+'-'+(a.theme+1)+'.png';
    body.append(link);link.click();link.remove();$('#tip').textContent='若浏览器未下载，请长按或右键保存图片。';
  };
- $('#replay').onclick=()=>{if(a.strokes.flat().length===obj.slots.length)replay(i);else{load(i);closeDialog()}};
+ $('#replay').onclick=()=>{if(finishedArt(i))replay(i);else{load(i);closeDialog()}};
  $('#more').onclick=()=>{if(canNext===undefined)bag('titles');else start(canNext,journey)};
  if(reward?.index===i){const r=reward;reward=null;showPrize(r,update)}
 
 }
+// Coordinates in each crop are local. The original artwork supplies the material of each bead.
+const areas={"0": {"x": 6, "y": 10, "n": 4, "label": "双色围巾", "parts": [[0, 1, 4], [12, 13, 14], [2, 3, 5, 6, 7], [11, 15]]}, "4": {"x": 5, "y": 7, "n": 5, "label": "条纹塔身", "parts": [[13, 18, 19, 23, 24], [3, 8, 9, 14], [5, 10, 11, 15], [16, 17, 20, 21], [1, 2, 6, 7]]}, "5": {"x": 9, "y": 6, "n": 5, "label": "落日与沙滩", "parts": [[22, 23, 24], [3, 4, 8, 9, 14], [12, 13, 17], [15, 16, 20, 21], [1, 2, 6, 7, 11]]}, "1": {"x": 5, "y": 8, "n": 5, "label": "西瓜船身", "parts": [[15, 16, 20], [13, 14, 17, 18], [0, 1, 5, 10], [2, 3, 4, 7, 9], [19, 21, 22, 23, 24]]}, "3": {"x": 5, "y": 4, "n": 5, "label": "金色花心", "parts": [[3, 4, 8, 13, 18], [10, 11, 15, 16, 20], [14, 19, 24], [0, 1, 2], [6, 7, 12, 17, 22]]}, "2": {"x": 5, "y": 7, "n": 6, "label": "鲸鱼的肚皮", "parts": [[0, 1, 2, 6, 7, 8], [10, 15, 16, 17, 23], [3, 4, 5, 9, 11], [18, 19, 20, 24, 25], [27, 30, 31, 32, 33], [28, 29, 34, 35]]}, "6": {"x": 5, "y": 8, "n": 6, "label": "仙桃心愿", "parts": [[10, 15, 16, 17, 22], [2, 3, 4, 5, 11], [1, 6, 7, 13, 19], [14, 20, 21, 26, 27, 32, 33], [23, 28, 29, 34], [12, 18, 24, 25, 31]]}, "7": {"x": 4, "y": 4, "n": 6, "label": "云海旋涡", "parts": [[26, 27, 32, 33, 34], [8, 13, 14, 20], [0, 1, 6, 7, 12], [23, 29, 35], [5, 10, 11, 16, 17, 22], [18, 19, 24, 25, 30, 31]]}, "8": {"x": 8, "y": 9, "n": 6, "label": "筋斗云尾", "parts": [[24, 25, 30, 31, 32], [26, 27, 33], [6, 12, 18, 19, 20], [3, 4, 9, 10, 11, 15], [16, 17, 22, 23, 29], [1, 2, 7, 8, 13]]}},blocksKey='island-beads.blocks.v1';
+let stash={},blocksDisk=true;
+try{stash=JSON.parse(localStorage.getItem(blocksKey)||'{}')||{}}catch{blocksDisk=false}
+let inlay=location.hash==='#blocks'||stash.mode!=='paint';
+const elField=$('#pCanvas'),rack=$('#pRack'),paper=elField.getContext('2d');
+function rectFor(t,a){
+ const n=t.n;
+ return a.map(k=>({dx:k%n-a[0]%n,dy:Math.floor(k/n)-Math.floor(a[0]/n),k}))
+}
+function validAt(t,loc,j,k){
+ if(!Number.isInteger(k)||k<0||k>=t.n*t.n)return false;
+ const occ=new Set();
+ loc.forEach((a,i)=>{if(i!==j&&a!==-1)for(const s of t.form[i])occ.add(a+s.dy*t.n+s.dx)});
+ return t.form[j].every(s=>{let x=k%t.n+s.dx,b=k+s.dx+s.dy*t.n;return x>=0&&x<t.n&&t.holes.has(b)&&!occ.has(b)})
+}
+function initBlocks(){
+ return ids.map((id,i)=>{
+   const t=areas[i],n=t.n;
+   t.form=t.parts.map(a=>rectFor(t,a));t.holes=new Set(t.parts.flat());
+   t.art=Array.from({length:n*n},(_,k)=>patterns[i].byId.get((t.y+Math.floor(k/n))*15+t.x+k%n));
+   t.spots=t.form.map((_,j)=>t.art.map((v,k)=>k).filter(k=>validAt(t,[],j,k)));
+   const old=stash.boards?.[id];
+   const ok=arr=>Array.isArray(arr)&&arr.length===t.form.length&&arr.every((v,j)=>v===-1||validAt(t,arr,j,v));
+   t.loc=ok(old?.loc)?old.loc:Array(t.parts.length).fill(-1);
+   t.history=Array.isArray(old?.history)?old.history.filter(ok).slice(-60):[];
+   t.won=old?.won===true||!t.loc.includes(-1);
+   if(t.won)pages[i].won=true;
+   return t
+ })
+}
+const packs=initBlocks();
+function packed(i){return packs[i].won}
+function sizeArt(i){return inlay?packs[i].form.length:patterns[i].slots.length}
+function progressArt(i){return inlay?packs[i].loc.filter(a=>a>=0).length:pages[i].strokes.flat().length}
+function finishedArt(i){return progressArt(i)===sizeArt(i)}
+function progressLabel(i){return sizeArt(i)+(inlay?' 块':' 颗')}
+function saveBlocks(){
+ try{localStorage.setItem(blocksKey,JSON.stringify({mode:inlay?'blocks':'paint',boards:Object.fromEntries(packs.map((a,i)=>[ids[i],{loc:a.loc,history:a.history,won:a.won}]))}))}
+ catch{if(blocksDisk)msg('拼块暂时无法存档，请先保存完成的明信片');blocksDisk=false}
+}
+let activePack,chosen=-1,held=null,pointerCell=-1,suggestion=null,overCell=-1,fly=null,clearTip=0,winTimer=0,zoneReveal=false;
+function resetZone(i){
+ const t=packs[i];t.loc=t.parts.map(()=>-1);t.history=[];saveBlocks()
+}
+function setGame(mode){
+ if(gesture)endStroke();stopHolding();inlay=mode;saveBlocks();load(level)
+}
+function modeButton(el,mode){
+ let start=null;
+ el.onpointerdown=e=>{if(e.isPrimary&&e.pointerType==='touch')start=[e.clientX,e.clientY]};
+ el.onpointercancel=()=>start=null;
+ el.onpointerup=e=>{
+   if(e.pointerType!=='touch'||!start||!e.isPrimary)return;
+   const ok=Math.hypot(e.clientX-start[0],e.clientY-start[1])<10;
+   start=null;
+   if(ok&&mode!==inlay){e.preventDefault();setGame(mode)}
+ };
+ el.onclick=()=>{if(inlay!==mode)setGame(mode)}
+}
+modeButton($('#toPaint'),false);modeButton($('#toBlock'),true);
+function enterBoard(){
+ stopHolding();clearTimeout(winTimer);clearTimeout(clearTip);
+ $('.station').classList.toggle('tiles',inlay);
+ puffId=-1;activePack=packs[level];chosen=pointerCell=overCell=-1;suggestion=null;
+ if(!inlay)return;
+ zoneReveal=finishedArt(level);
+ $('#areaName').textContent=p.name;$('#areaTitle').textContent=(level>=6?'秘境 '+(level-5):two(route.indexOf(level)+1))+' · '+activePack.label;
+ refreshPuzzle()
+}
+function tintOf(v){return v.tone>=0?p.colors[v.tone]:detail[v.key]}
+function miniPack(cv,zoom=false){
+ const c=cv.getContext('2d'),s=cv.width;c.clearRect(0,0,s,s);
+ artwork(c,p,s*.036,s*.036,s*.928);
+ if(zoom){
+   const t=activePack,z=s*.928/15;
+   c.lineJoin='round';c.lineWidth=s*.015;c.strokeStyle='#fff';c.strokeRect(s*.036+z*t.x,s*.036+z*t.y,z*t.n,z*t.n);
+   c.lineWidth=s*.008;c.strokeStyle='#d54c28';c.strokeRect(s*.036+z*t.x,s*.036+z*t.y,z*t.n,z*t.n);
+ }
+}
+function showMini(){
+ show(p.name+' · '+activePack.label,'<canvas id="artZoom" width="720" height="720"></canvas><p>红框里的图案就是本关拼板。<br>拼块方向固定，颜色会随拼块一起移动。</p><div class="actions"><button class="cta" id="backTiles">继续拼块</button></div>');
+ miniPack($('#artZoom'),true);$('#backTiles').onclick=closeDialog
+}
+$('#zoomPiece').onclick=showMini;
+$('#pMeter').onclick=showMini;
+function tileHelp(){
+ show('海岛拼块','<div class="explain"><p>每关放大作品的一小块。把下方的拼块放进空槽，拼满后就能看到完整明信片。点左上角小图查看局部位置。</p><p>按住拼块拖上去，或点选后再点空槽。带白色小圆点的那颗豆会对准你点的格子。方向固定，不需要旋转。</p><p>带小锁的豆子不能动。其他拼块点一下可取回，也能直接拖动。走不通时，点「提示」看看该挪哪一块。</p><p>「跟图辅助」可按编号逐颗填豆，两种进度分开保存，首通只发一次奖励。「挑战」内另有 12 道推理谜画。</p><p>键盘可用数字键选块，方向键定位，空格放下，Z 撤销。存档仅保存在当前浏览器。</p><p>岛屿拼豆 · v0.4</p></div><div class="actions"><button id="pReset" class="dialogbtn">重拼本关</button><button id="pOk" class="cta">继续</button></div>');
+ $('#pOk').onclick=closeDialog;
+ $('#pReset').onclick=()=>{
+   if(!progressArt(level)||finishedArt(level))return replay(level);
+   show('重拼本关？','<p>只清空本关拼块，跟图进度和已获得的奖励都会保留。</p><div class="actions"><button id="noReset" class="dialogbtn">取消</button><button id="yesReset" class="cta">确定重拼</button></div>');
+   $('#noReset').onclick=closeDialog;$('#yesReset').onclick=()=>replay(level)
+ }
+}
+function packText(txt='',style=''){
+ const a=$('#pSay'),done=finishedArt(level);
+ a.className=style;
+ const sentence=txt||(done?'拼好啦！点这里看明信片':chosen>=0?'点一个空槽，对齐白点落下':'拖入拼块 · 点已放的块取回');
+ a.innerHTML=icon(done?'done':style==='tip'?'bulb':'touch')+'<span>'+sentence+'</span>';
+}
+function paintDot(c,x,y,r,fill,stroke=null,lw=1){
+ c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();
+ if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke()}
+}
+function stamp(c,x,y,u){paintDot(c,x,y,u*.168,'#07766f','#fff',u*.024);paintDot(c,x,y,u*.105,'#fff')}
+function spanOf(j){
+ const a=activePack.form[j],x=a.map(v=>v.dx),y=a.map(v=>v.dy);
+ return {left:Math.min(...x),w:Math.max(...x)-Math.min(...x)+1,h:Math.max(...y)+1}
+}
+function paintPart(c,j,x,y,u,mark=false,edge='#29737f'){
+ const t=activePack,f=t.form[j];
+ c.save();c.lineCap='round';
+ for(const v of f)for(const b of f){
+   if((v.dx===b.dx&&b.dy===v.dy+1)||(v.dy===b.dy&&b.dx===v.dx+1)){
+    c.lineWidth=.69*u;c.strokeStyle=edge;c.beginPath();c.moveTo(x+v.dx*u,y+v.dy*u);c.lineTo(x+b.dx*u,y+b.dy*u);c.stroke()
+   }
+ }
+ for(const v of f){
+   const X=x+v.dx*u,Y=y+v.dy*u;
+   paintDot(c,X,Y,u*.496,edge);
+   bead(c,X,Y,u*.996,tintOf(t.art[v.k]));
+ }
+ if(mark)stamp(c,x,y,u);c.restore()
+}
+function renderRack(){
+ if(!inlay)return;
+ rack.replaceChildren();
+ if(finishedArt(level)){
+   rack.innerHTML='<button class="dialogbtn" id="againTiles">再拼一次</button><button class="cta" id="viewArt">看明信片</button>';
+   $('#againTiles').onclick=()=>replay(level);$('#viewArt').onclick=()=>postcard(level);return
+ }
+ activePack.parts.forEach((a,j)=>{
+   const b=document.createElement('button');b.className='bit';b.dataset.j=j;
+   const v=spanOf(j),sz=280,u=(sz-18)/Math.max(v.w,v.h,2.25);
+   b.setAttribute('aria-label','拼块 '+(j+1)+'，'+a.length+' 颗，宽 '+v.w+' 格，高 '+v.h+' 格');
+   const cv=document.createElement('canvas');cv.width=cv.height=sz;b.append(cv);
+   paintPart(cv.getContext('2d'),j,(sz-u*(v.w-1))/2-v.left*u,(sz-u*(v.h-1))/2,u,true);
+   b.disabled=activePack.loc[j]!==-1;
+   if(b.disabled)b.insertAdjacentHTML('beforeend',icon('done'));
+   b.setAttribute('aria-pressed',chosen===j);
+   b.onpointerdown=e=>pressPack(e,j);
+   b.onclick=e=>{if(!e.detail&&!e.pointerType)pickPiece(j)};
+   b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickPiece(j);elField.focus({preventScroll:true})}};
+   rack.append(b)
+ })
+}
+const unitFor=t=>826/t.n;
+function pointOf(k,t=activePack){let u=unitFor(t);return [37+(k%t.n+.5)*u,37+(Math.floor(k/t.n)+.5)*u]}
+function whoAt(k){
+ const t=activePack;
+ return t.loc.findIndex((o,j)=>o!==-1&&t.form[j].some(a=>o+a.dx+a.dy*t.n===k))
+}
+let puffStart=0,puffId=-1,stampFrame=0;
+function renderZone(){
+ if(!inlay||!activePack)return;
+ const t=activePack,n=t.n,c=paper,u=unitFor(t);
+ c.clearRect(0,0,900,900);
+ if(zoneReveal){
+   artwork(c,p,35,35,830,d.theme);return
+ }
+ const value=held?.drag?held.j:chosen,over=held?.drag?held.anchor:overCell;
+ const ok=value>=0&&over>=0&&validAt(t,t.loc,value,over);
+ const light=suggestion?.cells??[];
+ for(let k=0;k<n*n;k++){
+   const [x,y]=pointOf(k);
+   if(!t.art[k]){paintDot(c,x,y,u*.09,'#fffae9','#d6b483',3);continue}
+   if(!t.holes.has(k)){
+     bead(c,x,y,u*1.035,tintOf(t.art[k]));
+     const r=u*.111;c.save();c.translate(x+.29*u,y+.28*u);
+     paintDot(c,0,0,r*1.18,'#21566be6','#fff9e9',u*.014);
+     c.strokeStyle='#fff';c.lineWidth=r*.15;c.beginPath();c.arc(0,-r*.17,r*.36,Math.PI,0);c.stroke();
+     c.fillStyle='#ffefaf';c.fillRect(-r*.52,-r*.15,r*1.04,r*.77);c.restore();continue
+   }
+   const mark=light.includes(k);
+   const g=c.createLinearGradient(x,y-u*.45,x,y+u*.48);
+   g.addColorStop(0,'#ad8350');g.addColorStop(.16,'#d9b888');g.addColorStop(.72,'#ffe8bc');g.addColorStop(1,'#fff8dd');
+   paintDot(c,x,y+u*.025,u*.454,'#fff8df');paintDot(c,x,y,u*.455,g,mark?'#008a88':'#ddbd89',mark?u*.06:u*.012);
+   paintDot(c,x,y+u*.022,u*.385,mark?'#bff6e1':'#ffefd0');
+   paintDot(c,x,y+.058*u,u*.117,'#bb9161');
+   paintDot(c,x,y+.01*u,u*.109,'#fffcf2','#d9b583',u*.015);
+ }
+ t.loc.forEach((o,j)=>{
+   if(o<0||held?.drag&&held.j===j)return;
+   const [x,y]=pointOf(o);
+   const palette=['#1d9990','#d77833','#496bbb','#9963bd','#c14f6f','#458b5b'];
+   const edge=suggestion?.remove===j?'#e95021':palette[j];
+   const f=Math.min(1,(performance.now()-puffStart)/240);
+   c.save();
+   if(j===puffId&&f<1&&!reduce.matches){
+     const m=spanOf(j),cx=x+(m.left+(m.w-1)/2)*u,cy=y+(m.h-1)*u/2;
+     const k=1-.14*(1-f)*Math.cos(f*7);
+     c.translate(cx,cy);c.scale(k,k);c.translate(-cx,-cy);
+     if(!stampFrame)stampFrame=requestAnimationFrame(()=>{stampFrame=0;renderZone()})
+   }
+   for(const a of t.form[j]){
+     const X=x+a.dx*u,Y=y+a.dy*u;
+     c.beginPath();c.fillStyle=edge;c.roundRect(X-.47*u,Y-.47*u,.94*u,.94*u,.32*u);c.fill();
+     for(const b of t.form[j])if((a.dx===b.dx&&a.dy+1===b.dy)||(a.dy===b.dy&&a.dx+1===b.dx)){
+       c.beginPath();c.lineCap='round';c.lineWidth=.935*u;c.strokeStyle=edge;c.moveTo(X,Y);c.lineTo(x+b.dx*u,y+b.dy*u);c.stroke()
+     }
+   }
+   paintPart(c,j,x,y,u,false,edge);c.restore();
+   if(suggestion?.remove===j)for(const v of t.form[j])circle(c,x+v.dx*u,y+v.dy*u,u*.434,'#d44321',.051*u)
+ });
+ if(ok){
+   c.save();c.globalAlpha=.72;paintPart(c,value,...pointOf(over),u,true,'#008269');c.restore();
+ }else if(over>=0&&value>=0)circle(c,...pointOf(over),u*.38,'#db6041',u*.045);
+ if(pointerCell>=0)circle(c,...pointOf(pointerCell),u*.426,'#0a6385',u*.035);
+ if(suggestion?.start!=null)stamp(c,...pointOf(suggestion.start),u);
+}
+function refreshPuzzle(txt='',style=''){
+ if(!inlay)return;
+ const t=activePack,total=t.parts.length,count=progressArt(level);
+ $('#pMeter').innerHTML=t.parts.map((_,i)=>'<i class="'+(i<count?'full':'')+'"></i>').join('')+'<span>'+count+' / '+total+' 块</span>';
+ $('#pMeter').setAttribute('aria-label','已放 '+count+' 块，共 '+total+' 块，查看全图');
+ $('#pUndo').disabled=!t.history.length||count===total;
+ $('#pHint').disabled=count===total;
+ $('#total').textContent=pages.filter(v=>v.won).length+'/'+patterns.length;
+ miniPack($('#zoomPiece canvas'));packText(txt,style);renderRack();renderZone();syncDock()
+}
+function unsay(){clearTimeout(clearTip);suggestion=null;overCell=pointerCell=-1}
+function pickPiece(j){
+ if(held||activePack.loc[j]!==-1)return;
+ unsay();chosen=chosen===j?-1:j;ring(j%4);
+ refreshPuzzle()
+}
+function flashProblem(text){
+ clearTimeout(clearTip);packText(text,'warn');
+ clearTip=setTimeout(()=>{if(inlay)packText()},2700)
+}
+function changePack(j,to){
+ const t=activePack;
+ if(t.loc[j]===to||finishedArt(level))return;
+ if(to!==-1&&!validAt(t,t.loc,j,to)){flashProblem('这里放不下，换个位置试试');return}
+ unsay();t.history.push(t.loc.slice());if(t.history.length>60)t.history.shift();
+ t.loc[j]=to;chosen=to===-1?j:-1;puffId=to===-1?-1:j;puffStart=performance.now();ring(j%4);
+ const done=finishedArt(level);
+ if(done){
+   t.won=true;
+   if(!d.won){d.won=true;reward={index:level,stage:rank(),secret:level>=6,master:level>=6&&treasure()===3}}
+   save();
+ }
+ saveBlocks();refreshPuzzle();
+ if(done){
+   const idx=level;
+   [0,1,2,4].forEach((v,j)=>ring(v,.09+.11*j,true));celebrate();
+   clearTimeout(winTimer);
+   if(reduce.matches){zoneReveal=true;renderZone()}
+   winTimer=setTimeout(()=>{
+     if(!inlay||idx!==level)return;
+     zoneReveal=true;renderZone();
+     if(!reduce.matches&&elField.animate)elField.animate([{transform:'scale(.65)',opacity:.35},{transform:'scale(1.03)',opacity:1},{transform:'scale(1)'}],{duration:460});
+     winTimer=setTimeout(()=>{if(!dialog.open&&inlay&&level===idx&&finishedArt(idx))postcard(idx)},reduce.matches?0:900)
+   },reduce.matches?90:600)
+ }else if(chosen<0&&t.loc.some((a,h)=>a===-1&&!t.spots[h].some(k=>validAt(t,t.loc,h,k)))){
+   packText('有拼块放不下了，点已放的块取回','warn')
+ }
+}
+function undoBlock(){
+ if(held||finishedArt(level)||!activePack.history.length)return;
+ unsay();activePack.loc=activePack.history.pop();chosen=-1;saveBlocks();refreshPuzzle();ring(1)
+}
+$('#pUndo').onclick=undoBlock;
+$('#pHint').onclick=()=>{
+ if(held||finishedArt(level))return;
+ const t=activePack;
+ unsay();
+ const j=t.loc.findIndex((k,j)=>k!==-1&&k!==t.parts[j][0]);
+ if(j>=0){
+   suggestion={remove:j};chosen=-1;refreshPuzzle('红圈这块占了别人的位置，点它取回','tip');return
+ }
+ const h=chosen>=0?chosen:t.loc.map((a,i)=>i).filter(i=>t.loc[i]===-1).sort((a,b)=>t.spots[a].filter(k=>validAt(t,t.loc,a,k)).length-t.spots[b].filter(k=>validAt(t,t.loc,b,k)).length)[0];
+ chosen=h;suggestion={cells:t.parts[h],start:t.parts[h][0]};refreshPuzzle('试试薄荷色区域，白点对齐白点','tip')
+};
+$('#pSay').onclick=()=>finishedArt(level)?postcard(level):tileHelp();
+function inField(e){
+ const box=elField.getBoundingClientRect(),n=activePack.n;
+ const x=(e.clientX-box.left)*900/box.width,y=(e.clientY-box.top)*900/box.height;
+ if(x<0||x>=900||y<0||y>=900)return -1;
+ const index=v=>Math.max(0,Math.min(n-1,Math.floor((v-37)/unitFor(activePack))));
+ return index(x)+n*index(y)
+}
+function pressPack(e,j){
+ if(!inlay||held||!e.isPrimary||e.button!==0)return;
+ e.preventDefault();
+ const fromRack=j!==-1,k=fromRack?-1:inField(e);
+ if(finishedArt(level)){postcard(level);return}
+ if(!fromRack)j=whoAt(k);
+ if(j<0&&chosen<0){flashProblem('先从下方选一块，或直接拖过来');return}
+ const el=e.currentTarget;el.setPointerCapture(e.pointerId);
+ const item=j>=0?j:chosen,grab=fromRack?0:j>=0?k-activePack.loc[j]:0,n=activePack.n;
+ let dx=fromRack||j<0?0:k%n-activePack.loc[j]%n;
+ let dy=(grab-dx)/n;
+ if(fromRack){
+  const m=spanOf(item);dx=m.left+(m.w-1)/2;dy=(m.h-1)/2;
+ }
+ held={el,pid:e.pointerId,j:item,fromRack,existing:!fromRack&&j>=0,x:e.clientX,y:e.clientY,k,drag:false,anchor:-1,dx,dy};
+}
+function movePack(e){
+ if(!held||e.pointerId!==held.pid)return;
+ const h=held;
+ if(!h.drag&&Math.hypot(e.clientX-h.x,e.clientY-h.y)<7)return;
+ if(!h.drag){
+   unsay();h.drag=true;chosen=h.j;
+   const cv=document.createElement('canvas');cv.id='flyBlock';cv.width=cv.height=900;
+   const m=spanOf(h.j),a=900/Math.max(m.w,m.h);
+   paintPart(cv.getContext('2d'),h.j,(-m.left+.5)*a,.5*a,a,true);
+   fly=cv;document.body.append(cv);packText('对齐空槽后松手，滑出棋盘取消');
+ }
+ const t=activePack,n=t.n,box=elField.getBoundingClientRect(),u=unitFor(t)*box.width/900,margin=37*box.width/900,m=spanOf(h.j);
+ let x=(e.clientX-box.left-margin)/u-.5-h.dx,y=(e.clientY-box.top-margin)/u-.5-h.dy;
+ const span=Math.max(m.w,m.h)*u;
+ fly.style.width=span+'px';fly.style.height=span+'px';
+ fly.style.transform='translate('+(box.left+margin+(x+m.left)*u)+'px,'+(box.top+margin+y*u)+'px)';
+ let best=-1,dist=.82;
+ if(inField(e)!==-1){
+   for(const a of t.spots[h.j]){
+     const d=Math.hypot(a%n-x,Math.floor(a/n)-y);
+     if(d<dist&&validAt(t,t.loc,h.j,a)){best=a;dist=d}
+   }
+ }
+ h.anchor=best;
+ fly.style.opacity=best===-1?'.84':'0';
+ renderZone()
+}
+function stopHolding(){
+ const h=held;held=null;
+ if(h?.el.hasPointerCapture(h.pid))h.el.releasePointerCapture(h.pid);
+ if(fly)fly.remove();fly=null;overCell=-1
+}
+function endPack(e){
+ if(!held||held.pid!==e.pointerId)return;
+ const h=held;if(e.type==='pointerup')movePack(e);
+ stopHolding();
+ if(e.type!=='pointerup'){chosen=-1;refreshPuzzle();return}
+ if(h.drag){
+   if(h.anchor>=0&&activePack.loc[h.j]!==h.anchor)return changePack(h.j,h.anchor);
+   chosen=h.fromRack?h.j:-1;refreshPuzzle();
+   if(h.anchor<0&&inField(e)!==-1)flashProblem('没有对齐，试试点选后再点空槽');
+ }else if(h.fromRack)pickPiece(h.j);
+ else if(h.existing)changePack(h.j,-1);
+ else if(h.k>=0)changePack(h.j,h.k)
+}
+elField.onpointerdown=e=>pressPack(e,-1);
+elField.onpointermove=e=>{
+ if(held||e.pointerType==='touch'||chosen<0)return;
+ overCell=inField(e);renderZone()
+};
+elField.onpointerleave=()=>{if(!held){overCell=-1;renderZone()}};
+for(const root of [elField,rack]){
+ root.addEventListener('pointermove',movePack);
+ for(const k of ['pointerup','pointercancel','lostpointercapture'])root.addEventListener(k,endPack);
+ root.oncontextmenu=e=>e.preventDefault()
+}
+window.addEventListener('blur',()=>{if(held){stopHolding();chosen=-1;refreshPuzzle()}});
+elField.onkeydown=e=>{
+ if(held||dialog.open||e.ctrlKey||e.metaKey||e.altKey)return;
+ const k=e.key,t=activePack,n=t.n;
+ if(![' ','Enter','z','Z','Escape','ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].includes(k)&&!(/^[1-6]$/.test(k)))return;
+ e.preventDefault();
+ if(finishedArt(level)){if(k===' '||k==='Enter')postcard(level);return}
+ if(k.toLowerCase()==='z')return undoBlock();
+ if(k==='Escape'){chosen=-1;unsay();refreshPuzzle();return}
+ if(+k>0){pickPiece(+k-1);pointerCell=0}
+ if(k.startsWith('Arrow')){
+    if(pointerCell<0)pointerCell=0;
+    else pointerCell=clamp(pointerCell+({ArrowLeft:-1,ArrowRight:1,ArrowDown:n,ArrowUp:-n})[k],0,n*n-1)
+ }
+ if((k===' '||k==='Enter')&&pointerCell>=0){
+   const j=whoAt(pointerCell);
+   if(j>=0)return changePack(j,-1);
+   if(chosen>=0)return changePack(chosen,pointerCell)
+ }
+ overCell=pointerCell;renderZone()
+};
+
 load(level);
 if(migrate&&rank()>0)msg('已继承 '+rank()+' 张海岛作品，称号和奖励已补发到背包',4600);
 document.getElementById('launch').remove();
 if(location.hash==='#challenge')openLogic(logicAt);
-window.addEventListener('hashchange',()=>{if(location.hash==='#challenge')openLogic(logicAt)});
+window.addEventListener('hashchange',()=>{if(location.hash==='#challenge')openLogic(logicAt);else if(location.hash==='#blocks'){closeDialog();setGame(true)}});
 
-if(!persist)msg('当前浏览器无法存档，请在离开前保存明信片。',5800);
+if(!persist||!blocksDisk)msg('当前浏览器无法存档，请在离开前保存明信片。',5800);
 
 </script>
 </body></html>
