@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#95e2f3">
 <meta name="description" content="在本地把照片变成图纸，跟图填豆或从白板开始，收藏海岛作品。">
-<title>岛屿拼豆 · 照片与主题岛</title>
+<title>岛屿拼豆 · 岛民手册</title>
 <style>:root{--ink:#204866;--blue:#008c99;--paper:#fffaf0;--shade:#e1ba85;--unit:min(92vw,54.5vh,510px);--nav:78px;color:var(--ink);background:#8ddff1;font-family:"Arial Rounded MT Bold","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-weight:700;line-height:1.35;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}body,h1,h2,h3,p{margin:0}
 body{min-height:100vh;min-height:100svh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overscroll-behavior:none}
@@ -785,6 +785,81 @@ header #cache8{width:min(42vw,180px);font-size:12px;line-height:1.28;padding:4px
 
 #press8{cursor:pointer}
 
+#me9{position:relative;padding:0 12px 0 7px;background:linear-gradient(#fffce9,#ffecad);color:#744728;gap:4px;white-space:nowrap}
+#me9 canvas{width:30px;height:30px}
+#me9.fresh9:after{content:'';position:absolute;width:8px;height:8px;right:0;top:-2px;border:2px solid #fffbea;border-radius:50%;background:#f46f53}
+dialog:has(.passport9){padding:21px;width:min(94vw,442px);max-height:94svh;overscroll-behavior:contain}
+.passport9{display:grid;gap:12px;text-align:left;color:#244663}
+.passport9 p{font-size:14px;line-height:1.55;margin:1px 0}
+.passport9 .id9{display:flex;align-items:center;gap:12px}
+.id9 canvas{border:3px solid white;padding:4px;width:68px;height:68px;border-radius:40%;box-shadow:0 3px #9dd6c5;background:#c6f1e4}
+.id9>section{display:grid;gap:4px;flex:1;min-width:0}
+.id9 strong{font-size:19px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.id9 small,.version9{font-size:13px;color:#486777}
+.row9,.totals9,.trail9{display:flex;gap:7px;justify-content:center;align-items:center}
+.totals9{border-block:1px dashed #dbcfae;padding:10px 0}
+.totals9 span{display:grid;gap:3px;justify-items:center;font-size:14px;flex:1;color:#456778}
+.totals9 span+span{border-left:1px solid #eadfc7}
+.totals9 b{font-size:21px;color:#0e7972}
+.daily9{width:100%;background:linear-gradient(115deg,#d3f4ed,#e8f6d6);box-shadow:0 3px #a4dacc;border-radius:18px;padding:10px 12px;text-align:left;gap:12px;position:relative}
+.daily9 canvas{width:57px;height:57px;flex:none}
+.daily9 span{display:grid;gap:4px;flex:1}
+.daily9 small{font-size:13px;color:#235f62}
+.daily9 strong{font-size:16px;line-height:1.28}
+.daily9 b{color:#794617;background:#ffdf86;box-shadow:0 3px #eaac5e;font-size:14px;white-space:nowrap;border-radius:14px;padding:8px 13px}
+#room8 .daily9{margin-top:10px;padding:6px 11px}
+#room8 .daily9 canvas{width:44px;height:44px}
+.trail9{justify-content:space-around;padding:4px 0 0}
+.trail9 i{display:grid;font-style:normal;border-radius:50%;border:2px dashed #d7c7a9;color:#826646;background:#fff5d9;width:9%;aspect-ratio:1;align-items:center;text-align:center;font-size:13px}
+.trail9 .hit9{border:2px solid #ffd27a;background:#ffb349;color:#823f16;box-shadow:0 2px #db8b42}
+.passport9 .rewardLine9{text-align:center;font-size:13px;color:#79603a}
+.light9,.deep9,.minor9{display:inline-flex;align-items:center;justify-content:center;min-height:41px;flex:1;font:inherit;font-size:15px;text-align:center;text-decoration:none;border-radius:14px;padding:6px 12px;cursor:pointer}
+.light9{background:#ffedc7;color:#73491b;box-shadow:0 2px #eac791}
+.deep9{background:linear-gradient(#118e84,#03766f);color:white;box-shadow:0 3px #125b61}
+.minor9{color:#2d7779;background:none;text-decoration:underline}
+.danger9{color:#a13c2f}
+.id9 .light9{flex:none;min-height:35px}
+.sync9{display:grid;gap:11px;padding-top:11px;border-top:1px dashed #ddc8ac}
+.sync9 h4{font-size:16px;margin:0}
+.passport9 .explain9,.passport9 .version9{text-align:center;font-size:13px}
+.cloudInfo9{display:grid;gap:6px;background:#dff4fc;color:#2b627b;padding:12px;border-radius:13px}
+.cloudInfo9 span{font-size:14px}
+.cloudInfo9 strong{font-size:16px}
+.feedback9:empty{display:none}
+.passport9 .feedback9:not(:empty){padding:10px;border-radius:12px;background:#ddf5ea;color:#106351;text-align:center}
+.passport9 .warn9,.passport9 .feedback9.warn9{color:#a13923;background:#ffead4}
+.name9{display:grid;gap:8px}
+.name9 input{font-size:16px;border:2px solid #eadcbe;background:#fffef9;padding:12px;color:#184966;border-radius:13px;width:100%;user-select:text}
+.faces9{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.faces9 button{background:#f6eed9;border-radius:17px;padding:7px;border:2px solid transparent}
+.faces9 button[aria-pressed=true]{background:#d1f6ec;border-color:#098e7f}
+.faces9 canvas{display:block;width:min(74px,100%);height:auto;aspect-ratio:1}
+#framed9{width:min(38svh,100%);border-radius:14px;box-shadow:0 3px 10px #71523122;display:block;margin:0 auto;-webkit-touch-callout:default;user-select:auto}
+#frameHint9{text-align:center}
+.poll9{border-top:1px dashed #dbcaa7;padding-top:10px}
+.poll9 summary{cursor:pointer;color:#116d70;font-size:15px;min-height:32px;padding-top:4px}
+#options9{display:grid;gap:7px;margin:12px 0}
+#options9 button{min-height:42px;border-radius:12px;background:#eee6d2;font-size:15px}
+#options9 [aria-pressed=true]{background:#d3f5e9;box-shadow:inset 0 0 0 2px #148c77;color:#05635b}
+.poll9 .row9{margin:12px 0}
+#room8 .daily9+ .islands8 canvas{width:min(77%,5svh)}
+@media(max-width:532px){
+ #me9{font-size:14px;padding:0 8px}#me9 canvas{display:none}
+ header{padding-inline:10px}nav{gap:6px}.logo svg{width:30px}h1{font-size:22px}#open{padding:0 7px;gap:4px}
+ .show8 header #cache8{width:33vw;padding:3px 5px}
+}
+@media(max-width:379px){
+ .logo svg{display:none}h1{font-size:20px}.logo{gap:0}nav{gap:5px}header{padding-inline:8px}
+ #open svg{display:none}#me9{padding:0 7px}
+ nav .raised{min-width:35px;height:36px}
+ .daily9{padding:9px;gap:8px}.daily9 canvas{width:43px;height:43px}
+ .daily9 strong{font-size:14px}.daily9 small{font-size:12px}.daily9 b{padding:8px}
+ dialog:has(.passport9){padding:16px 12px}
+ .row9 .light9,.row9 .deep9{font-size:14px;padding:5px}
+}
+@media(min-width:996px) and (min-height:620px){#workshop,.station:not(.tiles){--avail:calc(95vw - 610px);--room:calc(95vw - 610px)}}
+@media(max-height:670px){#room8 .daily9{padding:5px 10px}#room8 .daily9 canvas{width:35px;height:35px}}
+
 </style>
 </head>
 <body>
@@ -809,7 +884,7 @@ header #cache8{width:min(42vw,180px);font-size:12px;line-height:1.28;padding:4px
 </defs></svg>
 <header>
 <div class="logo"><svg viewBox="0 0 58 57" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round"><path stroke="white" stroke-width="6" fill="#ffedbd" d="M6 43q4-11 17-11l3-12Q10 31 4 24Q6 9 18 10L13 5Q20-2 31 10Q47 1 54 12l-10 3Q56 21 49 31L35 21Q30 27 31 34q12 0 18 8l-3 7H10Z"/><circle fill="#ffb941" cx="45" cy="33" r="8"/><path fill="#bf754a" d="M19 40Q28 29 27 15h5Q34 32 28 40"/><path fill="#1aaf83" d="M4 23Q6 9 24 14L14 5Q24 2 30 14Q42 3 53 12L34 16Q49 14 49 31L32 19L35 26L28 18L14 31Q11 22 22 18Z"/><path fill="#ffca64" d="M7 44Q23 27 46 44Z"/><path d="M4 44q8 6 16 0q8 6 16 0q8 6 16 0" fill="none" stroke="#137b9c" stroke-width="5"/></g></svg><h1>岛屿<span>拼豆</span></h1></div>
-<div id="cache8" hidden role="alert">无法存档，请及时导出图纸或成品。</div><nav>
+<div id="cache8" hidden role="alert">无法存档，请及时导出图纸或成品。</div><nav><button id="me9" class="raised" aria-label="我的"><canvas width="96" height="96"></canvas>我的</button>
 <button id="music" class="icon raised" aria-label="声音"><svg><use href="#loud"/></svg></button>
 <button id="help" class="icon raised" aria-label="玩法和重玩"><svg><use href="#info"/></svg></button>
 <button id="open" class="raised"><svg><use href="#album"/></svg>图册 <b title="已完成的内置图纸，含原图册和主题岛" id="total">0/21</b></button>
@@ -943,6 +1018,149 @@ header #cache8{width:min(42vw,180px);font-size:12px;line-height:1.28;padding:4px
 <canvas id="fx" aria-hidden="true"></canvas>
 <script>
 'use strict';
+function beadProtocol(){
+ const prefix='island-beads.';
+ const core=['cat','melon','whale','flower','beacon','island','peach','cloud','staff'];
+ const charts=Array.from({length:12},(_,i)=>'isle'+i).concat(Array.from({length:7},(_,i)=>'post9-'+i));
+ const fields=['v2','studio.v1','paper.8','mystery.v1','blocks.v1','restore.v1','tide.v1','calendar.9'];
+ const member=(x,list,def)=>list.includes(x)?x:def;
+ const range=(x,min,max,def=0)=>Number.isSafeInteger(x)&&x>=min&&x<=max?x:def;
+ const mode=x=>member(x,['paint','blank','flow','restore','blocks'],'paint');
+ const list=(x,n)=>Array.isArray(x)?x.slice(0,n):[];
+ const nums=(x,n,max=999)=>list(x,n).map(v=>range(v,-1,max,-1));
+ function board(v){
+  return {cells:nums(v?.cells,441,12),order:nums(v?.order,441,440),ink:range(v?.ink,0,11),zone:range(v?.zone,0,2),assist:v?.assist===true};
+ }
+ function pack(o){
+  const data={},main=o?.v2||{},studio=o?.['studio.v1']||{},album=o?.['paper.8']||{},logic=o?.['mystery.v1']||{};
+  const drawings={},boards={},save={};
+  let completed=0;
+  for(const key of core){
+   const d=main.drawings?.[key];
+   if(d){
+    const seen=new Set();
+    const strokes=list(d.strokes,225).map(s=>nums(s,225,224).filter(i=>i>=0&&!seen.has(i)&&seen.add(i))).filter(s=>s.length);
+    drawings[key]={won:d.won===true,tone:range(d.tone,0,3),theme:range(d.theme,0,2),strokes};
+    if(drawings[key].won)completed++
+   }
+   if(studio.boards?.[key])boards[key]=board(studio.boards[key])
+  }
+  data.v2={current:member(main.current,core,'cat'),drawings,journey:main.journey!==false,skin:range(main.skin,0,3),titleId:range(main.titleId,-1,12,-1),trailOn:main.trailOn!==false};
+  data['studio.v1']={mode:mode(studio.mode),boards};
+  for(const key of charts){
+   const v=album.save?.[key];if(!v)continue;
+   save[key]={method:member(v.method,['trace','bare'],'trace'),medal:range(v.medal,0,3),stamp:range(v.stamp,-1,2,-1),trace:board(v.trace),bare:board(v.bare)};
+   if(key.startsWith('isle')&&save[key].medal)completed++
+  }
+  data['paper.8']={current:member(album.current,charts,null),chapter:range(album.chapter,0,2),save};
+  data['mystery.v1']={at:range(logic.at,0,11),games:list(logic.games,12).map(g=>({marks:typeof g?.marks==='string'&&/^[012]{1,400}$/.test(g.marks)?g.marks:'',best:range(g?.best,0,3),miss:g?.miss===true,help:g?.help===true}))};
+  for(const sub of ['blocks.v1','restore.v1','tide.v1']){
+   const v=o?.[sub]||{},out={};
+   for(const key of core){
+    const b=v.boards?.[key];if(!b)continue;
+    out[key]=sub==='tide.v1'?{idx:range(b.idx,0,5),path:nums(b.path,4096,40),moves:range(b.moves,0,10000000),used:b.used===true,best:range(b.best,0,3),record:range(b.record,0,10000000)}:
+       sub==='restore.v1'?{slots:nums(b.slots,225),order:nums(b.order,225),won:b.won===true,solved:b.solved===true}:
+       {loc:nums(b.loc,50),won:b.won===true};
+   }
+   data[sub]={mode:mode(v.mode),boards:out}
+  }
+  const calendar=o?.['calendar.9']||{};
+  const dates=[...new Set(list(calendar.dates,730).filter(d=>typeof d==='string'&&/^20\d\d-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d))].sort();
+  data['calendar.9']={dates};
+  return {data,completed,marks:dates.length}
+ }
+ return {pack,fields,prefix,charts}
+}
+const I9={hosted:false,authenticated:false,profile:null};
+const sync9=beadProtocol();
+const vault9=(()=>{
+ let p=I9.profile;
+ const mem=new Map(),disk=(()=>{try{return window.localStorage}catch{return null}})();
+ const root='island-beads.member.9.',guest='island-beads.visitor.9',choice='island-beads.active.9';
+ const rawRead=k=>{try{return disk?.getItem(k)??mem.get(k)??null}catch{return mem.get(k)??null}};
+ const object=s=>{try{const x=JSON.parse(s);return x&&typeof x==='object'?x:null}catch{return null}};
+ const write=(k,value)=>{if(!disk)throw Error('没有可用的本地存储。请在普通浏览窗口打开。');disk.setItem(k,value)};
+ const localID=()=>p?root+p.player:null;
+ const readRecord=()=>p?object(rawRead(localID())):null;
+ const initial=readRecord();
+ const member=!!(p&&rawRead(choice)===p.player&&initial?.files);
+ let state=member?initial:null,freeze=false;
+ function getItem(k){
+  if(!member)return rawRead(k);
+  return state.files[k]??null
+ }
+ function setItem(k,value){
+  if(freeze)return;
+  if(member){
+    if(state.files[k]===value)return;
+    const live=readRecord();
+    if(!live||live.serial!==state.serial)throw Error('请刷新后同步本机进度');
+    const next={...state,serial:state.serial+1,files:{...state.files,[k]:value}};
+    write(localID(),JSON.stringify(next));state=next;
+  }else{
+    mem.set(k,value);write(k,value)
+  }
+ }
+ function exportState(){
+  const x={};for(const f of sync9.fields)x[f]=object(getItem(sync9.prefix+f));
+  return sync9.pack(x)
+ }
+ function toFiles(data,old={}){
+  const packed=sync9.pack(data).data;
+  // Keep account-local pictures, drafts and audio separate when cloud data is restored.
+  const take=f=>object(old[sync9.prefix+f]);
+  for(const f of ['studio.v1','paper.8','v2']){
+    const last=take(f);if(!last)continue;
+    if(f==='v2')packed[f].sound=last.sound!==false;
+    if(f==='studio.v1'){packed[f].drafts=last.drafts;packed[f].draftId=last.draftId}
+    if(f==='paper.8'){
+     const photos=Array.isArray(last.photos)?last.photos.slice(0,16):[];
+     packed[f].photos=photos;
+     for(const t of photos)if(/^pic[a-z0-9]{2,40}$/.test(t?.id)&&last.save?.[t.id])packed[f].save[t.id]=last.save[t.id]
+    }
+  }
+  return Object.fromEntries(sync9.fields.map(k=>[sync9.prefix+k,JSON.stringify(packed[k])]))
+ }
+ function switchTo(id){
+  if(id)write(choice,id);else disk?.removeItem(choice);
+  freeze=true;location.replace(location.pathname+'?me=1')
+ }
+ function install(profile,data,protect=true){
+  p=profile;
+  const active=readRecord();
+  const next={base:p.revision,files:toFiles(data,active?.files),serial:(active?.serial||0)+1};
+  if(protect&&active){
+    const raw=Object.fromEntries(sync9.fields.map(f=>[f,object(active.files?.[sync9.prefix+f])]));
+    next.undo=sync9.pack(raw).data
+  }
+  write(localID(),JSON.stringify(next));switchTo(p.player)
+ }
+ function restoreUndo(){
+  if(!member||!state.undo||!current())throw Error('恢复记录已变化，请刷新。');
+  const next={base:state.base,files:toFiles(state.undo,state.files),serial:state.serial+1};
+  write(localID(),JSON.stringify(next));switchTo(p.player)
+ }
+ function current(){return !member||readRecord()?.serial===state.serial}
+ function apply(profile){
+   if(member){
+    if(!current())throw Error('本机另一页面已修改进度，请刷新。');
+    const next={...state,base:profile.revision,serial:state.serial+1};
+    write(localID(),JSON.stringify(next));state=next
+   }
+   p=profile;I9.profile=profile
+ }
+ function canSave(){
+   if(!disk)return false;
+   try{write('island-beads.write-test9','ok');disk.removeItem('island-beads.write-test9');return true}catch{return false}
+ }
+ function forget(){freeze=true;disk?.removeItem(localID());switchTo(null)}
+ return {getItem,setItem,exportState,install,apply,switchTo,forget,canSave,current,restoreUndo,member,
+   get undo(){return !!state?.undo},get profile(){return p},get local(){return readRecord()},
+   get revision(){return member?state.base:p?.revision},
+   get guest(){return object(rawRead(guest))||{nickname:'海岛旅人',avatar:0}},
+   saveGuest(v){write(guest,JSON.stringify(v))}}
+})();
+
 function builtinCount8(){
  const total=document.getElementById('total');
  total.textContent=(pages.filter(v=>v.won).length+Number(total.dataset.wins||0))+'/'+(patterns.length+Number(total.dataset.extra||12));
@@ -1273,7 +1491,7 @@ const prizes=['','珍珠豆','瑶池仙桃图卡','水晶豆','七彩祥云图�
 const mysteries=[["珊瑚钻",[[3],[5],[5],[3],[1],[2],[4],[5],[4],[2]]],["山峰",[[1],[3],[5],[1],[1],[1],[2],[5],[2],[1]]],["红心",[[1,1],[5],[5],[3],[1],[2],[4],[4],[4],[2]]],["海星",[[1],[1],[5],[3],[1,1],[1],[3],[4],[3],[1]]],["花朵",[[2],[1,2,1],[6],[4],[1],[2],[2],[2,1],[6],[4],[2],[2]]],["椰树",[[2,2],[7],[3],[1,1,1],[1],[1],[7],[1,1],[2,1,1],[3,2],[4,1],[3,1],[2,1,1],[1,1]]],["锚",[[1],[1,1],[1],[5],[1,1,1],[2,1,2],[5],[2],[1,2],[1,1,1],[1,5],[1,1,1],[1,2],[2]]],["风车",[[2],[2,2],[5],[1],[5],[2,2],[2],[2],[2,2],[3,1],[3],[1,3],[2,2],[2]]],["海马",[[4],[2,3],[8],[3],[3],[5],[4,2],[2,1],[3,1],[1],[1,2],[2,4],[9],[1,5,1],[4,1],[3,1],[2,3],[1]]],["海鸟",[[2],[4],[2,2],[1,2],[2,3],[8],[6],[2],[4],[3],[3],[2,1],[5],[8],[7,1],[2,2],[2,1],[1]]],["小鲸鱼",[[1],[1,1],[1],[4,1],[1,4],[2,4],[7],[3],[2],[3],[1,1,2],[1,2,2],[1,5],[4],[3],[2,1]]],["海豚",[[2],[4],[5],[2,5],[6,1],[2,2],[1],[2],[2],[4],[3,2],[2,1],[2,1],[6],[6],[3],[2],[2]]]];
 const mysteryKey='island-beads.mystery.v1';
 let lr={},logicDisk=true;
-try{lr=JSON.parse(localStorage.getItem(mysteryKey)||'{}')||{}}catch{logicDisk=false}
+try{lr=JSON.parse(vault9.getItem(mysteryKey)||'{}')||{}}catch{logicDisk=false}
 const lSave=mysteries.map(([name,c],id)=>{
  const d=lr.games?.[id],len=c.length*c.length/4;
  const safe=s=>typeof s==='string'&&s.length===len&&/^[012]+$/.test(s);
@@ -1282,7 +1500,7 @@ const lSave=mysteries.map(([name,c],id)=>{
 });
 let logicAt=Number.isInteger(lr.at)&&lSave[lr.at]?lr.at:0;
 const logicWins=()=>lSave.filter(x=>x.best).length;
-function lWrite(){try{localStorage.setItem(mysteryKey,JSON.stringify({at:logicAt,games:lSave}))}catch{logicDisk=false}}
+function lWrite(){try{vault9.setItem(mysteryKey,JSON.stringify({at:logicAt,games:lSave}))}catch{logicDisk=false}}
 const lPalette=['','#ff9135','#23a8c1'];
 function lImage(v){return sprite(lPalette[v],skin).toDataURL()}
 function lMenu(){
@@ -1518,7 +1736,7 @@ function guideRoute(n,start){
 const tideDecks=[["EIBDHAGCF","DCGHBFAEI","DCAEFIGHB","GHCDBAFEI","DECIGFHAB","BIFGEDAHC"],["GDBHFEAIC","IAEDFHBCG","EIFGDHCBA","IDHFCGBEA","BAGIDCFEH","GEHFDBAIC"],["DGACBFKHEJOLINPM","EGCLFMPIOAJKDBNH","BODAHCFGEIJKNLPM","AJODEBLHFGPINKCM","BOAMFGDEPJHLCINK","AECHJKFGPMLIDBNO"],["HFCDNEKGJMLIABOP","ABPMGCDFIJHEOKLN","AHFDGOEKJMLIPBNC","DAFCEIGHMJKLOPBN","PFNCHDJBEMGLIAKO","CDAMHFJGNKLEIBOP"],["GFAHDBIEC","EHAFCIGDB","BAHFDEGCI","FHIGBCDEA","HCIBADEFG","IFABHDEGC"],["GECFHIADB","AGHEIFCDB","CFHIDBEAG","FAGBCIDEH","AFDGICEHB","BIGCDEHAF"],["IFNCMAGHPEKLDBJO","EBCPFGDIJHLMNOKA","FBHDKGILNMOJECPA","AFGHLJNKIEOPDMBC","NOHABCJEFGIPMKLD","IBFLDMKPGAJOENCH"],["EGFHNAPKMJCLBODI","MNCPBHDJEGLIFKOA","AJPDEKCHGINOMBFL","ACLNEBKDIFMHOJGP","GDEFKHIPJNLAMCOB","LBOGPEACJFDIMNKH"],["BFPEIJGHNDKLACOM","PEBODLFCNIGHMAJK","AFGDCHENIKOLMJBP","IDMLHFCGAEJOPNKB","EFLDJKOHCGPIBMNA","NCDBEOPAFJKIMGHL"]];
 const tideKey='island-beads.tide.v1';
 let tideDisk=true,tideData={};
-try{tideData=JSON.parse(localStorage.getItem(tideKey))||{}}catch{tideDisk=false}
+try{tideData=JSON.parse(vault9.getItem(tideKey))||{}}catch{tideDisk=false}
 function starsFor(s){
  if(s.used)return 1;
  return s.moves<=s.par?3:s.moves<=s.par*2?2:1
@@ -1546,7 +1764,7 @@ function countGold(){return tides.filter(s=>s.best===3).length}
 function saveTide(){
  try{
   const boards=Object.fromEntries(tides.map(({idx,path,moves,used,best,record},i)=>[ids[i],{idx,path,moves,used,best,record}]));
-  localStorage.setItem(tideKey,JSON.stringify({mode:flowMode?'flow':restoreMode?'restore':inlay?'blocks':'paint',boards}))
+  vault9.setItem(tideKey,JSON.stringify({mode:flowMode?'flow':restoreMode?'restore':inlay?'blocks':'paint',boards}))
  }catch{if(tideDisk)msg('当前浏览器暂时无法保存进度');tideDisk=false}
 }
 function atGoal(s){return s.key===ordered(s.n)}
@@ -1584,7 +1802,7 @@ const deskSpec=patterns.map((a,i)=>{
 });
 const studioKind=(str)=>['paint','blank','creative'].includes(str);
 let deskDisk=true,deskData={};
-try{deskData=JSON.parse(localStorage.getItem(deskKey))||{}}catch{deskDisk=false}
+try{deskData=JSON.parse(vault9.getItem(deskKey))||{}}catch{deskDisk=false}
 const pegCount=225;
 function newPaper(){
  return {cells:Array(pegCount).fill(-1),past:[],order:[],ink:0,zone:0}
@@ -1620,7 +1838,7 @@ function saveDesk(){
  if(!deskDisk)return;
  try{
   const boards=Object.fromEntries(ids.map((id,i)=>[id,sheets[i]]));
-  localStorage.setItem(deskKey,JSON.stringify({mode:currentKind(),boards,drafts,draftId}))
+  vault9.setItem(deskKey,JSON.stringify({mode:currentKind(),boards,drafts,draftId}))
  }catch{deskDisk=false;msg('当前浏览器无法保存画板，请及时导出作品',4400)}
 }
 function strokeOn(s,k,ink,line){
@@ -1683,9 +1901,9 @@ function pickNext(i){
 
 let mem={},persist=true,migrate=false;
 try{
- const recent=JSON.parse(localStorage.getItem(vkey)||'null');
+ const recent=JSON.parse(vault9.getItem(vkey)||'null');
  if(recent?.drawings)mem=recent;
- else{mem=JSON.parse(localStorage.getItem(key)||'{}')||{};migrate=Array.isArray(mem.pages)}
+ else{mem=JSON.parse(vault9.getItem(key)||'{}')||{};migrate=Array.isArray(mem.pages)}
 }catch{persist=false}
 const fresh=()=>({strokes:[],theme:0,won:false,tone:0});
 const pages=patterns.map((p,i)=>{
@@ -1709,7 +1927,7 @@ let p,d,placed,selected=0,remaining=[],gesture=null,keyboard=-1,ending=0;
 let anim=0,bounce=new Map(),synth;
 function save(){
  if(!persist)return;
- try{localStorage.setItem(vkey,JSON.stringify({current:ids[level],sound,drawings:Object.fromEntries(ids.map((id,i)=>[id,pages[i]])),journey,skin,titleId,trailOn}))}
+ try{vault9.setItem(vkey,JSON.stringify({current:ids[level],sound,drawings:Object.fromEntries(ids.map((id,i)=>[id,pages[i]])),journey,skin,titleId,trailOn}))}
  catch{persist=false;msg('无法存档，离开前请保存作品。',6000)}
 }
 function soundIcon(){
@@ -1811,6 +2029,18 @@ function peg(c,x,y,u){
  circle(c,x,y,u*.18,'#e6ebea');
  circle(c,x-.025*u,y-.035*u,u*.123,'#ffffff')
 }
+// A vacant guided socket has no palette input. Its open center shows the board.
+function emptySocket(c,x,y,u,locate=false,star=false){
+ circle(c,x,y+u*.022,u*.39,'#ffffff',u*.075);
+ circle(c,x,y-u*.012,u*.39,locate?'#343434':'#888888',u*(locate?.086:.048));
+ if(locate)circle(c,x,y,u*.244,'#343434',u*.045);
+ circle(c,x,y+u*.037,u*.12,'#aaaaaa');
+ circle(c,x,y,u*.115,'#ffffff');
+ if(star){
+  circle(c,x+u*.264,y-u*.27,u*.166,'#363636');
+  sparkle(c,x+u*.264,y-u*.27,u*.13,'#ffffff')
+ }
+}
 function padLines(c,s,l,t,n){
  c.save();c.lineWidth=s*.044;c.strokeStyle='#93babb91';c.setLineDash([s*.18,s*.18]);
  for(const v of [5,10]){
@@ -1839,15 +2069,7 @@ function draw(now=performance.now()){
     }else peg(c,x,y,s)
    }else if(!v)peg(c,x,y,s*.69);
    else if(!v.slot||placed.has(k))actual=tintOf(v);
-   else{
-    const colr=p.colors[v.tone],lit=spotColor&&v.tone===selected;
-    circle(c,x,y,s*.433,shade(colr,.47));
-    circle(c,x,y,s*.413,lit?'#047d7b':shade(colr,-.22),s*(lit?.075:.037));
-    circle(c,x,y,s*.183,shade(colr,.76));
-    circle(c,x,y,s*.089,shade(colr,-.17));
-    if(lit)circle(c,x,y,s*.47,'#fff',s*.038);
-    if(k===star){circle(c,x,y,s*.44,'#584796',s*.075);circle(c,x+s*.26,y-s*.27,s*.14,'#5a43aa');sparkle(c,x+s*.26,y-s*.27,s*.11,'#ffef99')}
-   }
+   else emptySocket(c,x,y,s,spotColor&&v.tone===selected,k===star);
    if(actual){
     let scale=1;
     if(bounce.has(k)){
@@ -1868,7 +2090,7 @@ function draw(now=performance.now()){
     circle(c,x,y,s*.442,'#fff',s*.14);circle(c,x,y,s*.432,'#de8a0b',s*.084);
     sparkle(c,x,y,s*.24,'#da8000')
    }
-   if(keyboard===k)circle(c,x,y,s*.436,'#224da4',s*.07)
+   if(keyboard===k)circle(c,x,y,s*.45,paperNow?'#224da4':'#202020',s*.07)
  }
  for(const [k,start] of bounce)if(now-start>220)bounce.delete(k);
  if(bounce.size&&!anim)anim=requestAnimationFrame(t=>{anim=0;draw(t)})
@@ -1892,12 +2114,13 @@ function deskRef(cv,part=-1,onlyColor=false){
 }
 function deskMessage(txt='',state=''){
  const box=$('#deskInfo');
- const desc=deskDone()?'拼好啦，点画面看明信片':eraser?'滑动擦除，再点一种颜色继续拼':isFree()?deskLabels[selected]+' · 随心落豆，点出图保存':isBlank()?deskLabels[selected]+' · '+(underlay?'按浅色图纸落豆，也可关掉叠图':'看左上角图纸，或点叠图对齐'):deskLabels[selected]+' · 点按或滑过同色浅孔';
+ const desc=deskDone()?'拼好啦，点画面看明信片':eraser?'滑动擦除，再点一种颜色继续拼':isFree()?deskLabels[selected]+' · 随心落豆，点出图保存':isBlank()?deskLabels[selected]+' · '+(underlay?'按浅色图纸落豆，也可关掉叠图':'看左上角图纸，或点叠图对齐'):deskLabels[selected]+' · '+(spotColor?'双圈标出落豆位置，再点找色关闭':'对照左上图纸，点按或滑过空圈');
  box.className=state;box.innerHTML=icon(state==='tip'?'bulb':deskDone()?'done':'touch')+'<span></span>';box.lastElementChild.textContent=txt||desc
 }
 function resetMarks(){wrongPegs.clear();suggestPeg=-1;spotColor=false;keyboard=-1}
 function chooseColor(i,play=true){
  if(gesture||deskDone()||!deskColors[i]||(!paperNow&&!remaining[i]))return;
+ if(i!==selected)spotColor=false;
  selected=i;eraser=false;keyboard=-1;suggestPeg=-1;
  if(paperNow)paperNow.ink=i;else d.tone=i;
  deskControls();if(paperNow)saveDesk();else save();draw();if(play)ring(i%5)
@@ -2026,7 +2249,7 @@ $('#hint').onclick=()=>{
   spotColor=!spotColor;deskControls();
   if(spotColor){
    pinToView(p.slots.find(v=>v.tone===selected&&!placed.has(v.k))?.k??-1);
-   deskControls();deskMessage('青圈标出'+deskLabels[selected]+'色浅孔，再点可关闭','tip')
+   deskControls()
   }
   draw();return
  }
@@ -2065,7 +2288,7 @@ function endStroke(){
  if(!gesture)return;
  const g=gesture;gesture=null;
  if(!g.line.length){
-  if(g.missed)deskMessage('颜色没对上，点「找色」看看同色浅孔','tip');
+  if(g.missed)deskMessage('颜色没对上，点左上图纸核对','tip');
   return
  }
  let note='';
@@ -2087,7 +2310,7 @@ function endStroke(){
   d.strokes.push(g.line);
   if(!remaining[selected]){
    const next=remaining.findIndex(v=>v>0);
-   if(next>=0){selected=next;d.tone=next;note='换到'+deskLabels[next]+'色，继续填豆';ring(4,.09)}
+   if(next>=0){spotColor=false;selected=next;d.tone=next;note='换到'+deskLabels[next]+'色，继续填豆';ring(4,.09)}
   }
  }
  const won=deskDone();
@@ -2182,8 +2405,8 @@ function restartAsk(){
 }
 function helpDesk(){
  const title=isFree()?'自由创作':isBlank()?'白板起拼':'跟图填豆';
- const copy=isFree()?'<p>三块画板各自保存。选色后点按或滑动，想换色可以直接覆盖。点「出图」可预览作品、回看过程或保存图片。</p><p>自由创作不评对错，不计入闯关奖励。点图册选图会进入白板起拼，画稿保留。</p>':isBlank()?'<p>从空板开始，按上、中、下三段拼完整幅图。点部位切换参考范围，不限制落豆顺序。点左上角小图可放大图纸、选色。</p><p>「叠图」可以临时显示当前部位的浅色底图。放错可直接换色覆盖或用橡皮擦掉。点「检查」标出错位，若没有错位则给一个空缺提示。</p><p>拼全图案且没有多余的豆时，自动得到明信片。跟图和白板各自保存，首通奖励共享。</p>':'<p>按盘外色名选豆，点或滑过同色浅孔。完成一色后自动换色。「找色」可开关同色高亮。左上角的图纸可以放大、取色。</p><p>想亲手放下每颗豆，可切到「白板起拼」。要自己设计图案，选「自由创作」。</p>';
- show(title,'<div class="explain">'+copy+'<p>点「放大」切到局部，按下方方位切换。「撤销」按整笔退回。方向键定位，空格落豆，Z 撤销。</p><p>进度仅保存在当前浏览器。岛屿拼豆 · v0.8</p></div><div class="actions"><button id="again" class="dialogbtn">'+(isFree()?'清空画板':'重拼本图')+'</button><button id="ok" class="cta">继续拼</button></div>');
+ const copy=isFree()?'<p>三块画板各自保存。选色后点按或滑动，想换色可以直接覆盖。点「出图」可预览作品、回看过程或保存图片。</p><p>自由创作不评对错，不计入闯关奖励。点图册选图会进入白板起拼，画稿保留。</p>':isBlank()?'<p>从空板开始，按上、中、下三段拼完整幅图。点部位切换参考范围，不限制落豆顺序。点左上角小图可放大图纸、选色。</p><p>「叠图」可以临时显示当前部位的浅色底图。放错可直接换色覆盖或用橡皮擦掉。点「检查」标出错位，若没有错位则给一个空缺提示。</p><p>拼全图案且没有多余的豆时，自动得到明信片。跟图和白板各自保存，首通奖励共享。</p>':'<p>空圈是需要填豆的位置。对照左上角的图纸选色，点按或滑过空圈。点图纸可放大、取色。点「找色」用双圈标出当前颜色的位置，换色后提示关闭。</p><p>想亲手放下每颗豆，可切到「白板起拼」。要自己设计图案，选「自由创作」。</p>';
+ show(title,'<div class="explain">'+copy+'<p>点「放大」切到局部，按下方方位切换。「撤销」按整笔退回。方向键定位，空格落豆，Z 撤销。</p><p>进度保存在当前浏览器。可在「我的」查看本机档案。岛屿拼豆 · v0.9.1</p></div><div class="actions"><button id="again" class="dialogbtn">'+(isFree()?'清空画板':'重拼本图')+'</button><button id="ok" class="cta">继续拼</button></div>');
  $('#ok').onclick=closeDialog;$('#again').onclick=restartAsk
 }
 function designPrint(state,colors,size){
@@ -2535,7 +2758,7 @@ function postcard(i){
  };
  update();
 
- addPrintActions(i);
+ addPrintActions(i);frameButton9(body,()=>original9(i),()=>postcard(i));
  $('#replay').onclick=()=>{if(finishedArt(i))replay(i);else{load(i);closeDialog()}};
  $('#more').onclick=()=>{if(canNext===undefined)bag('titles');else start(canNext,journey)};
  if(reward?.index===i){const r=reward;reward=null;showPrize(r,update)}
@@ -2550,7 +2773,7 @@ function postcard(i){
 // Coordinates in each crop are local. The original artwork supplies the material of each bead.
 const areas={"0": {"x": 6, "y": 10, "n": 4, "label": "双色围巾", "parts": [[0, 1, 4], [12, 13, 14], [2, 3, 5, 6, 7], [11, 15]]}, "4": {"x": 5, "y": 7, "n": 5, "label": "条纹塔身", "parts": [[13, 18, 19, 23, 24], [3, 8, 9, 14], [5, 10, 11, 15], [16, 17, 20, 21], [1, 2, 6, 7]]}, "5": {"x": 9, "y": 6, "n": 5, "label": "落日与沙滩", "parts": [[22, 23, 24], [3, 4, 8, 9, 14], [12, 13, 17], [15, 16, 20, 21], [1, 2, 6, 7, 11]]}, "1": {"x": 5, "y": 8, "n": 5, "label": "西瓜船身", "parts": [[15, 16, 20], [13, 14, 17, 18], [0, 1, 5, 10], [2, 3, 4, 7, 9], [19, 21, 22, 23, 24]]}, "3": {"x": 5, "y": 4, "n": 5, "label": "金色花心", "parts": [[3, 4, 8, 13, 18], [10, 11, 15, 16, 20], [14, 19, 24], [0, 1, 2], [6, 7, 12, 17, 22]]}, "2": {"x": 5, "y": 7, "n": 6, "label": "鲸鱼的肚皮", "parts": [[0, 1, 2, 6, 7, 8], [10, 15, 16, 17, 23], [3, 4, 5, 9, 11], [18, 19, 20, 24, 25], [27, 30, 31, 32, 33], [28, 29, 34, 35]]}, "6": {"x": 5, "y": 8, "n": 6, "label": "仙桃心愿", "parts": [[10, 15, 16, 17, 22], [2, 3, 4, 5, 11], [1, 6, 7, 13, 19], [14, 20, 21, 26, 27, 32, 33], [23, 28, 29, 34], [12, 18, 24, 25, 31]]}, "7": {"x": 4, "y": 4, "n": 6, "label": "云海旋涡", "parts": [[26, 27, 32, 33, 34], [8, 13, 14, 20], [0, 1, 6, 7, 12], [23, 29, 35], [5, 10, 11, 16, 17, 22], [18, 19, 24, 25, 30, 31]]}, "8": {"x": 8, "y": 9, "n": 6, "label": "筋斗云尾", "parts": [[24, 25, 30, 31, 32], [26, 27, 33], [6, 12, 18, 19, 20], [3, 4, 9, 10, 11, 15], [16, 17, 22, 23, 29], [1, 2, 7, 8, 13]]}},blocksKey='island-beads.blocks.v1';
 let stash={},blocksDisk=true;
-try{stash=JSON.parse(localStorage.getItem(blocksKey)||'{}')||{}}catch{blocksDisk=false}
+try{stash=JSON.parse(vault9.getItem(blocksKey)||'{}')||{}}catch{blocksDisk=false}
 let flowMode=false,restoreMode=false,inlay=true;
 const modeName=()=>isFree()?'自由创作':isBlank()?'白板起拼':flowMode?'移行拼图':restoreMode?'看图复原':inlay?'经典拼块':'跟图填豆';
 const elField=$('#pCanvas'),rack=$('#pRack'),paper=elField.getContext('2d');
@@ -2587,7 +2810,7 @@ function finishedArt(i){if(isBlank()||isFree())return sheetStatus(i).done;return
 function progressLabel(i){if(flowMode)return (tides[i].best?'★'.repeat(tides[i].best)+' · ':'')+tides[i].n+'×'+tides[i].n+' · '+tides[i].par+' 步';return sizeArt(i)+(inlay?' 块':' 颗')}
 function saveBlocks(){
  if(flowMode||restoreMode)return;
- try{localStorage.setItem(blocksKey,JSON.stringify({mode:inlay?'blocks':'paint',boards:Object.fromEntries(packs.map((a,i)=>[ids[i],{loc:a.loc,history:a.history,won:a.won}]))}))}
+ try{vault9.setItem(blocksKey,JSON.stringify({mode:inlay?'blocks':'paint',boards:Object.fromEntries(packs.map((a,i)=>[ids[i],{loc:a.loc,history:a.history,won:a.won}]))}))}
  catch{if(blocksDisk)msg('拼块暂时无法存档，请先保存完成的明信片');blocksDisk=false}
 }
 let activePack,chosen=-1,held=null,pointerCell=-1,suggestion=null,overCell=-1,fly=null,clearTip=0,winTimer=0,zoneReveal=false;
@@ -2628,7 +2851,7 @@ function showMini(){
 $('#zoomPiece').onclick=showMini;
 $('#pMeter').onclick=showMini;
 function tileHelp(){
- show('海岛拼块','<div class="explain"><p>每关放大作品的一小块。把下方的拼块放进空槽，拼满后就能看到完整明信片。点左上角小图查看局部位置。</p><p>按住拼块拖上去，或点选后再点空槽。带白色小圆点的那颗豆会对准你点的格子。方向固定，不需要旋转。</p><p>带小锁的豆子不能动。其他拼块点一下可取回，也能直接拖动。走不通时，点「提示」看看该挪哪一块。</p><p>点「换玩法」可切换拼豆和解谜玩法，进度分开保存，首通只发一次奖励。「挑战」内另有 12 道推理谜画。</p><p>键盘可用数字键选块，方向键定位，空格放下，Z 撤销。存档仅保存在当前浏览器。</p><p>岛屿拼豆 · v0.8</p></div><div class="actions"><button id="pReset" class="dialogbtn">重拼本关</button><button id="pOk" class="cta">继续</button></div>');
+ show('海岛拼块','<div class="explain"><p>每关放大作品的一小块。把下方的拼块放进空槽，拼满后就能看到完整明信片。点左上角小图查看局部位置。</p><p>按住拼块拖上去，或点选后再点空槽。带白色小圆点的那颗豆会对准你点的格子。方向固定，不需要旋转。</p><p>带小锁的豆子不能动。其他拼块点一下可取回，也能直接拖动。走不通时，点「提示」看看该挪哪一块。</p><p>点「换玩法」可切换拼豆和解谜玩法，进度分开保存，首通只发一次奖励。「挑战」内另有 12 道推理谜画。</p><p>键盘可用数字键选块，方向键定位，空格放下，Z 撤销。进度保存在当前浏览器。可在「我的」查看本机档案。</p><p>岛屿拼豆 · v0.9.1</p></div><div class="actions"><button id="pReset" class="dialogbtn">重拼本关</button><button id="pOk" class="cta">继续</button></div>');
  $('#pOk').onclick=closeDialog;
  $('#pReset').onclick=()=>{
    if(!progressArt(level)||finishedArt(level))return replay(level);
@@ -2936,7 +3159,7 @@ const cuts=[
 // State for the new mode. Never reuse old geometry coordinates for picture cuts.
 const sceneKey='island-beads.restore.v1';
 let sceneDisk=true,previous={};
-try{previous=JSON.parse(localStorage.getItem(sceneKey))||{}}catch{sceneDisk=false}
+try{previous=JSON.parse(vault9.getItem(sceneKey))||{}}catch{sceneDisk=false}
 function shuffled(n){
  const a=Array.from({length:n},(_,i)=>i);
  for(let i=n-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
@@ -2984,11 +3207,11 @@ if(restoreMode&&!previous.mode&&!deskData.mode){level=0;journey=true}
 function saveScenes(){
  try{
   const boards=Object.fromEntries(scenes.map(({slots,order,history,won,solved},i)=>[ids[i],{slots,order,history,won,solved}]));
-  localStorage.setItem(sceneKey,JSON.stringify({mode:restoreMode?'restore':inlay?'blocks':'paint',boards}))
+  vault9.setItem(sceneKey,JSON.stringify({mode:restoreMode?'restore':inlay?'blocks':'paint',boards}))
  }catch{if(sceneDisk)msg('此浏览器暂时无法保存进度');sceneDisk=false}
 }
 function chooseMode(){
- let modes=[['paint','跟图填豆','跟着浅色孔补满图案，轻松连涂。'],['blank','白板起拼','看分步图纸，从空板开始拼满整幅图。'],['creative','自由创作','在空白画板自由选色，保存自己的作品。'],['flow','移行拼图','滑动整行或整列，挑战最少步数。'],['restore','看图复原','观察图案，用同形拼块补齐画面。'],['blocks','经典拼块','把不同形状放进局部拼板。']];
+ let modes=[['paint','跟图填豆','对照图纸选色，把空圈填满。'],['blank','白板起拼','看分步图纸，从空板开始拼满整幅图。'],['creative','自由创作','在空白画板自由选色，保存自己的作品。'],['flow','移行拼图','滑动整行或整列，挑战最少步数。'],['restore','看图复原','观察图案，用同形拼块补齐画面。'],['blocks','经典拼块','把不同形状放进局部拼板。']];
  show('切换玩法','<div class="playModes">'+modes.map(([id,name,tip])=>'<button data-mode="'+id+'" aria-pressed="'+(name===modeName())+'"><strong>'+name+(name===modeName()?' · 当前':'')+'</strong><small>'+tip+'</small></button>').join('')+'</div><p>玩法进度单独保存，关卡首通奖励共享。</p>');
  body.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>switchPlay(b.dataset.mode))
 }
@@ -3014,7 +3237,7 @@ function restartScene(i){
  saveScenes();load(i);closeDialog()
 }
 function sceneHelp(){
- show('看图复原','<div class="explain"><p>每块都能放进任意缺口。观察相邻的颜色、条纹和对称关系，让图案自然接上。</p><p>点下方拼块，再点缺口。也可以拖动。点两块已放好的拼块就能交换，连点同一块可取回。</p><p>点放大镜看局部，点提示读一条图案线索。放满后点「检查画面」，拼错的地方会保留，随时可以改。</p><p>键盘可用数字键选块、Tab 选位置、回车放置、Z 撤销。进度保存在当前浏览器。</p><p>岛屿拼豆 · v0.8</p></div><div class="actions"><button class="dialogbtn" id="resetPic">重拼本关</button><button class="cta" id="goPic">继续拼</button></div>');
+ show('看图复原','<div class="explain"><p>每块都能放进任意缺口。观察相邻的颜色、条纹和对称关系，让图案自然接上。</p><p>点下方拼块，再点缺口。也可以拖动。点两块已放好的拼块就能交换，连点同一块可取回。</p><p>点放大镜看局部，点提示读一条图案线索。放满后点「检查画面」，拼错的地方会保留，随时可以改。</p><p>键盘可用数字键选块、Tab 选位置、回车放置、Z 撤销。进度保存在当前浏览器。</p><p>岛屿拼豆 · v0.9.1</p></div><div class="actions"><button class="dialogbtn" id="resetPic">重拼本关</button><button class="cta" id="goPic">继续拼</button></div>');
  $('#goPic').onclick=closeDialog;$('#resetPic').onclick=()=>{
   if(!progressArt(level)||scene.solved)return restartScene(level);
   show('重拼这幅图？','<p>只清空这幅图的复原进度，其他玩法和已有奖励会保留。</p><div class="actions"><button id="stayPic" class="dialogbtn">取消</button><button id="redoPic" class="cta">确定重拼</button></div>');
@@ -3374,7 +3597,7 @@ function seeSample(){
  $('#original').getContext('2d').drawImage(cardLayer,0,0);$('#backFlow').onclick=closeDialog
 }
 function flowHelp(){
- show('移行拼图','<div class="explain"><p>向左或向右滑动一行，向上或向下滑动一列。每次移动一格，越过边缘的拼块会从另一端回来。也可以点棋盘四周的方向键。</p><p>目标是还原左上角的图，点它可放大。先找太阳、海岸和图案轮廓。短暂打乱已拼好的部分，有时能让另一行归位。</p><p>每滑一次记一步。撤销不加步，也不减去已走的步数。点「重试」可用相同开局重新挑战，点「换一局」可切换六种开局。</p><p>点击星星查看得星条件。进度只保存在当前浏览器。</p><p>岛屿拼豆 · v0.8</p></div><div class="actions"><button class="dialogbtn" id="showScores">星级纪录</button><button class="cta" id="resume">继续</button></div>');
+ show('移行拼图','<div class="explain"><p>向左或向右滑动一行，向上或向下滑动一列。每次移动一格，越过边缘的拼块会从另一端回来。也可以点棋盘四周的方向键。</p><p>目标是还原左上角的图，点它可放大。先找太阳、海岸和图案轮廓。短暂打乱已拼好的部分，有时能让另一行归位。</p><p>每滑一次记一步。撤销不加步，也不减去已走的步数。点「重试」可用相同开局重新挑战，点「换一局」可切换六种开局。</p><p>点击星星查看得星条件。进度保存在当前浏览器。可在「我的」查看本机档案。</p><p>岛屿拼豆 · v0.9.1</p></div><div class="actions"><button class="dialogbtn" id="showScores">星级纪录</button><button class="cta" id="resume">继续</button></div>');
  $('#resume').onclick=closeDialog;$('#showScores').onclick=showScores
 }
 function showScores(){
@@ -3674,6 +3897,46 @@ function fromChart8([name,n,parts,raw],i){
  return {id:'isle'+i,name,n,parts:parts.split(' '),pal:keys.map(k=>dyes8[k][1]),labels:keys.map(k=>dyes8[k][0]),map,chapter:Math.floor(i/4)}
 }
 const chart8=rawArt8.map(fromChart8);
+// Seven 9x9 pocket designs for a short daily visit.
+const stamps9=[
+ ['晴天雏菊','花瓣 花心 新叶',['...WCW...','.WWWCWWW.','.WCCCCCW.','..CYYYC..','.WCCCCCW.','.WWWCWWW.','...WGW...','..GGGgg..','....g....']],
+ ['奶油小鲸','水花 背鳍 浪尖',['...A.A...','....B....','..BBBB...','.BBBBBB.B','BBBDBBBBB','BPPBBBBB.','.WWWWBB..','..WWWW...','..A..AA..']],
+ ['一颗草莓','绿叶 果肉 尖尖',['..G..G...','...GGG...','.ggGgGgg.','.RRRRRRR.','.RYRYRYR.','.rRRRRRr.','..rYRYr..','...rRr...','....r....']],
+ ['橘子汽水','吸管 橘片 杯底',['.....rR..','....R....','.CCCCCCC.','.YOYWWOY.','..YOYWY..','..OOYYO..','..YOYOO..','...YOY...','...nnn...']],
+ ['软糖小兔','长耳 鼻头 蝴蝶结',['..W...W..','.WPW.WPW.','.WPW.WPW.','.WWWWWWW.','WWDWWWDWW','WPWWPWWPW','.WWWWWWW.','..RRYRR..','..r...r..']],
+ ['晚风帆船','船旗 白帆 船身',['....rR...','...Wn....','..WWnY...','.WWWnYY..','WWWWnYYY.','....n....','rRRRRRRRr','.nnnnnnn.','..BB.ABB.']],
+ ['流星来信','星芒 信封 封口',['....Y....','..YYYYY..','...Y.Y...','CWWWWWWWC','WnWWWWWnW','WWnWRWnWW','WWWRRRWWW','WnWWRWWnW','CCCCCCCCC']]
+].map(([name,parts,rows],i)=>{
+ const a=fromChart8([name,9,parts,rows.join('\n')],i);
+ delete a.chapter;a.id='post9-'+i;a.daily=true;return a
+});
+const dayKey9='island-beads.calendar.9';
+const chinaDay9=(time=Date.now())=>new Date(time+8*3600*1000).toISOString().slice(0,10);
+const postToday9=()=>stamps9[(Math.round(Date.parse(chinaDay9())/86400000)+4)%7];
+const marked9=(()=>{try{return sync9.pack({'calendar.9':JSON.parse(vault9.getItem(dayKey9))}).data['calendar.9'].dates}catch{return []}})();
+const marks9=()=>marked9.length,hasToday9=()=>marked9.includes(chinaDay9());
+function claim9(t){
+ if(!t.daily||t.id!==postToday9().id||hasToday9())return false;
+ marked9.push(chinaDay9());if(marked9.length>730)marked9.shift();
+ try{vault9.setItem(dayKey9,JSON.stringify({dates:marked9}))}catch{good8=false}
+ badge9();return true
+}
+function playDaily9(){
+ const t=postToday9(),r=rec8(t);
+ if(hasToday9()&&r.medal){display8(t,true);return}
+ if(r.medal&&stat8(t,r.bare).done&&stat8(t,r.trace).done){
+   show('今天再拼一次','<p>这张小图的两种拼法都已完成。重拼会清空选中拼法的落豆记录，保留作品和已有印章。</p><div class="actions">'+action8('redTrace9','重拼跟图')+action8('redBare9','重拼白板','cta')+'</div>');
+   at8('redTrace9',()=>resetAsk8(t,'trace'));at8('redBare9',()=>resetAsk8(t,'bare'));return
+ }
+ offer8(t)
+}
+function dailyCard9(container){
+ const t=postToday9();
+ const b=document.createElement('button');b.className='daily9';
+ b.innerHTML='<canvas width="198" height="198" aria-hidden="true"></canvas><span><strong>今日一拼 · '+t.name+'</strong><small>'+counts8(t)+' 颗 · '+(hasToday9()?'已盖章，看看作品':'完成可得今日印章')+'</small></span><b>'+(hasToday9()?'回看':'去拼')+'</b>';
+ front8(t,null,b.firstChild);b.onclick=playDaily9;container.prepend(b);
+}
+
 
 // Offline palette extraction. Alpha and background masking precede the palette search.
 const close8=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
@@ -3826,7 +4089,7 @@ function portable8(t){
  return {format:'island-beads/1',name:t.name,n:t.n,pal:t.pal,map:t.map}
 }
 function readPhoto8(a){
- if(!a||a.format!=='island-beads/1'||![12,15,18,21,27].includes(a.n)||!Array.isArray(a.pal)||a.pal.length<1||a.pal.length>10||
+ if(!a||a.format!=='island-beads/1'||![9,12,15,18,21,27].includes(a.n)||!Array.isArray(a.pal)||a.pal.length<1||a.pal.length>10||
    !a.pal.every(h=>typeof h==='string'&&/^#[0-9a-f]{6}$/i.test(h))||!Array.isArray(a.map)||a.map.length!==a.n*a.n||
    !a.map.every(v=>Number.isInteger(v)&&v>=-1&&v<a.pal.length)||!a.map.some(v=>v>=0))return null;
  const name=typeof a.name==='string'?[...a.name.replace(/[<>\x00-\x1f"'/\\&]/g,'').trim()].slice(0,10).join(''):'';
@@ -3849,7 +4112,7 @@ const cv8=n=>{const v=document.createElement('canvas');v.width=v.height=n;return
 const oldHelp=byId8('help').onclick;
 let openId='',method='trace',target=null,now8=null,chapter=0,active8=false;
 let book8={},good8=true,custom8=[],map8=new Map(),lastPanel=0;
-try{book8=JSON.parse(localStorage.getItem(bookKey))||{}}catch{good8=false}
+try{book8=JSON.parse(vault9.getItem(bookKey))||{}}catch{good8=false}
 if(Array.isArray(book8.photos)){
  for(const row of book8.photos.slice(0,16)){
   const art=readPhoto8(row);
@@ -3857,8 +4120,8 @@ if(Array.isArray(book8.photos)){
   art.id=row.id;custom8.push(art)
  }
 }
-const all8=()=>[...chart8,...custom8];
-const get8=id=>chart8.find(t=>t.id===id)||custom8.find(t=>t.id===id);
+const all8=()=>[...chart8,...custom8,...stamps9];
+const get8=id=>chart8.find(t=>t.id===id)||custom8.find(t=>t.id===id)||stamps9.find(t=>t.id===id);
 const isPic=t=>t.chapter===undefined;
 function rec8(t){
  if(!map8.has(t.id)){
@@ -3874,7 +4137,7 @@ function persist8(){
   const v=rec8(t);if(v.medal||v.bare.order.length||v.trace.order.length||v.trace.past.length||v.bare.past.length||openId===t.id||v.bare.assist)save[t.id]=v
  }
  try{
-  localStorage.setItem(bookKey,JSON.stringify({photos:custom8.map(t=>({...portable8(t),id:t.id})),save,current:active8?openId:null,chapter}));
+  vault9.setItem(bookKey,JSON.stringify({photos:custom8.map(t=>({...portable8(t),id:t.id})),save,current:active8?openId:null,chapter}));
   good8=true
  }catch{good8=false}
  const bar=byId8('cache8');
@@ -3927,7 +4190,7 @@ function card8(t,container,wall=false){
  card.innerHTML='<span class="mini8"></span><strong></strong><small></small>';
  card.firstChild.append(picture);front8(t,null,picture);
  card.children[1].textContent=t.name;
- card.children[2].textContent=wall?(isPic(t)?'照片拼豆':ch[0]):tab8(t);
+ card.children[2].textContent=wall?(t.daily?'每日小图':isPic(t)?'照片拼豆':ch[0]):tab8(t);
  if(r.medal){const i=document.createElement('i');i.textContent=r.medal===3?'★':'✓';card.firstChild.append(i)}
  card.onclick=()=>wall?display8(t,true):offer8(t);
  container.append(card)
@@ -3944,7 +4207,7 @@ function hub8(tab=0){
  if(tab===0){
   const ch=launchChapters[chapter];
   room.innerHTML='<div class="islands8"></div><div class="quest8"><span></span><b></b></div><div class="chartlist8"></div><p class="foot8">每座岛 4 幅，集齐可解锁专属明信片印章。</p>';
-  const islands=room.querySelector('.islands8');
+  dailyCard9(room);const islands=room.querySelector('.islands8');
   launchChapters.forEach((a,j)=>{
    const b=document.createElement('button');b.style.setProperty('--ink8',a[3]);b.style.setProperty('--sand8',a[4]);
    b.innerHTML='<canvas width="140" height="140"></canvas>'+a[0];front8(chart8[j*4],null,b.firstChild);
@@ -3972,7 +4235,7 @@ function hub8(tab=0){
   room.insertAdjacentHTML('beforeend','<p class="foot8">'+(good8?'本机图纸 '+custom8.length+' / 16 · 只保留配色和格子':'当前无法存档，请导出图纸留存')+'</p>')
  }else{
   const gallery=all8().filter(complete8);
-  room.innerHTML='<div class="stampTray8"></div><p class="foot8">主题和照片成品 '+gallery.length+' 幅 · 原有作品请在「原图册」查看</p><div class="chartlist8"></div>';
+  room.innerHTML='<div class="stampTray8"></div><p class="foot8">主题、每日和照片成品 '+gallery.length+' 幅 · 原有作品请在「原图册」查看</p><div class="chartlist8"></div>';
   launchChapters.forEach((a,i)=>{
    const mark=document.createElement('div');mark.innerHTML='<b>'+a[2]+'</b><small>'+a[1]+' · '+achieved8(i)+'/4</small>';
    mark.style.color=achieved8(i)===4?a[3]:'#8c8375';room.querySelector('.stampTray8').append(mark)
@@ -3994,20 +4257,20 @@ function linkRecipe8(t,link){
 function offer8(t){
  if(!isPic(t))chapter=t.chapter;
  const r=rec8(t);
- show('选择拼法','<section class="offer8"><canvas class="artPreview8" width="648" height="648"></canvas><h2 id="title8"></h2><p id="desc8"></p><div class="playPair8"></div><div class="footBtns8">'+action8('list8','选别的图','textbtn')+'<a id="paper8" class="textbtn" download>导出图纸</a>'+(r.medal?action8('done8','看成品','textbtn'):'')+(isPic(t)?action8('drop8','移除','textbtn'):'')+'</div><small class="shared8">导出 JSON 图纸可在「照片」里导入，不含进度。</small></section>');
+ show('选择拼法','<section class="offer8"><canvas class="artPreview8" width="648" height="648"></canvas><h2 id="title8"></h2><p id="desc8"></p><div class="playPair8"></div><div class="footBtns8">'+action8('list8','选别的图','textbtn')+'<a id="paper8" class="textbtn" download>导出图纸</a>'+(r.medal?action8('done8','看成品','textbtn'):'')+(!t.daily&&isPic(t)?action8('drop8','移除','textbtn'):'')+'</div><small class="shared8">导出 JSON 图纸可在「照片」里导入，不含进度。</small></section>');
  byId8('title8').textContent=t.name;
- byId8('desc8').textContent=(isPic(t)?'我的图纸':titles8[t.chapter])+' · '+t.n+' × '+t.n+' · '+counts8(t)+' 颗 · '+t.pal.length+' 色';
+ byId8('desc8').textContent=(t.daily?'每日小图':isPic(t)?'我的图纸':titles8[t.chapter])+' · '+t.n+' × '+t.n+' · '+counts8(t)+' 颗 · '+t.pal.length+' 色';
  front8(t,null,body.querySelector('canvas'));
  for(const m of ['trace','bare']){
   const b=document.createElement('button'),s=r[m],a=stat8(t,s);
-  b.innerHTML='<strong>'+modes8[m]+'</strong><span>'+(m==='trace'?'对着浅孔滑动填色':'不用叠图和检查可得金星')+'</span><b>'+(a.done?'已完成':s.order.length?'继续 '+a.ok+'/'+counts8(t):'开始 ›')+'</b>';
-  b.onclick=()=>start8(t,m);
+  b.innerHTML='<strong>'+modes8[m]+'</strong><span>'+(m==='trace'?'对照图纸填满空圈':'不用叠图和检查可得金星')+'</span><b>'+(a.done?(t.daily&&!hasToday9()&&postToday9().id===t.id?'重新拼':'已完成'):s.order.length?'继续 '+a.ok+'/'+counts8(t):'开始 ›')+'</b>';
+  b.onclick=()=>t.daily&&a.done&&!hasToday9()&&postToday9().id===t.id?resetAsk8(t,m):start8(t,m);
   body.querySelector('.playPair8').append(b)
  }
- at8('list8',()=>hub8(isPic(t)?1:0));
+ at8('list8',()=>hub8(!t.daily&&isPic(t)?1:0));
  if(r.medal)at8('done8',()=>display8(t,true));
  linkRecipe8(t,byId8('paper8'));
- if(isPic(t))at8('drop8',()=>{
+ if(!t.daily&&isPic(t))at8('drop8',()=>{
   show('移除这张图纸？','<p id="dropName8"></p><p>两种拼法的进度和作品墙中的成品也会移除。已下载的文件不受影响。</p><div class="actions">'+action8('no8','保留')+action8('yes8','确认移除','cta')+'</div>');
   byId8('dropName8').textContent=t.name;
   at8('no8',()=>offer8(t));
@@ -4198,6 +4461,7 @@ function see8(i){
 }
 function color8(i){
  if(!active8||pen8||win8||!target.pal[i]||!bare8()&&!remaining8[i])return;
+ if(i!==now8.ink)lit8=false;
  now8.ink=i;erase8=false;gold8=-1;refresh8();persist8();ring(i%5)
 }
 function start8(t,m){
@@ -4238,8 +4502,9 @@ function boardPaint8(){
   const i=(oy+y)*n+ox+x,aim=t.map[i],v=s.cells[i],xx=(x+.5)*u,yy=(y+.5)*u;
   const ringAt=(r,h,w)=>circle(c,xx,yy,u*r,h,u*w);
   if(v>=0)bead(c,xx,yy,u*1.063,t.pal[v]);
-  else if(aim>=0&&(!blank||under8&&zone8(t,i)===s.zone)){
-   const base=t.pal[aim],hit=(blank?under8:lit8)&&s.ink===aim&&!erase8;
+  else if(aim>=0&&!blank)emptySocket(c,xx,yy,u,lit8&&s.ink===aim);
+  else if(aim>=0&&blank&&under8&&zone8(t,i)===s.zone){
+   const base=t.pal[aim],hit=s.ink===aim&&!erase8;
    ringAt(.435,shade(base,.38),0);ringAt(.404,shade(base,-.28),.04);
    ringAt(.137,shade(base,.07),0);
    if(hit){ringAt(.408,'white',.132);ringAt(.412,'#007876',.081)}
@@ -4251,7 +4516,7 @@ function boardPaint8(){
    c.stroke()
   }
   if(gold8===i){ringAt(.4,'#f59114',.1);sparkle(c,xx,yy,.25*u,'#f7991a')}
-  if(focus8===i)ringAt(.45,'#12438d',.07)
+  if(focus8===i)ringAt(.45,blank?'#12438d':'#202020',.07)
  }
 }
 function caption8(text,danger=false){
@@ -4286,7 +4551,7 @@ function refresh8(note=''){
   b.classList.toggle('filled8',!blank&&used);b.setAttribute('aria-label',t.labels[i]+'，还缺 '+a.left[i]+' 颗')
  });
  front8(t,null,byId8('sample8').firstChild,blank&&!win8?s.zone:-1);
- const col=t.labels[s.ink],help=win8?'完成了！点「看作品」领取明信片':erase8?'橡皮已开启，选颜色继续拼':blank?(under8?'照当前部位的浅孔拼豆':'看左上图纸，或点叠图对齐'):(lit8?'青圈是当前颜色，再点找色关闭':'滑过同色浅孔，点找色可高亮');
+ const col=t.labels[s.ink],help=win8?'完成了！点「看作品」领取明信片':erase8?'橡皮已开启，选颜色继续拼':blank?(under8?'照当前部位的浅孔拼豆':'看左上图纸，或点叠图对齐'):(lit8?'双圈标出落豆位置，再点找色关闭':'对照左上图纸，点按或滑过空圈');
  caption8(note||(!win8&&!erase8?col+' · ':'')+help);
  boardPaint8()
 }
@@ -4299,7 +4564,7 @@ function finish8(){
  const a=stat8(t,s),before=r.medal,got=!isPic(t)&&achieved8(t.chapter);
  let note='';
  if(a.done){
-  r.medal=Math.max(before,bare8()?(s.assist?2:3):1);progress8();
+  r.medal=Math.max(before,bare8()?(s.assist?2:3):1);progress8();claim9(t);
   erase8=under8=lit8=false;errors8.clear();focus8=gold8=-1;
   [0,1,3,4].forEach((i,j)=>ring(i,.085*j,true));celebrate();
   const collected=!isPic(t)&&got<4&&achieved8(t.chapter)===4;
@@ -4313,7 +4578,7 @@ function finish8(){
   if(a.ok===counts8(t))note='还有多余的豆，用「检查」找出它们';
   else if(a.ok===0&&a.errors.length)note='豆子已放下，点检查可以核对位置'
  }else if(!a.left[s.ink]){
-  s.ink=a.left.findIndex(v=>v>0);note='已换到'+t.labels[s.ink]+'，继续填豆';ring(4,.06)
+  lit8=false;s.ink=a.left.findIndex(v=>v>0);note='已换到'+t.labels[s.ink]+'，继续填豆';ring(4,.06)
  }
  persist8();refresh8(note)
 }
@@ -4370,7 +4635,7 @@ board8.onkeydown=e=>{
 at8('undo8',()=>{
  if(pen8||!now8.past.length||win8)return;
  const s=now8,k=s.past.at(-1)[0][0];undoPaper(s);errors8.clear();gold8=focus8=-1;see8(k);
- if(bare8())s.zone=zone8(target,k);else s.ink=target.map[k];
+ if(bare8())s.zone=zone8(target,k);else{lit8=false;s.ink=target.map[k]}
  persist8();refresh8();ring(0)
 });
 at8('check8',()=>{
@@ -4427,7 +4692,7 @@ function resetAsk8(t,m){
  at8('keep8',closeDialog);at8('restart8',()=>{rec8(t)[m]=work8(t);start8(t,m)})
 }
 function help8(){
- show(modes8[method],'<section class="explain">'+(bare8()?'<p>图纸在左上角。先选颜色，再按参考图放豆，可以换色覆盖或擦除。上、中、下三段可以随时切换，局部拼完会自动进入下一段。</p><p>「叠图」只显示本段的底图。「检查」先标出错位，否则提示一个空缺。两项都未使用就拼好白板，图册将标记金星。进度旁的星号表示仍能获得金星。</p>':'<p>从空板上的彩色浅孔开始，选色后点按或滑动。填完一种自动换色，也可以自行挑选。点「找色」开关高亮。</p>')+'<p>两种拼法分开存档。「放大」后可选方位。点左上小图放大取色。每座主题岛拼完四张即可领取明信片印章，不影响原有海岛等级。</p><p>仅在当前浏览器本地保存。最近 225 笔可撤销。导出图纸只保存图案，不包含个人进度。</p></section><div class="actions">'+action8('resetPaper8','重拼本图')+action8('ok8','继续拼','cta')+'</div><a class="textbtn" id="download8" download>导出图纸</a>');
+ show(modes8[method],'<section class="explain">'+(bare8()?'<p>图纸在左上角。先选颜色，再按参考图放豆，可以换色覆盖或擦除。上、中、下三段可以随时切换，局部拼完会自动进入下一段。</p><p>「叠图」只显示本段的底图。「检查」先标出错位，否则提示一个空缺。两项都未使用就拼好白板，图册将标记金星。进度旁的星号表示仍能获得金星。</p>':'<p>对照左上角的图纸选豆，点按或滑过空圈。填完一种颜色会自动换色，也可以自己选。点「找色」用双圈标出当前颜色的位置，换色后提示关闭。</p>')+'<p>两种拼法分开存档。「放大」后可选方位。点左上小图放大取色。每座主题岛拼完四张即可领取明信片印章，不影响原有海岛等级。</p><p>进度保存在当前浏览器。可在「我的」查看本机档案。最近 225 笔可在本机撤销。导出图纸只保存图案，不包含个人进度。</p></section><div class="actions">'+action8('resetPaper8','重拼本图')+action8('ok8','继续拼','cta')+'</div><a class="textbtn" id="download8" download>导出图纸</a>');
  linkRecipe8(target,byId8('download8'));
  at8('resetPaper8',()=>resetAsk8(target,method));at8('ok8',closeDialog)
 }
@@ -4436,9 +4701,9 @@ document.querySelectorAll('[data-play8]').forEach(el=>el.onclick=()=>{
  start8(target,el.dataset.play8)
 });
 at8('help',()=>active8?help8():oldHelp());
-at8('back8',()=>hub8(isPic(target)?1:0));at8('return8',back8);
+at8('back8',()=>hub8(!target.daily&&isPic(target)?1:0));at8('return8',back8);
 at8('world8',()=>hub8(0));at8('take8',newPhoto8);
-at8('open',()=>hub8(active8&&isPic(target)?1:0));
+at8('open',()=>hub8(active8&&!target.daily&&isPic(target)?1:0));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active8)finish8()});
 window.addEventListener('pagehide',()=>{if(active8)finish8()});
 
@@ -4511,7 +4776,7 @@ function iron8(t,cv,finish){
  return ()=>cancelAnimationFrame(frame)
 }
 
-function gift8(t,style,seal){
+function gift8(t,style,seal,frame=0){
  const cv=cv8(1200),c=cv.getContext('2d'),paper=style===0,sz=paper?818:1120,x=600-sz/2,y=paper?88:40;
  c.fillStyle='#fffaf0';c.fillRect(0,0,1200,1200);
  if(paper){
@@ -4534,9 +4799,9 @@ function gift8(t,style,seal){
   }else bead(c,a+unit/2,b+unit/2,unit*1.056,t.pal[v])
  });
  if(paper){
-  c.textAlign='left';c.fillStyle='#204560';c.font='900 60px sans-serif';c.fillText(t.name,66,1059,829);
+  c.textAlign='left';c.fillStyle='#204560';c.font='900 60px sans-serif';c.fillText(t.name,66,1059,829);decorate9(c,frame);
   c.fillStyle='#328689';c.font='bold 35px sans-serif';
-  c.fillText('岛屿拼豆   ·   '+(isPic(t)?'我的图纸':titles8[t.chapter])+'   /   '+counts8(t)+' 颗',69,1135,850);
+  c.fillText('岛屿拼豆   ·   '+(t.original!==undefined?'海岛图册':t.daily?'每日小图':isPic(t)?'我的图纸':titles8[t.chapter])+'   /   '+counts8(t)+' 颗',69,1135,850);
   const stamp=launchChapters[seal];
   c.save();c.translate(1054,1077);c.rotate(-.19);c.fillStyle=c.strokeStyle=stamp?stamp[3]:'#e06748';
   circle(c,0,0,90,c.strokeStyle,6);circle(c,0,0,79,c.strokeStyle,2);
@@ -4555,9 +4820,10 @@ function display8(t,wall=false,got=false){
  const r=rec8(t),m=wall?r.method:method,s=r[m],next=next8(t);
  const finished=stat8(t,s).done;
  const other=m==='bare'?'trace':'bare',canReplay=finished||stat8(t,r[other]).done;
- const again=wall?'返回作品墙':isPic(t)?'我的图纸':next?'下一幅':'去作品墙';
+ const again=wall?'返回作品墙':t.daily?'我的海岛':isPic(t)?'我的图纸':next?'下一幅':'去作品墙';
  show('作品收藏','<section class="finished8"><div id="award8"></div><img id="result8" alt="拼好的作品"><canvas id="press8" width="720" height="720" aria-label="熨烫过程" hidden></canvas><div class="chips8" id="lookStyle8"></div><div id="stamp8" class="footBtns8"></div><div class="actions"><a id="saveWork8" class="dialogbtn" download>保存图片</a>'+action8('advance8',again,'cta')+'</div><p id="tip">也可长按图片保存</p><div class="footBtns8">'+(canReplay?action8('replay8','回看落豆','textbtn'):'')+'<a id="recipe8" class="textbtn" download>导出图纸</a>'+action8('redo8',wall?'选拼法':'重新拼','textbtn')+'</div></section>');
  byId8('award8').textContent=got?'集齐四幅 · 获得'+launchChapters[t.chapter][1]:wall?medalText8[r.medal]+' · '+t.name:m==='bare'?(s.assist?'白板完成，每一颗都由你放下':'★ 白板完成 · 全程未用叠图或检查'):'跟图完成 · '+counts8(t)+' 颗';
+ if(t.daily&&t.id===postToday9().id&&hasToday9())byId8('award8').textContent+=' · 今日已盖章';
  const sealRow=byId8('stamp8'),styles=byId8('lookStyle8');
  const avail=[-1,...[0,1,2].filter(i=>achieved8(i)===4)];
  let style=0,seal=avail.includes(r.stamp)?r.stamp:-1;
@@ -4583,8 +4849,8 @@ function display8(t,wall=false,got=false){
  }
  ['明信片','拼豆纯图','熨烫效果'].forEach((name,i)=>styles.append(button8(name,()=>{style=i;paint()})));
  avail.forEach(i=>sealRow.append(button8(i<0?'海岛章':launchChapters[i][1],()=>{r.stamp=seal=i;persist8();paint()})));
- linkRecipe8(t,byId8('recipe8'));paint();
- at8('advance8',()=>{if(wall)hub8(2);else if(isPic(t))hub8(1);else if(next)start8(next,m);else hub8(2)});
+ linkRecipe8(t,byId8('recipe8'));paint();frameButton9(byId8('recipe8').parentElement,t,()=>display8(t,wall));
+ at8('advance8',()=>{if(wall)hub8(2);else if(t.daily)profile9();else if(isPic(t))hub8(1);else if(next)start8(next,m);else hub8(2)});
  at8('redo8',()=>wall?offer8(t):resetAsk8(t,m));
  if(canReplay)at8('replay8',()=>playback8(t,finished?s:r[other],()=>display8(t,wall)))
 }
@@ -4608,10 +4874,191 @@ function playback8(t,s,back){
  }
  at8('repeat8',run);at8('returnGift8',back);run()
 }
+const pickers9=[0,1,2,3,4,5],iconNames9=['雏菊','小鲸','草莓','汽水','兔子','帆船'];
+const {member:inClub9}=vault9;
+const identity9=()=>inClub9?vault9.profile:vault9.guest;
+const face9=(cv,i)=>front8(stamps9[pickers9.includes(i)?i:0],null,cv);
+const amount9=()=>pages.filter(a=>a.won).length+chart8.filter(complete8).length;
+const held9=()=>chart8.filter(t=>rec8(t).medal===3).length;
+const backupText9='包括内置关卡、挑战、图册成就和每日印章。照片图纸、自由画稿与撤销记录仅留在原设备的对应档案。';
+const dateFmt9=t=>new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(t));
+const btn9=(key,label,kind='light9')=>action8(key+'9',label,kind);
+const link9=(key,label)=>'<a class="light9" href="'+(key==='login'?I9.login:I9.logout)+'" target="_top">'+label+'</a>';
+const status9='<p class="feedback9" id="reply9" role="status"></p>';
+const bar9=(txt,warning=false)=>{
+ const node=byId8('reply9');
+ if(node){node.classList.toggle('warn9',warning);node.textContent=txt}
+};
+function badge9(){
+ const u=identity9(),b=byId8('me9');face9(b.firstChild,u.avatar);
+ b.classList.toggle('fresh9',!hasToday9());b.title=inClub9?'我的 · '+u.nickname:'我的 · 游客档案'
+}
+function noteCard9(p){
+ return '<div class="cloudInfo9"><span>云端备份 · 北京时间 '+dateFmt9(p.saved)+'</span><strong>'+p.completed+' / 21 幅　'+p.marks+' 枚日章</strong></div>'
+}
+function panel9(title,html){
+ show(title,'<section class="passport9">'+html+status9+'</section>')
+}
+function confirm9(title,words,yes,fn,back=profile9){
+ panel9(title,'<p>'+words+'</p><div class="row9">'+btn9('no','返回')+btn9('yes',yes,'deep9')+'</div>');
+ at8('no9',()=>back());at8('yes9',fn)
+}
+function tap9(name,fn){const b=byId8(name+'9');if(b)b.onclick=fn}
+function change9(){bar9('仅支持本机存档。',true)}
+function profile9(message=''){
+ if(active8)finish8();
+ const u=identity9(),p=vault9.profile,device=vault9.local;
+ const identity=inClub9?'岛民号 '+p.player.slice(0,8).toUpperCase():'游客 · 本机档案';
+ const account='<p>此版本使用本机档案。清除网站数据会删除本机进度，请先保存喜欢的作品。</p>';
+ panel9('我的海岛','<div class="id9"><canvas id="face9" width="180" height="180"></canvas><section><strong id="nickname9"></strong><small>'+identity+'</small></section>'+btn9('edit','编辑')+'</div>'+
+ '<div class="totals9"><span><b>'+amount9()+'/21</b>内置图</span><span><b>'+held9()+'</b>主题金星</span><span><b>'+marks9()+'</b>每日印章</span></div>'+
+ '<div id="dailyEntry9"></div><div class="trail9" aria-label="相框解锁进度">'+Array.from({length:7},(_,i)=>'<i class="'+(i<marks9()?'hit9':'')+'">'+(i<marks9()?'✦':(i+1))+'</i>').join('')+'</div>'+
+ '<p class="rewardLine9">'+(marks9()>=7?'两款相框已集齐':marks9()>=3?'再集 '+(7-marks9())+' 天，解锁极光相框':'再集 '+(3-marks9())+' 天，解锁珊瑚相框')+' · 无需连续</p>'+
+ '<div class="row9">'+btn9('frame','相框工坊')+btn9('wall','作品墙')+'</div>'+
+ '<section class="sync9"><h4>本机存档</h4>'+account+'</section>'+
+ '<p class="explain9">'+(inClub9?backupText9:'照片和自由画稿只保留在本机。')+'</p>'+
+ (inClub9?btn9('remove','删除云档案','minor9 danger9'):'')+
+ '<small class="version9">岛屿拼豆 v0.9.1 · 每日小图按北京时间更新</small>');
+ face9(byId8('face9'),u.avatar);
+ str8(byId8('nickname9'),u.nickname);
+ dailyCard9(byId8('dailyEntry9'));
+ tap9('edit',()=>edit9(inClub9?'profile':'local'));tap9('join',()=>edit9('join'));
+ tap9('wall',()=>hub8(2));tap9('frame',()=>frames9());
+ tap9('reload',()=>location.reload());
+ tap9('guest',()=>vault9.switchTo(null));tap9('resume',()=>vault9.switchTo(p.player));
+ tap9('backup',()=>confirm9('备份内置进度','将用本机进度更新云端备份。'+backupText9,'确认备份',()=>{
+  const snapshot=vault9.exportState().data;
+  change9('backup',{snapshot},out=>{vault9.apply(out.profile);profile9('已备份至云端。')})
+ }));
+ tap9('sync',()=>change9('restore',{},out=>{
+  const cloud=out.profile;
+  confirm9('取回云端进度',noteCard9(cloud)+(vault9.local?'取回将替换本机岛民的内置进度，保留一次撤销。':'将在本机启用这份岛民档案。')+'游客存档不变。照片与自由画稿不受影响。','确认取回',()=>{
+    try{vault9.install(cloud,out.snapshot)}catch{bar9('无法在本机保存，原有进度保留。',true)}
+  })
+ }));
+ tap9('undoCloud',()=>confirm9('撤销上次取回？','将恢复取回前的内置进度。之后新放的豆不会保留。云端和本机照片图纸保持不变。','确认恢复',()=>{try{vault9.restoreUndo()}catch(e){bar9(e.message,true)}}));
+ tap9('remove',()=>confirm9('删除云档案？','将删除云端昵称、备份和偏好记录，以及此设备的岛民副本（含该档案的本机画稿）。请先导出需要的作品。此操作无法撤销。游客进度和 ChatGPT 账号不受影响。','确认删除',()=>change9('remove',{confirm:'remove_profile'},()=>vault9.forget())));
+ if(message){bar9(message);byId8('reply9').scrollIntoView({block:'nearest'})}
+}
+function edit9(op){
+ const p=identity9();let avatar=p.avatar;
+ panel9(op==='join'?'创建云档案':'编辑岛民资料','<div class="faces9" id="faces9"></div><label class="name9">昵称<input id="alias9" maxlength="12" autocomplete="off" type="text"></label>'+
+ (op==='join'?'<p>使用当前登录身份保存昵称、头像和内置进度。'+backupText9+'首次备份会复制游客的内置进度，此后两个档案分别保存。</p>':'')+
+ '<div class="row9">'+btn9('cancel','取消')+btn9('confirm',op==='join'?'创建并备份':'保存资料','deep9')+'</div>');
+ const field=byId8('alias9');field.value=p.nickname;
+ function draw(){[...byId8('faces9').children].forEach((b,i)=>pair8(b,avatar===i))}
+ pickers9.forEach(i=>{
+   const b=button8('',()=>{avatar=i;draw()}),cv=cv8(160);face9(cv,i);b.setAttribute('aria-label',iconNames9[i]);b.append(cv);byId8('faces9').append(b)
+ });draw();
+ tap9('cancel',()=>profile9());tap9('confirm',()=>{
+  const nickname=field.value.trim();
+  if(!nickname||[...nickname].length>12||/[\p{Cc}\p{Cf}<>]/u.test(nickname)){bar9('昵称用 1 至 12 个字，请去掉特殊标记。',true);return}
+  if(op==='local'){
+   try{vault9.saveGuest({nickname,avatar});badge9();profile9('本机资料已保存。')}catch{bar9('本机无法保存，请检查存储权限。',true)}
+  }else if(op==='join'){
+   const snapshot=vault9.exportState().data;
+   change9('join',{nickname,avatar,snapshot},out=>vault9.install(out.profile,snapshot,false))
+  }else change9('profile',{nickname,avatar},out=>{vault9.apply(out.profile);badge9();profile9('岛民资料已更新。')})
+ })
+}
+
+// Optional collectible frames. Votes are explicit research, never entitlements or billing.
+function decorate9(c,index){
+ if(!index)return;
+ c.save();
+ const sky=index===2,base=sky?'#412c85':'#ee7259',edge=sky?'#f6c969':'#ffdf91',trim=sky?'#7be9dc':'#fff2d2';
+ c.beginPath();c.roundRect(16,16,1168,960,54);
+ c.strokeStyle=base;c.lineWidth=21;c.stroke();
+ c.lineWidth=6;c.strokeStyle=trim;c.setLineDash([14,12]);c.stroke();c.setLineDash([]);
+ for(const dir of [1,-1]){
+  c.save();if(dir===-1){c.translate(1200,0);c.scale(-1,1)}
+  if(sky){
+   const top=c.createLinearGradient(46,75,165,860);
+   top.addColorStop(0,'#3b2078');top.addColorStop(.54,'#364e9e');top.addColorStop(1,'#3f96a5');
+   c.fillStyle=top;c.fill(new Path2D('M25 65Q25 26 65 26H243Q160 35 154 112V875Q167 943 244 963H60Q28 963 26 916Z'));
+   c.strokeStyle='#6adecd';c.lineWidth=13;
+   for(let j=0;j<3;j++){
+    c.globalAlpha=.35+j*.22;c.beginPath();c.moveTo(26,202+j*91);c.bezierCurveTo(153,297+j*64,13,510+j*64,153,628+j*90);c.stroke()
+   }
+   c.globalAlpha=1;circle(c,97,119,42,edge);circle(c,113,104,36,'#3d287d');
+   for(let j=0;j<11;j++)sparkle(c,49+j*53%82,205+(j*67)%701,9+(j%3)*6,j%2?'#fff8b8':'#d8ffff')
+  }else{
+   for(let j=0;j<8;j++){
+    c.fillStyle=j%2?'#fca379':'#fff3d4';c.beginPath();c.arc(27,77+j*121,36,-Math.PI/2,Math.PI/2);c.fill()
+   }
+   for(let j=0;j<3;j++){
+     c.save();c.translate(101,148+j*323);c.rotate(j*.4);
+     for(let k=0;k<5;k++){
+      c.rotate(Math.PI*.4);c.fillStyle=k%2?'#fff3cc':'#ffd7ac';c.beginPath();c.ellipse(0,32,21,32,0,0,2*Math.PI);c.fill()
+     }
+     bead(c,0,0,46,base,0);c.restore();
+     c.fillStyle='#148575';c.beginPath();c.ellipse(83,245+j*316,19,35,-.58,0,2*Math.PI);c.fill();
+     c.fillStyle='#75d8b6';c.beginPath();c.ellipse(117,273+j*316,16,30,.62,0,2*Math.PI);c.fill()
+   }
+  }
+  c.restore()
+ }
+ c.restore()
+}
+const frameStyle9=['海岛原色','珊瑚花信','极光星河'],goals9=[0,3,7];
+function original9(i){
+ const a=patterns[i],s=deskSpec[i];
+ return {original:i, name:a.name,n:a.n,pal:[...tones(a,pages[i].theme),...s.colors.slice(4)],map:s.goal}
+}
+function frames9(active=null,back=null){
+ const legacy=pages.findIndex(q=>q.won);
+ const t=active||all8().find(complete8)||(legacy>=0?original9(legacy):postToday9());
+ let frame=1,choice=inClub9?vault9.profile.choice:null;
+ const options=[['ad_once','看一次广告，使用一次'],['pack_6','6 元买断两款'],['free','只用免费相框']];
+ panel9('相框工坊','<img id="framed9" alt="相框预览"><div class="chips8" id="chooseFrame9"></div><p id="frameHint9"></p><div class="row9">'+btn9('return','返回')+'<a id="collect9" class="deep9" download>保存图片</a>'+btn9('stamp','去集章','deep9')+'</div>'+
+ '<details class="poll9"><summary>未来的相框，你想怎么解锁？</summary><p>意向调查，可跳过。不会播放广告、下单或扣款，不影响集章。</p><div id="options9"></div><p>'+(inClub9?'自愿提交，仅保存此档案的最新选择和时间。可随时撤回。':'此处仅作预览，选择不会提交或保存。')+'</p>'+
+ (inClub9?'<div class="row9">'+btn9('clearVote','撤回')+btn9('vote','提交选择','deep9')+'</div>':'')+'</details>');
+ const art=byId8('framed9'),save=byId8('collect9');
+ const holder=byId8('chooseFrame9');
+ function paint(){
+  const owns=marks9()>=goals9[frame],finished=t.original!==undefined||complete8(t),can=owns&&finished;
+  art.src=gift8(t,0,t.original!==undefined?-1:rec8(t).stamp,frame);
+  [...holder.children].forEach((b,j)=>pair8(b,j===frame));
+  save.hidden=!can;byId8('stamp9').hidden=can;
+  byId8('frameHint9').textContent=(finished?t.name:'示例 · '+t.name)+'　'+(owns?(finished?'可保存明信片':'先拼好一幅再保存'):'累计 '+goals9[frame]+' 天解锁，已有 '+marks9()+' 天');
+  if(can)offerPrint(save,art,t.name+'-'+frameStyle9[frame]+'.png');
+  else save.removeAttribute('href');
+ }
+ frameStyle9.forEach((x,j)=>holder.append(button8(x,()=>{frame=j;paint()})));paint();
+ tap9('return',()=>back?back():profile9());tap9('stamp',playDaily9);
+ const poll=byId8('options9');
+ function redraw(){
+   [...poll.children].forEach((b,i)=>pair8(b,choice===options[i][0]));
+   if(inClub9){
+    byId8('clearVote9').disabled=!vault9.profile.choice;
+    byId8('vote9').disabled=!choice||choice===vault9.profile.choice
+   }
+ }
+ options.forEach(([id,label])=>poll.append(button8(label,()=>{choice=id;redraw();bar9('')})));redraw();
+ function vote(v){
+   change9('vote',{choice:v},out=>{
+    vault9.apply(out.profile);choice=out.profile.choice;
+    queueMicrotask(redraw);bar9(v?'已保存偏好，没有产生费用。':'已撤回偏好。')
+   })
+ }
+ tap9('vote',()=>vote(choice));tap9('clearVote',()=>vote(null))
+}
+function frameButton9(parent,t,back){
+ const b=button8('相框工坊',()=>frames9(typeof t==='function'?t():t,back));
+ b.className='textbtn';parent.append(b)
+}
+at8('me9',()=>profile9());
+badge9();
+
+
 if([0,1,2].includes(book8.chapter))chapter=book8.chapter;
 progress8();
 const last8=get8(book8.current);
 if(last8&&!location.hash&&!dialog.open)start8(last8,rec8(last8).method);
+if(new URLSearchParams(location.search).get('me')==='1'&&!dialog.open){
+ try{history.replaceState(null,'',location.pathname+location.hash)}catch{}
+ profile9()
+}
 
 })();
 </script>
