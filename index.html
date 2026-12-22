@@ -2406,7 +2406,7 @@ function restartAsk(){
 function helpDesk(){
  const title=isFree()?'自由创作':isBlank()?'白板起拼':'跟图填豆';
  const copy=isFree()?'<p>三块画板各自保存。选色后点按或滑动，想换色可以直接覆盖。点「出图」可预览作品、回看过程或保存图片。</p><p>自由创作不评对错，不计入闯关奖励。点图册选图会进入白板起拼，画稿保留。</p>':isBlank()?'<p>从空板开始，按上、中、下三段拼完整幅图。点部位切换参考范围，不限制落豆顺序。点左上角小图可放大图纸、选色。</p><p>「叠图」可以临时显示当前部位的浅色底图。放错可直接换色覆盖或用橡皮擦掉。点「检查」标出错位，若没有错位则给一个空缺提示。</p><p>拼全图案且没有多余的豆时，自动得到明信片。跟图和白板各自保存，首通奖励共享。</p>':'<p>空圈是需要填豆的位置。对照左上角的图纸选色，点按或滑过空圈。点图纸可放大、取色。点「找色」用双圈标出当前颜色的位置，换色后提示关闭。</p><p>想亲手放下每颗豆，可切到「白板起拼」。要自己设计图案，选「自由创作」。</p>';
- show(title,'<div class="explain">'+copy+'<p>点「放大」切到局部，按下方方位切换。「撤销」按整笔退回。方向键定位，空格落豆，Z 撤销。</p><p>进度保存在当前浏览器。可在「我的」查看本机档案。岛屿拼豆 · v0.9.1</p></div><div class="actions"><button id="again" class="dialogbtn">'+(isFree()?'清空画板':'重拼本图')+'</button><button id="ok" class="cta">继续拼</button></div>');
+ show(title,'<div class="explain">'+copy+'<p>点「放大」切到局部，按下方方位切换。「撤销」按整笔退回。方向键定位，空格落豆，Z 撤销。</p><p>进度保存在当前浏览器。可在「我的」查看本机档案。岛屿拼豆 · v0.9.2</p></div><div class="actions"><button id="again" class="dialogbtn">'+(isFree()?'清空画板':'重拼本图')+'</button><button id="ok" class="cta">继续拼</button></div>');
  $('#ok').onclick=closeDialog;$('#again').onclick=restartAsk
 }
 function designPrint(state,colors,size){
@@ -2747,10 +2747,15 @@ function makeCard(i){
  c.fillStyle='#dc664b';c.textAlign='center';c.font='900 27px sans-serif';c.fillText(currentTitle(),0,-20,136);
  c.font='900 56px Arial';c.fillText(i>=6?'秘'+(i-5):two(journey?route.indexOf(i)+1:i+1),0,40);c.restore();return card.toDataURL('image/png');
 }
+// The optional workshop registers a closure from its own scope.
+let mountPostcardFrame=null;
 function postcard(i){
  const a=pages[i],obj=patterns[i];
  const canNext=pickNext(i);
  show(obj.name+' · 已收藏','<img id="post" alt="完成的'+obj.name+'明信片"><div class="pair" role="group" aria-label="明信片配色"><button>晴空</button><button>蜜桃</button><button>暮紫</button></div><div class="actions"><a class="dialogbtn" id="save">'+icon('download')+'保存图片</a><button class="cta" id="more">'+(canNext===undefined?'查看成就':canNext>=6?'西游秘境':journey?'下一关':'下一张')+'</button></div><p id="tip">也可以长按图片保存</p><button class="textbtn" id="replay">'+(finishedArt(i)?'重拼这张':'继续拼图')+'</button>');
+ // Bind navigation before generating images or attaching optional controls.
+ $('#replay').onclick=()=>{if(finishedArt(i))replay(i);else{load(i);closeDialog()}};
+ $('#more').onclick=()=>{if(canNext===undefined)bag('titles');else start(canNext,journey)};
  const update=()=>{
    $('#post').src=makeCard(i);
    offerPrint($('#save'),$('#post'),'岛屿拼豆-'+obj.name+'-'+(a.theme+1)+'.png');
@@ -2758,9 +2763,7 @@ function postcard(i){
  };
  update();
 
- addPrintActions(i);frameButton9(body,()=>original9(i),()=>postcard(i));
- $('#replay').onclick=()=>{if(finishedArt(i))replay(i);else{load(i);closeDialog()}};
- $('#more').onclick=()=>{if(canNext===undefined)bag('titles');else start(canNext,journey)};
+ addPrintActions(i);
  if(reward?.index===i){const r=reward;reward=null;showPrize(r,update)}
  if(flowMode&&atGoal(tides[i])){
    const s=tides[i];
@@ -2768,7 +2771,8 @@ function postcard(i){
    delete s.newTitle;
    $('#post').insertAdjacentHTML('afterend','<div class="runStats"><span class="starText">'+starLine(starsFor(s))+'</span>本局 '+s.moves+' 步 · 最短 '+s.par+' 步<br>'+(s.used?'本局使用了提示':'无提示最佳 '+s.record+' 步')+' · 三星作品 '+countGold()+'/9'+bonus+'</div>');
  }
-
+ try{mountPostcardFrame?.(i)}
+ catch(err){console.warn('相框工坊暂时不可用',err)}
 }
 // Coordinates in each crop are local. The original artwork supplies the material of each bead.
 const areas={"0": {"x": 6, "y": 10, "n": 4, "label": "双色围巾", "parts": [[0, 1, 4], [12, 13, 14], [2, 3, 5, 6, 7], [11, 15]]}, "4": {"x": 5, "y": 7, "n": 5, "label": "条纹塔身", "parts": [[13, 18, 19, 23, 24], [3, 8, 9, 14], [5, 10, 11, 15], [16, 17, 20, 21], [1, 2, 6, 7]]}, "5": {"x": 9, "y": 6, "n": 5, "label": "落日与沙滩", "parts": [[22, 23, 24], [3, 4, 8, 9, 14], [12, 13, 17], [15, 16, 20, 21], [1, 2, 6, 7, 11]]}, "1": {"x": 5, "y": 8, "n": 5, "label": "西瓜船身", "parts": [[15, 16, 20], [13, 14, 17, 18], [0, 1, 5, 10], [2, 3, 4, 7, 9], [19, 21, 22, 23, 24]]}, "3": {"x": 5, "y": 4, "n": 5, "label": "金色花心", "parts": [[3, 4, 8, 13, 18], [10, 11, 15, 16, 20], [14, 19, 24], [0, 1, 2], [6, 7, 12, 17, 22]]}, "2": {"x": 5, "y": 7, "n": 6, "label": "鲸鱼的肚皮", "parts": [[0, 1, 2, 6, 7, 8], [10, 15, 16, 17, 23], [3, 4, 5, 9, 11], [18, 19, 20, 24, 25], [27, 30, 31, 32, 33], [28, 29, 34, 35]]}, "6": {"x": 5, "y": 8, "n": 6, "label": "仙桃心愿", "parts": [[10, 15, 16, 17, 22], [2, 3, 4, 5, 11], [1, 6, 7, 13, 19], [14, 20, 21, 26, 27, 32, 33], [23, 28, 29, 34], [12, 18, 24, 25, 31]]}, "7": {"x": 4, "y": 4, "n": 6, "label": "云海旋涡", "parts": [[26, 27, 32, 33, 34], [8, 13, 14, 20], [0, 1, 6, 7, 12], [23, 29, 35], [5, 10, 11, 16, 17, 22], [18, 19, 24, 25, 30, 31]]}, "8": {"x": 8, "y": 9, "n": 6, "label": "筋斗云尾", "parts": [[24, 25, 30, 31, 32], [26, 27, 33], [6, 12, 18, 19, 20], [3, 4, 9, 10, 11, 15], [16, 17, 22, 23, 29], [1, 2, 7, 8, 13]]}},blocksKey='island-beads.blocks.v1';
@@ -2851,7 +2855,7 @@ function showMini(){
 $('#zoomPiece').onclick=showMini;
 $('#pMeter').onclick=showMini;
 function tileHelp(){
- show('海岛拼块','<div class="explain"><p>每关放大作品的一小块。把下方的拼块放进空槽，拼满后就能看到完整明信片。点左上角小图查看局部位置。</p><p>按住拼块拖上去，或点选后再点空槽。带白色小圆点的那颗豆会对准你点的格子。方向固定，不需要旋转。</p><p>带小锁的豆子不能动。其他拼块点一下可取回，也能直接拖动。走不通时，点「提示」看看该挪哪一块。</p><p>点「换玩法」可切换拼豆和解谜玩法，进度分开保存，首通只发一次奖励。「挑战」内另有 12 道推理谜画。</p><p>键盘可用数字键选块，方向键定位，空格放下，Z 撤销。进度保存在当前浏览器。可在「我的」查看本机档案。</p><p>岛屿拼豆 · v0.9.1</p></div><div class="actions"><button id="pReset" class="dialogbtn">重拼本关</button><button id="pOk" class="cta">继续</button></div>');
+ show('海岛拼块','<div class="explain"><p>每关放大作品的一小块。把下方的拼块放进空槽，拼满后就能看到完整明信片。点左上角小图查看局部位置。</p><p>按住拼块拖上去，或点选后再点空槽。带白色小圆点的那颗豆会对准你点的格子。方向固定，不需要旋转。</p><p>带小锁的豆子不能动。其他拼块点一下可取回，也能直接拖动。走不通时，点「提示」看看该挪哪一块。</p><p>点「换玩法」可切换拼豆和解谜玩法，进度分开保存，首通只发一次奖励。「挑战」内另有 12 道推理谜画。</p><p>键盘可用数字键选块，方向键定位，空格放下，Z 撤销。进度保存在当前浏览器。可在「我的」查看本机档案。</p><p>岛屿拼豆 · v0.9.2</p></div><div class="actions"><button id="pReset" class="dialogbtn">重拼本关</button><button id="pOk" class="cta">继续</button></div>');
  $('#pOk').onclick=closeDialog;
  $('#pReset').onclick=()=>{
    if(!progressArt(level)||finishedArt(level))return replay(level);
@@ -3237,7 +3241,7 @@ function restartScene(i){
  saveScenes();load(i);closeDialog()
 }
 function sceneHelp(){
- show('看图复原','<div class="explain"><p>每块都能放进任意缺口。观察相邻的颜色、条纹和对称关系，让图案自然接上。</p><p>点下方拼块，再点缺口。也可以拖动。点两块已放好的拼块就能交换，连点同一块可取回。</p><p>点放大镜看局部，点提示读一条图案线索。放满后点「检查画面」，拼错的地方会保留，随时可以改。</p><p>键盘可用数字键选块、Tab 选位置、回车放置、Z 撤销。进度保存在当前浏览器。</p><p>岛屿拼豆 · v0.9.1</p></div><div class="actions"><button class="dialogbtn" id="resetPic">重拼本关</button><button class="cta" id="goPic">继续拼</button></div>');
+ show('看图复原','<div class="explain"><p>每块都能放进任意缺口。观察相邻的颜色、条纹和对称关系，让图案自然接上。</p><p>点下方拼块，再点缺口。也可以拖动。点两块已放好的拼块就能交换，连点同一块可取回。</p><p>点放大镜看局部，点提示读一条图案线索。放满后点「检查画面」，拼错的地方会保留，随时可以改。</p><p>键盘可用数字键选块、Tab 选位置、回车放置、Z 撤销。进度保存在当前浏览器。</p><p>岛屿拼豆 · v0.9.2</p></div><div class="actions"><button class="dialogbtn" id="resetPic">重拼本关</button><button class="cta" id="goPic">继续拼</button></div>');
  $('#goPic').onclick=closeDialog;$('#resetPic').onclick=()=>{
   if(!progressArt(level)||scene.solved)return restartScene(level);
   show('重拼这幅图？','<p>只清空这幅图的复原进度，其他玩法和已有奖励会保留。</p><div class="actions"><button id="stayPic" class="dialogbtn">取消</button><button id="redoPic" class="cta">确定重拼</button></div>');
@@ -3597,7 +3601,7 @@ function seeSample(){
  $('#original').getContext('2d').drawImage(cardLayer,0,0);$('#backFlow').onclick=closeDialog
 }
 function flowHelp(){
- show('移行拼图','<div class="explain"><p>向左或向右滑动一行，向上或向下滑动一列。每次移动一格，越过边缘的拼块会从另一端回来。也可以点棋盘四周的方向键。</p><p>目标是还原左上角的图，点它可放大。先找太阳、海岸和图案轮廓。短暂打乱已拼好的部分，有时能让另一行归位。</p><p>每滑一次记一步。撤销不加步，也不减去已走的步数。点「重试」可用相同开局重新挑战，点「换一局」可切换六种开局。</p><p>点击星星查看得星条件。进度保存在当前浏览器。可在「我的」查看本机档案。</p><p>岛屿拼豆 · v0.9.1</p></div><div class="actions"><button class="dialogbtn" id="showScores">星级纪录</button><button class="cta" id="resume">继续</button></div>');
+ show('移行拼图','<div class="explain"><p>向左或向右滑动一行，向上或向下滑动一列。每次移动一格，越过边缘的拼块会从另一端回来。也可以点棋盘四周的方向键。</p><p>目标是还原左上角的图，点它可放大。先找太阳、海岸和图案轮廓。短暂打乱已拼好的部分，有时能让另一行归位。</p><p>每滑一次记一步。撤销不加步，也不减去已走的步数。点「重试」可用相同开局重新挑战，点「换一局」可切换六种开局。</p><p>点击星星查看得星条件。进度保存在当前浏览器。可在「我的」查看本机档案。</p><p>岛屿拼豆 · v0.9.2</p></div><div class="actions"><button class="dialogbtn" id="showScores">星级纪录</button><button class="cta" id="resume">继续</button></div>');
  $('#resume').onclick=closeDialog;$('#showScores').onclick=showScores
 }
 function showScores(){
@@ -4849,10 +4853,11 @@ function display8(t,wall=false,got=false){
  }
  ['明信片','拼豆纯图','熨烫效果'].forEach((name,i)=>styles.append(button8(name,()=>{style=i;paint()})));
  avail.forEach(i=>sealRow.append(button8(i<0?'海岛章':launchChapters[i][1],()=>{r.stamp=seal=i;persist8();paint()})));
- linkRecipe8(t,byId8('recipe8'));paint();frameButton9(byId8('recipe8').parentElement,t,()=>display8(t,wall));
+ linkRecipe8(t,byId8('recipe8'));paint();
  at8('advance8',()=>{if(wall)hub8(2);else if(t.daily)profile9();else if(isPic(t))hub8(1);else if(next)start8(next,m);else hub8(2)});
  at8('redo8',()=>wall?offer8(t):resetAsk8(t,m));
- if(canReplay)at8('replay8',()=>playback8(t,finished?s:r[other],()=>display8(t,wall)))
+ if(canReplay)at8('replay8',()=>playback8(t,finished?s:r[other],()=>display8(t,wall)));
+ frameButton9(byId8('recipe8').parentElement,t,()=>display8(t,wall));
 }
 function playback8(t,s,back){
  show('从第一颗豆开始','<canvas id="look8" width="864" height="864" aria-label="作品回放"></canvas><p id="replayN8"></p><div class="actions">'+action8('repeat8','重新播放')+action8('returnGift8','返回作品','cta')+'</div>');
@@ -4918,7 +4923,7 @@ function profile9(message=''){
  '<section class="sync9"><h4>本机存档</h4>'+account+'</section>'+
  '<p class="explain9">'+(inClub9?backupText9:'照片和自由画稿只保留在本机。')+'</p>'+
  (inClub9?btn9('remove','删除云档案','minor9 danger9'):'')+
- '<small class="version9">岛屿拼豆 v0.9.1 · 每日小图按北京时间更新</small>');
+ '<small class="version9">岛屿拼豆 v0.9.2 · 每日小图按北京时间更新</small>');
  face9(byId8('face9'),u.avatar);
  str8(byId8('nickname9'),u.nickname);
  dailyCard9(byId8('dailyEntry9'));
@@ -5047,6 +5052,7 @@ function frameButton9(parent,t,back){
  const b=button8('相框工坊',()=>frames9(typeof t==='function'?t():t,back));
  b.className='textbtn';parent.append(b)
 }
+mountPostcardFrame=i=>frameButton9(body,()=>original9(i),()=>postcard(i));
 at8('me9',()=>profile9());
 badge9();
 
