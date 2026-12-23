@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#95e2f3">
 <meta name="description" content="在白板上从第一颗豆拼出海岛。开启无限航线、经典拼块和谜画挑战。探索西游与星海，选择 27×27 或 81×81 拼出作品。">
-<title>岛屿拼豆 · 无限航线 v1.3</title>
+<title>岛屿拼豆 · 无限航线 v1.4</title>
 <style>:root{--ink:#204866;--blue:#008c99;--paper:#fffaf0;--shade:#e1ba85;--unit:min(92vw,54.5vh,510px);--nav:78px;color:var(--ink);background:#8ddff1;font-family:"Arial Rounded MT Bold","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-weight:700;line-height:1.35;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}body,h1,h2,h3,p{margin:0}
 body{min-height:100vh;min-height:100svh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overscroll-behavior:none}
@@ -1267,6 +1267,54 @@ h2.vLead{font-size:clamp(18px,5.7vw,24px);letter-spacing:.2px;text-align:left;li
 @media(orientation:portrait) and (max-height:620px){
  .pcDouble .pcFrame{width:min(100%,max(196px,calc(100svh - 379px - env(safe-area-inset-bottom))))}
 }
+/* Camera shortcut and nine-region photo editor */
+#harbor #v-photo{width:auto;flex-shrink:0;padding:0 12px;gap:4px;border-radius:22px;color:#714317;background:linear-gradient(#fff3b6,#ffca61);border:2px solid #fff5d2;box-shadow:0 4px #db9944,0 6px 12px #9161272b;font-size:14px;font-weight:850}
+#v-photo svg{height:23px;width:23px}
+#harbor .vBrand{min-width:0}
+@media(max-width:497px){#harbor .vBrand .vEdition{display:none}#harbor #v-photo{padding-inline:9px}}
+@media(max-width:356px){#harbor #v-photo{padding:0;width:40px}#v-photo span{display:none}#harbor .vTop .raised{min-width:38px;width:38px;height:38px}#harbor .vTop .logo h1{font-size:21px}}
+.crop8 .pref8 b{flex-shrink:0}
+.crop8 .pref8{gap:8px}
+.crop8 .chips8{min-width:0;gap:3px}
+.crop8 [data-size8="81"]{color:#235b88;background:#d9eafb}
+.crop8 [data-size8="81"][aria-pressed=true]{color:#fff;background:#24527e;box-shadow:0 2px #12395c}
+#number8{font-size:12px;font-variant-numeric:tabular-nums}
+.large14 #cropNote8{color:#24527e;font-weight:700}
+#remake14{display:block;width:100%;padding:10px 3px;margin:10px auto 0;border-radius:13px;background:#dff3f0;color:#026862;font-size:14px;line-height:1.4}
+#remake14 + input + #failed8:empty{display:none}
+.photoOffer14 #regions14{width:min(98%,45svh,378px);background:#faf2df}
+.photoOffer14 #title8{margin:0;color:#143f5d;line-height:1.3;font-size:20px;max-width:100%;overflow-wrap:anywhere}
+.photoOffer14 #desc8{color:#2c5a70;font-size:14px;font-weight:650;line-height:1.4}
+.photoOffer14 .footBtns8{margin:0;gap:18px}
+.photoOffer14 small{color:#537181;font-size:12px;margin:0}
+.photoOffer14 .mButtons button{background:transparent;box-shadow:inset 0 0 0 1px #fff9,inset 0 0 0 2px #14435670}
+.photoOffer14 .mButtons button.current{box-shadow:inset 0 0 0 3px #00938a,inset 0 0 0 5px #ffffffe0}
+.photoOffer14 .mButtons button span{box-shadow:0 0 0 1px white;font-size:12px}
+.mButtons button:disabled{background:repeating-linear-gradient(-45deg,#efeee9,#efeee9 4px,#faf8f1 4px,#faf8f1 8px)}
+.mButtons button:disabled span{background:#7c8b92;color:white}
+.largeCard14{--ink8:#156980;--sand8:#edf8f6}
+.editBar14{display:flex;gap:8px;align-items:center;justify-content:center;margin:0 auto 10px}
+.editBar14 button{border-radius:14px;padding:0 13px;background:#d5f0ea;color:#095e61;min-height:36px;font-size:20px}
+#editMap14{font-size:14px}
+#editRegions14{margin:0 auto 8px;width:min(100%,50svh)}
+#editRegions14 button{background:#fff1}
+#editRegions14 button.current{box-shadow:inset 0 0 0 3px #00b6aa}
+#editRegions14[hidden],#touch8[hidden]{display:none!important}
+#problem14{font-weight:700;color:#90302c}
+#workshop.mosaic11 #mHeader{min-width:0;overflow-wrap:anywhere}
+@media(max-width:380px){
+ .crop8 .chips8 button[data-size8]{font-size:clamp(10px,3.3vw,12px);letter-spacing:-.3px;padding-inline:0}
+ .crop8 .pref8{gap:5px}.crop8 .pref8 b{font-size:12px}
+ .crop8 .compare8{gap:7px}
+ .photoOffer14 #desc8{font-size:12px}
+ .photoOffer14 #title8{font-size:17px}
+}
+@media(max-height:735px){
+ .photoOffer14{gap:5px}
+ .photoOffer14 #regions14{width:min(96%,40svh)}
+ .photoOffer14 .footBtns8 a,.photoOffer14 .footBtns8 button{padding-block:4px}
+ .repair8:has(.editBar14) #editRegions14,.repair8:has(.editBar14) #touch8{width:min(100%,41svh)}
+}
 
 </style>
 </head>
@@ -1563,6 +1611,14 @@ const vault9=(()=>{
  }
  function forget(){freeze=true;disk?.removeItem(localID());switchTo(null)}
  return {getItem,setItem,exportState,install,apply,switchTo,forget,canSave,current,restoreUndo,member,
+   writePhotos14(text){
+    if(member||freeze)throw Error('Guest storage only');
+    const k='sail.1.photo81.v1';write(k,text);mem.set(k,text)
+   },
+   eraseRegion14(k){
+    if(member||freeze||!/^sail[.]1[.]mosaic[.]p81[a-z0-9]{3,36}[.]1[.][0-8]$/.test(k))throw Error('Not a local photo region');
+    disk?.removeItem(k);mem.delete(k)
+   },
    get undo(){return !!state?.undo},get profile(){return p},get local(){return readRecord()},
    get revision(){return member?state.base:p?.revision},
    get guest(){return object(rawRead(guest))||{nickname:'海岛旅人',avatar:0}},
@@ -2814,7 +2870,7 @@ function restartAsk(){
 function helpDesk(){
  const title=isFree()?'自由创作':isBlank()?'白板起拼':'跟图填豆';
  const copy=isFree()?'<p>三块画板各自保存。选色后点按或滑动，想换色可以直接覆盖。点「出图」可预览作品、回看过程或保存图片。</p><p>自由创作不评对错，不计入闯关奖励。点图册选图会进入白板起拼，画稿保留。</p>':isBlank()?'<p>从空板开始，按上、中、下三段拼完整幅图。点部位切换参考范围，不限制落豆顺序。点左上角小图可放大图纸、选色。</p><p>「叠图」可以临时显示当前部位的浅色底图。放错可直接换色覆盖或用橡皮擦掉。点「检查」标出错位，若没有错位则给一个空缺提示。</p><p>拼全图案且没有多余的豆时，自动得到明信片。跟图和白板各自保存，首通奖励共享。</p>':'<p>空圈是需要填豆的位置。对照左上角的图纸选色，点按或滑过空圈。点图纸可放大、取色。点「找色」用双圈标出当前颜色的位置，换色后提示关闭。</p><p>想亲手放下每颗豆，可切到「白板起拼」。要自己设计图案，选「自由创作」。</p>';
- show(title,'<div class="explain">'+copy+'<p>点「放大」切到局部，按下方方位切换。「撤销」按整笔退回。方向键定位，空格落豆，Z 撤销。</p><p>离线版进度保存在本机。岛屿拼豆 · 无限航线 v1.3</p></div><div class="actions"><button id="again" class="dialogbtn">'+(isFree()?'清空画板':'重拼本图')+'</button><button id="ok" class="cta">继续拼</button></div>');
+ show(title,'<div class="explain">'+copy+'<p>点「放大」切到局部，按下方方位切换。「撤销」按整笔退回。方向键定位，空格落豆，Z 撤销。</p><p>离线版进度保存在本机。岛屿拼豆 · 无限航线 v1.4</p></div><div class="actions"><button id="again" class="dialogbtn">'+(isFree()?'清空画板':'重拼本图')+'</button><button id="ok" class="cta">继续拼</button></div>');
  $('#ok').onclick=closeDialog;$('#again').onclick=restartAsk
 }
 function designPrint(state,colors,size){
@@ -3265,7 +3321,7 @@ function showMini(){
 $('#zoomPiece').onclick=showMini;
 $('#pMeter').onclick=showMini;
 function tileHelp(){
- show('海岛拼块','<div class="explain"><p>每关放大作品的一小块。把下方的拼块放进空槽，拼满后就能看到完整明信片。点左上角小图查看局部位置。</p><p>按住拼块拖上去，或点选后再点空槽。带白色小圆点的那颗豆会对准你点的格子。方向固定，不需要旋转。</p><p>带小锁的豆子不能动。其他拼块点一下可取回，也能直接拖动。走不通时，点「提示」看看该挪哪一块。</p><p>点「换玩法」可切换拼豆和解谜玩法，进度分开保存，首通只发一次奖励。「挑战」内另有 12 道推理谜画。</p><p>键盘可用数字键选块，方向键定位，空格放下，Z 撤销。离线版进度保存在本机。</p><p>岛屿拼豆 · 无限航线 v1.3</p></div><div class="actions"><button id="pReset" class="dialogbtn">重拼本关</button><button id="pOk" class="cta">继续</button></div>');
+ show('海岛拼块','<div class="explain"><p>每关放大作品的一小块。把下方的拼块放进空槽，拼满后就能看到完整明信片。点左上角小图查看局部位置。</p><p>按住拼块拖上去，或点选后再点空槽。带白色小圆点的那颗豆会对准你点的格子。方向固定，不需要旋转。</p><p>带小锁的豆子不能动。其他拼块点一下可取回，也能直接拖动。走不通时，点「提示」看看该挪哪一块。</p><p>点「换玩法」可切换拼豆和解谜玩法，进度分开保存，首通只发一次奖励。「挑战」内另有 12 道推理谜画。</p><p>键盘可用数字键选块，方向键定位，空格放下，Z 撤销。离线版进度保存在本机。</p><p>岛屿拼豆 · 无限航线 v1.4</p></div><div class="actions"><button id="pReset" class="dialogbtn">重拼本关</button><button id="pOk" class="cta">继续</button></div>');
  $('#pOk').onclick=closeDialog;
  $('#pReset').onclick=()=>{
    if(!progressArt(level)||finishedArt(level))return replay(level);
@@ -3651,7 +3707,7 @@ function restartScene(i){
  saveScenes();load(i);closeDialog()
 }
 function sceneHelp(){
- show('看图复原','<div class="explain"><p>每块都能放进任意缺口。观察相邻的颜色、条纹和对称关系，让图案自然接上。</p><p>点下方拼块，再点缺口。也可以拖动。点两块已放好的拼块就能交换，连点同一块可取回。</p><p>点放大镜看局部，点提示读一条图案线索。放满后点「检查画面」，拼错的地方会保留，随时可以改。</p><p>键盘可用数字键选块、Tab 选位置、回车放置、Z 撤销。进度保存在当前浏览器。</p><p>岛屿拼豆 · 无限航线 v1.3</p></div><div class="actions"><button class="dialogbtn" id="resetPic">重拼本关</button><button class="cta" id="goPic">继续拼</button></div>');
+ show('看图复原','<div class="explain"><p>每块都能放进任意缺口。观察相邻的颜色、条纹和对称关系，让图案自然接上。</p><p>点下方拼块，再点缺口。也可以拖动。点两块已放好的拼块就能交换，连点同一块可取回。</p><p>点放大镜看局部，点提示读一条图案线索。放满后点「检查画面」，拼错的地方会保留，随时可以改。</p><p>键盘可用数字键选块、Tab 选位置、回车放置、Z 撤销。进度保存在当前浏览器。</p><p>岛屿拼豆 · 无限航线 v1.4</p></div><div class="actions"><button class="dialogbtn" id="resetPic">重拼本关</button><button class="cta" id="goPic">继续拼</button></div>');
  $('#goPic').onclick=closeDialog;$('#resetPic').onclick=()=>{
   if(!progressArt(level)||scene.solved)return restartScene(level);
   show('重拼这幅图？','<p>只清空这幅图的复原进度，其他玩法和已有奖励会保留。</p><div class="actions"><button id="stayPic" class="dialogbtn">取消</button><button id="redoPic" class="cta">确定重拼</button></div>');
@@ -4011,7 +4067,7 @@ function seeSample(){
  $('#original').getContext('2d').drawImage(cardLayer,0,0);$('#backFlow').onclick=closeDialog
 }
 function flowHelp(){
- show('移行拼图','<div class="explain"><p>向左或向右滑动一行，向上或向下滑动一列。每次移动一格，越过边缘的拼块会从另一端回来。也可以点棋盘四周的方向键。</p><p>目标是还原左上角的图，点它可放大。先找太阳、海岸和图案轮廓。短暂打乱已拼好的部分，有时能让另一行归位。</p><p>每滑一次记一步。撤销不加步，也不减去已走的步数。点「重试」可用相同开局重新挑战，点「换一局」可切换六种开局。</p><p>点击星星查看得星条件。离线版进度保存在本机。</p><p>岛屿拼豆 · 无限航线 v1.3</p></div><div class="actions"><button class="dialogbtn" id="showScores">星级纪录</button><button class="cta" id="resume">继续</button></div>');
+ show('移行拼图','<div class="explain"><p>向左或向右滑动一行，向上或向下滑动一列。每次移动一格，越过边缘的拼块会从另一端回来。也可以点棋盘四周的方向键。</p><p>目标是还原左上角的图，点它可放大。先找太阳、海岸和图案轮廓。短暂打乱已拼好的部分，有时能让另一行归位。</p><p>每滑一次记一步。撤销不加步，也不减去已走的步数。点「重试」可用相同开局重新挑战，点「换一局」可切换六种开局。</p><p>点击星星查看得星条件。离线版进度保存在本机。</p><p>岛屿拼豆 · 无限航线 v1.4</p></div><div class="actions"><button class="dialogbtn" id="showScores">星级纪录</button><button class="cta" id="resume">继续</button></div>');
  $('#resume').onclick=closeDialog;$('#showScores').onclick=showScores
 }
 function showScores(){
@@ -4502,7 +4558,7 @@ function portable8(t){
  return {format:'island-beads/1',name:t.name,n:t.n,pal:t.pal,map:t.map}
 }
 function readPhoto8(a){
- if(!a||a.format!=='island-beads/1'||![9,12,15,18,21,27].includes(a.n)||!Array.isArray(a.pal)||a.pal.length<1||a.pal.length>10||
+ if(!a||a.format!=='island-beads/1'||![9,12,15,18,21,27,81].includes(a.n)||!Array.isArray(a.pal)||a.pal.length<1||a.pal.length>10||
    !a.pal.every(h=>typeof h==='string'&&/^#[0-9a-f]{6}$/i.test(h))||!Array.isArray(a.map)||a.map.length!==a.n*a.n||
    !a.map.every(v=>Number.isInteger(v)&&v>=-1&&v<a.pal.length)||!a.map.some(v=>v>=0))return null;
  const name=typeof a.name==='string'?[...a.name.replace(/[<>\x00-\x1f"'/\\&]/g,'').trim()].slice(0,10).join(''):'';
@@ -4529,7 +4585,7 @@ try{book8=JSON.parse(vault9.getItem(bookKey))||{}}catch{good8=false}
 if(Array.isArray(book8.photos)){
  for(const row of book8.photos.slice(0,16)){
   const art=readPhoto8(row);
-  if(!art||typeof row.id!=='string'||!/^pic[a-z0-9]{2,40}$/.test(row.id)||custom8.some(t=>t.id===row.id))continue;
+  if(!art||art.n===81||typeof row.id!=='string'||!/^pic[a-z0-9]{2,40}$/.test(row.id)||custom8.some(t=>t.id===row.id))continue;
   art.id=row.id;custom8.push(art)
  }
 }
@@ -4639,24 +4695,26 @@ function hub8(tab=0){
   file.onchange=async()=>{
    const f=file.files?.[0];file.value='';if(!f)return;
    let t=null;
-   try{if(f.size<=18000)t=readPhoto8(JSON.parse(await f.text()))}catch{}
+   try{if(f.size<=131072)t=readPhoto8(JSON.parse(await f.text()))}catch{}
    if(!dialog.open||!status.isConnected)return;
    if(!t){status.textContent='请选由岛屿拼豆导出的 JSON 图纸。';return}
    accept8(t);
   };
-  if(!custom8.length)room.insertAdjacentHTML('beforeend','<p class="empty8">把宠物、旅行照或手绘变成自己的图纸。<br>可以先用示例试试效果。</p>'+action8('samplePhoto8','先试示例','textbtn'));
-  if(!custom8.length)at8('samplePhoto8',()=>cropDialog8(example8()));
+  if(!Voyage10.photos14.count())room.insertAdjacentHTML('beforeend','<p class="empty8">把宠物、旅行照或手绘变成自己的图纸。<br>可以先用示例试试效果。</p>'+action8('samplePhoto8','先试示例','textbtn'));
+  if(!Voyage10.photos14.count())at8('samplePhoto8',()=>cropDialog8(example8()));
+  Voyage10.photos14.cards(room);
   for(const t of custom8)card8(t,room.querySelector('.chartlist8'));
-  room.insertAdjacentHTML('beforeend','<p class="foot8">'+(good8?'本机图纸 '+custom8.length+' / 16 · 只保留配色和格子':'当前无法存档，请导出图纸留存')+'</p>')
+  room.insertAdjacentHTML('beforeend','<p class="foot8">'+(good8?'本机图纸 '+Voyage10.photos14.count()+' / 16 · 只保留配色和格子':'当前无法存档，请导出图纸留存')+'</p>')
  }else{
-  const gallery=all8().filter(complete8);
-  room.innerHTML='<div class="stampTray8"></div><p class="foot8">主题、每日和照片成品 '+gallery.length+' 幅 · 原有作品请在「原图册」查看</p><div class="chartlist8"></div>';
+  const gallery=all8().filter(complete8),total14=gallery.length+Voyage10.photos14.countWall();
+  room.innerHTML='<div class="stampTray8"></div><p class="foot8">主题、每日和照片成品 '+total14+' 幅 · 原有作品请在「原图册」查看</p><div class="chartlist8"></div>';
   launchChapters.forEach((a,i)=>{
    const mark=document.createElement('div');mark.innerHTML='<b>'+a[2]+'</b><small>'+a[1]+' · '+achieved8(i)+'/4</small>';
    mark.style.color=achieved8(i)===4?a[3]:'#8c8375';room.querySelector('.stampTray8').append(mark)
   });
+  Voyage10.photos14.cards(room,true);
   gallery.forEach(t=>card8(t,room.querySelector('.chartlist8'),true));
-  if(!gallery.length){room.insertAdjacentHTML('beforeend','<p class="empty8">从一只小蟹开始，给作品墙添上第一幅。</p>'+action8('crab8','去拼小蟹','cta'));at8('crab8',()=>offer8(chart8[0]))}
+  if(!total14){room.insertAdjacentHTML('beforeend','<p class="empty8">从一只小蟹开始，给作品墙添上第一幅。</p>'+action8('crab8','去拼小蟹','cta'));at8('crab8',()=>offer8(chart8[0]))}
  }
 }
 function linkRecipe8(t,link){
@@ -4685,6 +4743,11 @@ function offer8(t){
  at8('list8',()=>hub8(!t.daily&&isPic(t)?1:0));
  if(r.medal)at8('done8',()=>display8(t,true));
  linkRecipe8(t,byId8('paper8'));
+ if(!t.daily&&isPic(t)){
+  const pair=body.querySelector('.playPair8');
+  pair.insertAdjacentHTML('afterend',action8('remake14','重选原图，制作 81×81 分区拼图','textbtn')+pickFile8());
+  bindSource8('remake14',()=>81)
+ }
  if(!t.daily&&isPic(t))at8('drop8',()=>{
   show('移除这张图纸？','<p id="dropName8"></p><p>两种拼法的进度和作品墙中的成品也会移除。已下载的文件不受影响。</p><div class="actions">'+action8('no8','保留')+action8('yes8','确认移除','cta')+'</div>');
   byId8('dropName8').textContent=t.name;
@@ -4697,9 +4760,10 @@ function offer8(t){
  })
 }
 function accept8(t){
+ if(t.n===81){Voyage10.photos14.accept(t);return}
  const other=custom8.find(v=>v.n===t.n&&v.pal.join()===t.pal.join()&&v.map.join()===t.map.join());
  if(other){offer8(other);return}
- if(custom8.length>=16){
+ if(Voyage10.photos14.count()>=16){
   show('照片图册已满','<p>本机可保留 16 张图纸。先导出需要的图纸，再选择一张移除。</p>'+action8('arrange8','管理图纸','cta'));at8('arrange8',()=>hub8(1));return
  }
  const q=readPhoto8(portable8(t));if(!q)return;
@@ -4730,7 +4794,7 @@ function example8(){
 function pickFile8(){
  return '<input id="source8" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif" hidden><p id="failed8" role="status"></p>'
 }
-function bindSource8(btn){
+function bindSource8(btn,size=()=>21){
  const f=byId8('source8'),err=byId8('failed8');
  at8(btn,()=>f.click());
  f.onchange=async()=>{
@@ -4750,45 +4814,58 @@ function bindSource8(btn){
    const z=Math.min(1,2048/Math.max(w,h)),cv=cv8(Math.max(1,Math.round(w*z)));
    cv.height=Math.max(1,Math.round(h*z));
    const ctx=cv.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(image,0,0,cv.width,cv.height);
-   cropDialog8(cv)
+   cropDialog8(cv,size())
   }catch{
    if(f.isConnected){err.textContent='此照片无法读取。请换 JPG、PNG 或 WebP，或使用照片截图。';byId8(btn).disabled=false}
   }finally{URL.revokeObjectURL(src)}
  }
 }
 function newPhoto8(){
- show('照片拼豆','<section class="photo8"><button id="demo8" aria-label="试用小狗示例"><canvas width="300" height="300"></canvas><b>➜</b><canvas width="340" height="340"></canvas></button><h2>把喜欢的照片，一颗颗拼出来</h2><p>选主体清晰的照片，拖动画面取景。<br>可以先看图纸，再决定怎么拼。</p>'+action8('pick8','从相册选照片','cta')+pickFile8()+'<div class="footBtns8">'+action8('try8','试用小狗示例','textbtn')+action8('photos8','我的图纸','textbtn')+'</div><small>只在本机转换，不上传原图。图纸保留简化图案。</small></section>');
+ show('照片拼豆','<section class="photo8"><button id="demo8" aria-label="试用小狗示例"><canvas width="300" height="300"></canvas><b>➜</b><canvas width="340" height="340"></canvas></button><h2>把喜欢的照片，一颗颗拼出来</h2><p>拖动照片取景，选择整张拼或分区拼。<br>81×81 分为九区，每区 27×27。</p>'+action8('pick8','从相册选照片','cta')+pickFile8()+'<div class="footBtns8">'+action8('try8','试用小狗示例','textbtn')+action8('photos8','我的图纸','textbtn')+'</div><small>只在本机转换，不上传原图。图纸保留简化图案。</small></section>');
  const art=example8(),arr=body.querySelectorAll('canvas');
  arr[0].getContext('2d').drawImage(art,0,0,300,300);
  const paper=cv8(105),c=paper.getContext('2d');c.drawImage(art,0,0,105,105);
  front8(sample8(c.getImageData(0,0,105,105).data,21,8,true,true),null,arr[1]);
  bindSource8('pick8');at8('demo8',()=>cropDialog8(art));at8('try8',()=>cropDialog8(art));at8('photos8',()=>hub8(1))
 }
-function cropDialog8(original){
- let n=21,k=8,mask=false,boost=true,x=.5,y=.5,z=1,photo=original,out=null,ticket=0,drag=null;
- const menu=(vals,sel,type)=>'<div class="chips8">'+vals.map(a=>'<button data-'+type+'="'+a+'" aria-pressed="'+(a===sel)+'">'+a+(type==='size8'?' × '+a:' 色')+'</button>').join('')+'</div>';
- show('制作图纸','<section class="crop8"><div class="compare8"><div><canvas id="raw8" width="480" height="480" aria-label="拖动照片调整位置"></canvas>拖动取景</div><div><canvas id="proof8" width="540" height="540" aria-label="拼豆预览"></canvas><span id="number8"></span></div></div><div class="slide8">'+action8('rotate8','↻ 旋转','textbtn')+'<input type="range" id="range8" aria-label="取景放大" min="100" max="400" step="2" value="100">'+action8('reset8','复位','textbtn')+'</div><div class="pref8"><b>尺寸</b>'+menu([15,21,27],n,'size8')+'</div><div class="pref8"><b>色数</b>'+menu([4,6,8,10],k,'max8')+'</div><div class="opts8"><button id="trim8" aria-pressed="false">去底色</button><button id="boost8" aria-pressed="true">增强对比</button>'+action8('change8','换照片','textbtn')+'</div><div class="dots8" id="previewColors8"></div><label class="label8">图纸名<input type="text" autocomplete="off" maxlength="10" id="sourceName8" placeholder="我的拼豆"></label>'+pickFile8()+'<p class="cropNote8" id="cropNote8">尺寸越大细节越多。去底色适合边缘背景单一的照片。</p><div class="actions">'+action8('revise8','修图纸')+action8('build8','收进图册，选拼法','cta')+'</div></section>');
+function cropDialog8(original,size=21){
+ let n=size,k=n===81?10:8,manualColors=false,mask=false,boost=true,x=.5,y=.5,z=1,photo=original,out=null,ticket=0,idle=0,drag=null;
+ const menu=(vals,sel,type)=>'<div class="chips8">'+vals.map(a=>'<button data-'+type+'="'+a+'" aria-pressed="'+(a===sel)+'">'+a+(type==='size8'?'×'+a:' 色')+'</button>').join('')+'</div>';
+ show('制作图纸','<section class="crop8"><div class="compare8"><div><canvas id="raw8" width="480" height="480" aria-label="拖动照片调整位置"></canvas>拖动取景</div><div><canvas id="proof8" width="648" height="648" aria-label="拼豆预览"></canvas><span id="number8"></span></div></div><div class="slide8">'+action8('rotate8','↻ 旋转','textbtn')+'<input type="range" id="range8" aria-label="取景放大" min="100" max="400" step="2" value="100">'+action8('reset8','复位','textbtn')+'</div><div class="pref8"><b>尺寸</b>'+menu([15,21,27,81],n,'size8')+'</div><div class="pref8"><b>色数</b>'+menu([4,6,8,10],k,'max8')+'</div><div class="opts8"><button id="trim8" aria-pressed="false">去底色</button><button id="boost8" aria-pressed="true">增强对比</button>'+action8('change8','换照片','textbtn')+'</div><div class="dots8" id="previewColors8"></div><label class="label8">图纸名<input type="text" autocomplete="off" maxlength="10" id="sourceName8" placeholder="我的拼豆"></label>'+pickFile8()+'<p class="cropNote8" id="cropNote8">尺寸越大细节越多。去底色适合边缘背景单一的照片。</p><div class="actions">'+action8('revise8','修图纸')+action8('build8','收进图册，选拼法','cta')+'</div></section>');
  const raw=byId8('raw8'),proof=byId8('proof8'),slide=byId8('range8'),sample=cv8(5*n);
  const sc=sample.getContext('2d',{willReadFrequently:true});
- function redraw(){
-  cancelAnimationFrame(ticket);ticket=0;
+ function redraw(quick=false){
+  cancelAnimationFrame(ticket);ticket=0;clearTimeout(idle);idle=0;
   if(!raw.isConnected)return;
   const [l,t,w]=crop8(photo.width,photo.height,z,x,y),r=raw.getContext('2d');
   r.clearRect(0,0,480,480);r.drawImage(photo,l,t,w,w,0,0,480,480);
   r.strokeStyle='#ffffffae';r.lineWidth=1.8;r.beginPath();
   for(const j of [160,320]){r.moveTo(j,0);r.lineTo(j,480);r.moveTo(0,j);r.lineTo(480,j)}r.stroke();
+  if(quick&&n===81){
+   str8(byId8('number8'),'正在取色…');
+   idle=setTimeout(()=>redraw(),130);return
+  }
   const u=5*n;sample.width=sample.height=u;
   sc.imageSmoothingQuality='high';sc.drawImage(photo,l,t,w,w,0,0,u,u);
   out=sample8(sc.getImageData(0,0,u,u).data,n,k,mask,boost);
   const count=out?counts8(out):0;
-  proof.getContext('2d').clearRect(0,0,540,540);
+  const ctx=proof.getContext('2d');ctx.clearRect(0,0,proof.width,proof.height);
   if(out)front8(out,null,proof);
-  str8(byId8('number8'),out?count+' 颗 · '+out.pal.length+' 色':'没有可用图案');
+  const big=n===81;
+  if(big&&out){
+   ctx.save();ctx.beginPath();
+   for(const u of [216,432]){ctx.moveTo(u,0);ctx.lineTo(u,648);ctx.moveTo(0,u);ctx.lineTo(648,u)}
+   ctx.strokeStyle='#103654bb';ctx.lineWidth=9;ctx.stroke();
+   ctx.strokeStyle='#ffffffe8';ctx.lineWidth=5;ctx.stroke();ctx.restore()
+  }
+  raw.closest('.crop8').classList.toggle('large14',big);
+  str8(byId8('build8'),big?'收进图册，选分区':'收进图册，选拼法');
+  str8(byId8('number8'),out?count.toLocaleString('en-US')+' 颗 · '+out.pal.length+' 色':'没有可用图案');
   byId8('previewColors8').innerHTML=(out?.pal||[]).map(h=>'<i style="background:'+h+'"></i>').join('');
   byId8('revise8').disabled=byId8('build8').disabled=!count;
-  byId8('cropNote8').textContent=!out?(mask?'去底色后没有保留图案，试试关闭它。':'画面全透明，请换张图片。'):out.pal.length===1?'只提取到一种颜色，可放大主体或换照片。':mask?'只清除接触边缘的相近底色。误删时可关掉或点修图纸。':'色数是上限。底色单一时，可以试试「去底色」。'
+  byId8('cropNote8').textContent=!out?(mask?'去底色后没有保留图案，试试关闭它。':'画面全透明，请换张图片。'):out.pal.length===1?'只提取到一种颜色，可放大主体或换照片。':mask?'只清除接触边缘的相近底色。误删时可关掉或点修图纸。':big?'全图统一取色 · 9 个分区，每区 27×27。':'选择 81×81 可分九区拼。背景单一时可试「去底色」。'
  }
- function request(){if(!ticket)ticket=requestAnimationFrame(redraw)}
+ function request(){if(!ticket)ticket=requestAnimationFrame(()=>redraw(true))}
  raw.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0)return;
   const [l,t,w]=crop8(photo.width,photo.height,z,x,y);
@@ -4801,19 +4878,26 @@ function cropDialog8(original){
   const [l,t,w]=crop8(photo.width,photo.height,z,x,y);
   x=(l+w/2)/photo.width;y=(t+w/2)/photo.height;request()
  };
- raw.onlostpointercapture=raw.onpointerup=raw.onpointercancel=e=>{if(e.isPrimary)drag=null};
+ raw.onlostpointercapture=raw.onpointerup=raw.onpointercancel=e=>{if(e.isPrimary&&drag){drag=null;if(ticket||idle)redraw()}};
+ slide.onchange=()=>{if(ticket||idle)redraw()};
  slide.oninput=()=>{z=+slide.value/100;request()};
  at8('reset8',()=>{photo=original;x=y=.5;z=1;slide.value=100;redraw()});
  at8('rotate8',()=>{const a=cv8(photo.height);a.height=photo.width;const ctx=a.getContext('2d');ctx.translate(a.width,0);ctx.rotate(Math.PI/2);ctx.drawImage(photo,0,0);photo=a;[x,y]=[1-y,x];redraw()});
  at8('trim8',e=>{mask=!mask;pair8(e.currentTarget,mask);redraw()});
  at8('boost8',e=>{boost=!boost;pair8(e.currentTarget,boost);redraw()});
  for(const tag of ['size8','max8'])for(const b of body.querySelectorAll('[data-'+tag+']'))b.onclick=()=>{
-  if(tag==='size8')n=+b.dataset[tag];else k=+b.dataset[tag];
+  if(tag==='size8'){
+   n=+b.dataset[tag];
+   if(!manualColors){
+    k=n===81?10:8;
+    for(const chip of body.querySelectorAll('[data-max8]'))pair8(chip,+chip.dataset.max8===k)
+   }
+  }else{k=+b.dataset[tag];manualColors=true}
   for(const a of b.parentElement.children)pair8(a,a===b);redraw()
  };
  function take(){
-  if(ticket)redraw();if(!out)return null;
-  out.name=byId8('sourceName8').value.trim()||('我的拼豆 '+(custom8.length+1));return readPhoto8(portable8(out))
+  if(ticket||idle)redraw();if(!out)return null;
+  out.name=byId8('sourceName8').value.trim()||('我的拼豆 '+(Voyage10.photos14.count()+1));return readPhoto8(portable8(out))
  }
  at8('build8',()=>{const t=take();if(t)accept8(t)});
  at8('revise8',()=>{
@@ -4821,26 +4905,57 @@ function cropDialog8(original){
   const area=raw.closest('section');
   refine8(t,()=>{show('制作图纸','');body.append(area);redraw()})
  });
- bindSource8('change8');redraw()
+ bindSource8('change8',()=>n);redraw()
 }
 function refine8(t,back){
- const n=t.n,unit=864/n;let ink=0,id=null,last=-1,hist=[],line=[];
+ const n=t.n,large=n===81,side=large?27:n;let ink=0,id=null,last=-1,hist=[],line=[],region=0;
  show('微调图纸','<section class="repair8"><canvas width="864" height="864" id="touch8" aria-label="手动修改图纸"></canvas><div class="chips8" id="brush8"></div><div class="opts8">'+action8('rub8','橡皮')+action8('undoEdit8','撤销')+'<span id="editN8"></span></div><p>选色后涂改，橡皮能去掉不需要的背景。</p><div class="actions">'+action8('backCrop8','放弃微调')+action8('useFix8','收进图册','cta')+'</div></section>');
  const cv=byId8('touch8'),c=cv.getContext('2d'),brush=byId8('brush8');
+ const globalAt=i=>large?(Math.floor(region/3)*27+Math.floor(i/27))*81+region%3*27+i%27:i;
+ const regionOf=i=>Math.floor(i/(81*27))*3+Math.floor(i%81/27);
+ let picker,pad,prev,next,select;
+ if(large){
+  region=regionOf(t.map.findIndex(v=>v>=0));
+  const bar=document.createElement('div');bar.className='editBar14';
+  const go=d=>{if(id===null){region=(region+d+9)%9;paint()}};
+  prev=button8('‹',()=>go(-1));next=button8('›',()=>go(1));
+  prev.setAttribute('aria-label','上一区');next.setAttribute('aria-label','下一区');
+  select=button8('',()=>{if(id!==null)return;picker.hidden=!picker.hidden;paint()});select.id='editMap14';
+  bar.append(prev,select,next);cv.before(bar);
+  picker=document.createElement('div');picker.className='mParts';picker.id='editRegions14';picker.hidden=true;
+  picker.style.setProperty('--parts',3);pad=cv8(810);picker.append(pad);
+  const grid=document.createElement('div');grid.className='mButtons';
+  for(let i=0;i<9;i++){
+   const b=button8('',()=>{region=i;picker.hidden=true;paint()});
+   const mark=document.createElement('span');mark.textContent=i+1;b.append(mark);b.dataset.editRegion=i;
+   b.setAttribute('aria-label','编辑第 '+(i+1)+' 区');grid.append(b)
+  }
+  picker.append(grid);cv.before(picker);
+  body.querySelector('.repair8 p').textContent='点分区号跳到其他区域，修改会一起保留。'
+ }
  t.pal.forEach((h,i)=>{
   const b=document.createElement('button');b.style.background=h;b.title=t.labels[i];b.setAttribute('aria-label',t.labels[i]);b.onclick=()=>{ink=i;paint()};brush.append(b)
  });
  function paint(){
-  front8(t,null,cv,-1,-1,true);
+  if(large){
+   const map=Array.from({length:729},(_,i)=>t.map[globalAt(i)]);
+   cv.hidden=!picker.hidden;prev.disabled=next.disabled=!picker.hidden;
+   select.textContent=picker.hidden?'第 '+(region+1)+' / 9 区 · 选区':'返回第 '+(region+1)+' 区';
+   if(picker.hidden)front8({map,pal:t.pal,n:27},null,cv,-1,-1,true);
+   else{
+    front8(t,null,pad);
+    [...picker.querySelectorAll('button')].forEach((b,i)=>b.classList.toggle('current',i===region))
+   }
+  }else front8(t,null,cv,-1,-1,true);
   [...brush.children].forEach((b,i)=>pair8(b,i===ink));pair8(byId8('rub8'),ink<0);
   str8(byId8('editN8'),counts8(t)+' 颗');
   byId8('useFix8').disabled=!counts8(t);byId8('undoEdit8').disabled=!hist.length
  }
  function point(e){
   if(id!==e.pointerId)return;
-  const b=cv.getBoundingClientRect(),x=Math.floor((e.clientX-b.left)/b.width*n),y=Math.floor((e.clientY-b.top)/b.height*n);
-  if(x<0||y<0||x>=n||y>=n)return;
-  const pos=y*n+x;
+  const b=cv.getBoundingClientRect(),x=Math.floor((e.clientX-b.left)/b.width*side),y=Math.floor((e.clientY-b.top)/b.height*side);
+  if(x<0||y<0||x>=side||y>=side)return;
+  const pos=globalAt(y*side+x);
   if(last===pos||t.map[pos]===ink)return;
   last=pos;line.push([pos,t.map[pos]]);t.map[pos]=ink;paint()
  }
@@ -4850,7 +4965,11 @@ function refine8(t,back){
   if(line.length)hist.push(line);if(hist.length>120)hist.shift();id=null;last=-1;paint()
  };
  at8('rub8',()=>{ink=ink<0?0:-1;paint()});
- at8('undoEdit8',()=>{for(const [i,val] of hist.pop().reverse())t.map[i]=val;paint()});
+ at8('undoEdit8',()=>{
+  if(id!==null||!hist.length)return;
+  const moves=hist.pop();if(large){region=regionOf(moves[0][0]);picker.hidden=true}
+  for(const [i,val] of moves.reverse())t.map[i]=val;paint()
+ });
  at8('backCrop8',back);
  at8('useFix8',()=>{
   const use=t.pal.map((_,i)=>i).filter(i=>t.map.includes(i));
@@ -5385,7 +5504,7 @@ function profile9(message=''){
  '<section class="sync9"><h4>账号与存档</h4>'+account+'</section>'+
  '<p class="explain9">'+(inClub9?backupText9:'游客进度只保存在当前浏览器。')+'</p>'+
  (inClub9?btn9('remove','删除云档案','minor9 danger9'):'')+
- '<small class="version9">岛屿拼豆 v1.3 · 每日小图按北京时间更新</small>');
+ '<small class="version9">岛屿拼豆 v1.4 · 每日小图按北京时间更新</small>');
  face9(byId8('face9'),u.avatar);
  str8(byId8('nickname9'),u.nickname);
  dailyCard9(byId8('dailyEntry9'));
@@ -6015,7 +6134,7 @@ function partition11(spec) {
   if(inks.length>10)throw Error('Use no more than ten colors in region '+zone);
   const pal=inks.map(i=>art.pal[i]),map=raw.map(v=>inks.indexOf(v));
   const label=span===1?'整图':(span===3?regionNames:quadrants8)[zone];
-  return {voyage:true,mosaic:true,simple:span===1,key:id,id:'mosaic-'+id+'-'+version+'-'+zone,post:false,
+  return {voyage:true,mosaic:true,photo:!!spec.photo,simple:span===1,key:id,id:'mosaic-'+id+'-'+version+'-'+zone,post:false,
    masterName:art.name,segmentCount:span**2,name:span===1?'轻松拼 · 27×27':spec.short+' · '+label,n:side,pal,map,globalIndex,inks,segment:zone,
    labels:inks.map((v,j)=>art.colorNames?.[v]||photoLabels8(pal)[j]),parts:['上部','中部','下部']};
  });
@@ -6024,8 +6143,9 @@ function partition11(spec) {
  return {...spec,list,span,tiles,total:counts8(art),disk:'sail.1.mosaic.'+id+'.'+version+'.'};
 }
 function series11(id){
+ if(mosaics.has(id))return mosaics.get(id);
  if(!Object.hasOwn(originals11,id))return null;
- if(!mosaics.has(id))mosaics.set(id,partition11({...originals11[id],id}));
+ mosaics.set(id,partition11({...originals11[id],id}));
  return mosaics.get(id)
 }
 function regionRecord11(t){
@@ -6048,6 +6168,7 @@ function summary11(g){
  return {n,finished,assist,done,cells,complete:finished===g.tiles.length}
 }
 function saveRegion11(t){
+ if(t.photo&&!photos14.beforeMove())return;
  const live=s.playing;
  if(!live||live.mosaic!==t.key||live.zone!==t.segment)return;
  const g=series11(t.key),rec=regionRecord11(t);
@@ -6107,17 +6228,17 @@ function regionPanel11(t){
   const b=button(i===t.segment?'current':'','',()=>playRegion11(g,i,origin));
   const number=element('span','',a.done.has(i)?'✓':String(i+1));
   b.disabled=!p;b.setAttribute('aria-label',p?p.name+(a.done.has(i)?' 已完成':''):'留白');
-  if(p)b.append(number);gridEl.append(b)
+  if(p)b.append(number);else if(g.photo)b.append(element('span','','空'));gridEl.append(b)
  });
  board.append(gridEl);
  el.append(element('p','mInfo',a.finished+' / '+g.tiles.length+' 区　·　'+a.n.toLocaleString('en-US')+' / '+g.total.toLocaleString('en-US')+' 颗'),board);
- el.append(element('p','mSub',a.complete?'已合成完整作品，点下方查看熨烫效果。':'点分区自由切换，进度自动保存在本机。'));
+ el.append(element('p','mSub',a.complete?'已合成完整作品，点下方查看熨烫效果。':g.photo&&g.tiles.length<9?'留白区域自动跳过，其余分区可自由切换。':'点分区自由切换，进度自动保存在本机。'));
  const bar=element('div','actions');
  const forward=button('cta',a.complete?'查看作品':done?'下一块 · '+g.list[next].name.split(' · ')[1]:'继续拼',()=>{
   if(a.complete)artwork11(g,origin);else if(done)playRegion11(g,next,origin);else closeDialog()
  });
  forward.id='mNext';
- bar.append(button('dialogbtn','回图鉴',()=>home('gallery')),forward);
+ bar.append(button('dialogbtn',g.photo?'我的图纸':'回图鉴',()=>g.photo?photos14.back():home('gallery')),forward);
  el.append(bar)
 }
 function artwork11(g,origin){
@@ -6137,9 +6258,9 @@ function artwork11(g,origin){
  }
  for(const [i,title] of ['拼豆成品','熨烫效果'].entries())q('mStyles').append(button('dialogbtn',title,()=>draw(i)));
  const out=q('mOut');
- out.append(button('dialogbtn','回图鉴',()=>home('gallery')),link);
+ out.append(button('dialogbtn',g.photo?(origin==='wall'?'回作品墙':'我的图纸'):'回图鉴',()=>g.photo?photos14.back(origin==='wall'?2:1):home('gallery')),link);
  const alt=g.simple?g.root:g.root+'-27';
- if(Object.hasOwn(originals11,alt))out.after(button('alt13',g.simple?'再试 81×81 分区精拼 ›':'打开 27×27 轻松拼 ›',()=>openArt13(alt)));
+ if(!g.photo&&Object.hasOwn(originals11,alt))out.after(button('alt13',g.simple?'再试 81×81 分区精拼 ›':'打开 27×27 轻松拼 ›',()=>openArt13(alt)));
  if(g.letter&&s.cards[g.letter])out.append(button('textbtn','读来信',()=>{home('post');portrait(g.letter)}));
  draw(0)
 }
@@ -6187,7 +6308,7 @@ function mosaicReference11(t,original=false){
   note.textContent=filter?'正在查看 '+t.labels[now8.ink]:full?'青框是当前分区':'点图中一颗豆即可取色'
  }
  views.forEach((a,i)=>q('mRefTabs').append(button('',a[1],()=>{active=i;paint()})));
- q('mRefTabs').append(button('','原画',()=>{if(!body.querySelector('.artPeek13'))artwork()}));
+ if(!g.photo)q('mRefTabs').append(button('','原画',()=>{if(!body.querySelector('.artPeek13'))artwork()}));
  cv.onclick=e=>{
   const src=views[active][0],b=cv.getBoundingClientRect(),j=Math.floor((e.clientX-b.left)*src.n/b.width),k=Math.floor((e.clientY-b.top)*src.n/b.height);
   if(j<0||k<0||j>=src.n||k>=src.n)return;
@@ -7141,6 +7262,127 @@ const patches13=(()=>{
  return {screen,rules,cancel,glyph}
 })();
 
+// Player photos never enter originals11 or the puzzle generator. Keep only the
+// validated master chart in a local album. Each region uses the normal mosaic save.
+const photos14=(()=>{
+ const catalog='sail.1.photo81.v1';
+ let rows=[],snapshot=null,invalid=false;
+ const canCount=()=>custom8.length+rows.length;
+ function warn(){
+  if(invalid)return '照片图册读取异常，原存档已保留。';
+  if(vault9.getItem(catalog)!==snapshot||conflict)return '其他页面已修改图册，请刷新后再操作。';
+  if(damaged)return '本机进度读取异常，原存档已保留。';
+  return ''
+ }
+ function store(data){
+  const note=warn();if(note)return note;
+  const value=JSON.stringify(data.map(g=>({...portable8(g.art),id:g.id})));
+  try{vault9.writePhotos14(value);snapshot=value;return ''}
+  catch{return '暂时无法写入本机。请先导出图纸，检查存储空间。'}
+ }
+ function register(t,id){
+  const art={...t,colorNames:t.labels};
+  const g=partition11({id,version:1,short:'照片',art,photo:true});
+  mosaics.set(id,g);return g
+ }
+ function load(){
+  snapshot=vault9.getItem(catalog);
+  if(snapshot===null)return;
+  try{
+   const list=JSON.parse(snapshot),seen=new Set();
+   if(!Array.isArray(list)||list.length>16)throw Error('photo count');
+   for(const raw of list){
+    const t=readPhoto8(raw);
+    if(t?.n!==81||typeof raw.id!=='string'||!/^p81[a-z0-9]{3,36}$/.test(raw.id)||seen.has(raw.id)){invalid=true;continue}
+    seen.add(raw.id);rows.push(register(t,raw.id))
+   }
+  }catch{invalid=true}
+ }
+ function open(){
+  if(canCount()||invalid)hub8(1);else newPhoto8()
+ }
+ function back(tab=1){
+  if(active8&&target?.photo)home('route');
+  hub8(tab)
+ }
+ function accept(t){
+  const art=readPhoto8(portable8(t));if(art?.n!==81)return;
+  const prior=rows.find(g=>g.art.pal.join()===art.pal.join()&&g.art.map.join()===art.map.join());
+  if(prior){offer(prior);return}
+  const id='p81'+Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+  const g=register(art,id),next=[g,...rows];
+  const msg=canCount()>=16?'图册最多保留 16 张。请先导出本图，整理后再导入。':store(next);
+  if(msg){
+   mosaics.delete(id);
+   show('这张图还没有保存','<div class="mPanel"><p class="mInfo" id="problem14"></p><div class="actions">'+action8('arrange8','管理图纸')+'<a class="cta" id="paper8" download>导出图纸</a></div></div>');
+   q('problem14').textContent=msg;linkRecipe8(art,q('paper8'));q('arrange8').onclick=()=>back();return
+  }
+  rows=next;offer(g)
+ }
+ function remove(g){
+  show('移除这张照片图纸？','<p id="dropName8"></p><p>会同时移除本机分区进度和作品墙中的成品，已下载的文件不受影响。</p><div class="actions">'+action8('no8','保留')+action8('yes8','确认移除','cta')+'</div><p role="alert" id="problem14"></p>');
+  q('dropName8').textContent=g.art.name;q('no8').onclick=()=>offer(g);
+  q('yes8').onclick=()=>{
+   const next=rows.filter(v=>v!==g),problem=store(next);
+   if(problem){q('problem14').textContent=problem;return}
+   if(s.playing?.mosaic===g.id||target?.key===g.id)leave();
+   if(s.large)delete s.large[g.id];
+   rows=next;mosaics.delete(g.id);
+   for(const t of g.tiles)records.delete(t.id);
+   let partial=false;
+   for(let z=0;z<9;z++)try{vault9.eraseRegion14(g.disk+z)}catch{partial=true}
+   home('route');hub8(1);
+   if(partial)q('importStatus8').textContent='图纸已移除，浏览器未能清理全部分区存档。'
+  }
+ }
+ function stats(g){
+  let done=0,placed=0;
+  for(const t of g.tiles){
+   const a=regionRecord11(t);done+=Number(!!a.medal);placed+=a.bare.order.length
+  }
+  return {done,placed,complete:done===g.tiles.length}
+ }
+ function offer(g){
+  const a=summary11(g),{placed}=stats(g);
+  const next=!a.complete&&Number.isInteger(s.large?.[g.id])&&g.list[s.large[g.id]]&&!a.done.has(s.large[g.id])?s.large[g.id]:nextRegion11(g,a);
+  show('照片分区拼图','<section class="mPanel photoOffer14"><h2 id="title8"></h2><div id="desc8"></div><div class="mParts" id="regions14"></div><p class="mSub" id="how14"></p><div class="actions">'+action8('list8','我的图纸')+action8('start14','从白板开始','cta')+'</div><div class="footBtns8"><a id="paper8" class="textbtn" download>导出图纸</a>'+action8('drop8','移除','textbtn')+'</div><small>本机保留图纸和进度。导出图纸不含进度。</small></section>');
+  q('title8').textContent=g.art.name;
+  q('desc8').textContent='81×81  ·  '+g.total.toLocaleString('en-US')+' 颗  ·  '+g.art.pal.length+' 色  ·  '+a.finished+'/'+g.tiles.length+' 区';
+  const board=q('regions14'),cv=cv8(972),pad=element('div','mButtons');
+  board.style.setProperty('--parts',3);front8(g.art,null,cv);board.append(cv,pad);
+  g.list.forEach((t,i)=>{
+   const mark=!t?'空':a.done.has(i)?'✓':String(i+1);
+   const b=button(next===i?'current':'','',()=>playRegion11(g,i));
+   b.disabled=!t;b.setAttribute('aria-label',regionNames[i]+(!t?' 留白':a.done.has(i)?' 已完成':' 第 '+(i+1)+' 区'));
+   b.append(element('span','',mark));pad.append(b)
+  });
+  q('how14').textContent=a.complete?'已拼好整幅图，点下方查看成品。':g.tiles.length<9?'点分区开始，留白区自动跳过。':'点任意分区开始，每区 27×27，可放大到 9×9。';
+  q('start14').textContent=a.complete?'查看成品':(placed?'续拼':'开拼')+'第 '+(next+1)+' 区';
+  q('start14').onclick=()=>openSeries11(g.id);
+  q('list8').onclick=()=>back();q('drop8').onclick=()=>remove(g);linkRecipe8(g.art,q('paper8'))
+ }
+ function countWall(){return rows.filter(g=>stats(g).complete).length}
+ function cards(room,wall=false){
+  const box=room.querySelector('.chartlist8');
+  for(const g of rows){
+   const a=stats(g);if(wall&&!a.complete)continue;
+   const b=button('chart8 largeCard14','',()=>wall?artwork11(g,'wall'):offer(g));
+   const frame=element('span','mini8'),cv=cv8(405);
+   front8(g.art,null,cv);frame.append(cv);
+   if(a.complete)frame.append(element('i','','✓'));
+   const info=a.complete?'已完成':a.done+' / '+g.tiles.length+' 区';
+   b.append(frame,element('strong','',g.art.name),element('small','','81×81 · '+info));
+   box.append(b)
+  }
+  if(!wall&&warn())room.querySelector('#importStatus8').textContent=warn()
+ }
+ function beforeMove(){
+  const msg=warn();if(!msg)return true;
+  q('cache8').textContent=msg;q('cache8').hidden=false;return false
+ }
+ return {load,open,back,accept,cards,count:canCount,countWall,beforeMove}
+})();
+
 // Local guest voyage. Legacy paper saves stay separate from the voyage data.
 const q=id=>document.getElementById(id);
 const prefix='sail.1.',head=prefix+'state',chunk=64;
@@ -7170,7 +7412,7 @@ function commit(block,extra){
  try{
   if(extra)vault9.setItem(extra.key,JSON.stringify(extra.value));
   if(block)vault9.setItem(prefix+'page.'+block.id,JSON.stringify(block.data));
-  s.rev++;vault9.setItem(head,JSON.stringify(s));failed=false;
+  const rev=s.rev+1;vault9.setItem(head,JSON.stringify({...s,rev}));s.rev=rev;failed=false;
   q('cache8').hidden=true
  }catch{failed=true;alertSave()}
 }
@@ -7257,9 +7499,9 @@ function onBoard(t){
  q('workshop').classList.toggle('mosaic11',!!t.mosaic);
  q('sample8').setAttribute('aria-label',t.mosaic&&!t.simple?'查看分区进度':'查看参考图纸');
  q('sample8').title=t.mosaic&&!t.simple?'查看分区进度':'点开参考图，再点豆子取色';
- if(!t.voyage&&s.playing){s.playing=null;s.screen='classic';commit()}
+ if(!t.voyage&&(s.playing||(!t.daily&&isPic(t)&&s.screen!=='classic'))){s.playing=null;s.screen='classic';commit()}
  if(t.voyage){
-   q('back8').textContent=t.simple?'原画':t.mosaic?'‹ 分区':t.post?'‹ 邮局':'‹ 航线';q('return8').textContent=t.mosaic?'图鉴':'回岛';
+   q('back8').textContent=t.simple?'原画':t.mosaic?'‹ 分区':t.post?'‹ 邮局':'‹ 航线';q('return8').textContent=t.photo?'照片':t.mosaic?'图鉴':'回岛';
    if(failed||conflict||damaged)alertSave()
  }
 }
@@ -7408,7 +7650,7 @@ function book(box){
  box.append(button('vPrimary','回到当前航线',()=>home('route')))
 }
 function guidebook(){
- show('无限航线','<section class="vHelp"><p><b>每座岛拼两幅</b>。先选一处风景，再选一个伙伴。完成后合影留在岛册，伙伴带你去下一座岛。</p><p>想快点拼就选小图。第二座岛起还有会变换形状的花、蝴蝶、城堡和风筝。熟悉的主题会再出现。</p><p>新图从白板开始，可自由换色或擦掉。点「图纸」查看目标，点「提示」显示无色孔位，再点可收起。不用提示和检查拼完可获得金星。</p><p>大图分成 27 × 27 的小区。点「分区」看进度或切换位置，点「放大」精拼 9 × 9。集齐各区自动合成整幅作品。</p><p>同一步的两幅图都可以试，拼完其中一幅就定下路线。第二座岛起可以接委托，达成条件后合影会加盖专属邮戳。没完成也能出航。</p><p>点「拼块」把不同形状的彩豆拼回图纸局部，过关继续出题。双尺寸图鉴里每幅图都可选 27×27 轻松拼，或 81×81 分区精拼，进度独立保存。</p><p>点「挑战」进入无限谜画。用行列数字推理，解开后收集图章，点「下一关」继续。挑战和航线分开存档。</p><p>邮局可以随时单独拼角色，集齐四封来信可看合照。</p><p>进度保存在当前浏览器。清除浏览器数据可能丢失记录。</p><a href="./classic.html" class="textbtn">打开旧版和原有存档</a></section><div class="actions"><button class="cta" id="vOkay">知道了</button></div>');
+ show('无限航线','<section class="vHelp"><p><b>每座岛拼两幅</b>。先选一处风景，再选一个伙伴。完成后合影留在岛册，伙伴带你去下一座岛。</p><p>想快点拼就选小图。第二座岛起还有会变换形状的花、蝴蝶、城堡和风筝。熟悉的主题会再出现。</p><p>新图从白板开始，可自由换色或擦掉。点「图纸」查看目标，点「提示」显示无色孔位，再点可收起。不用提示和检查拼完可获得金星。</p><p>点顶部「照片」，从相册选照片并选择 81×81。全图统一取色，制作后可从任意分区开始。原照片仅用于取景，保存的是简化图纸和进度。</p><p>大图分成 27 × 27 的小区。点「分区」看进度或切换位置，点「放大」精拼 9 × 9。集齐各区自动合成整幅作品。</p><p>同一步的两幅图都可以试，拼完其中一幅就定下路线。第二座岛起可以接委托，达成条件后合影会加盖专属邮戳。没完成也能出航。</p><p>点「拼块」把不同形状的彩豆拼回图纸局部，过关继续出题。双尺寸图鉴里每幅图都可选 27×27 轻松拼，或 81×81 分区精拼，进度独立保存。</p><p>点「挑战」进入无限谜画。用行列数字推理，解开后收集图章，点「下一关」继续。挑战和航线分开存档。</p><p>邮局可以随时单独拼角色，集齐四封来信可看合照。</p><p>进度保存在当前浏览器。清除浏览器数据可能丢失记录。</p><a href="./classic.html" class="textbtn">打开旧版和原有存档</a></section><div class="actions"><button class="cta" id="vOkay">知道了</button></div>');
  if(location.protocol==='file:'){
   const classic=body.querySelector('.vHelp a');
   classic.href='https://qiusip-spec.github.io/island-beads/classic.html';
@@ -7436,8 +7678,13 @@ function home(page='route',save=true){
  if(failed||damaged||conflict)alertSave();
 }
 function mount(){
+ photos14.load();
  dom.innerHTML='<div class="vWrap"><div class="vTop"><div class="vBrand"></div><button id="vSound" aria-label="声音" class="raised"></button><button id="vHelp" class="raised" aria-label="航线玩法">'+icon('info')+'</button></div><div id="vMsg" role="alert" hidden></div><section id="vContent" aria-live="polite"></section><div class="vNav" aria-label="航线导航"></div></div>';
  dom.querySelector('.vBrand').append(document.querySelector('header .logo').cloneNode(true),element('span','vEdition','无限航线'));
+ const addPhoto=button('raised makePhoto14','',photos14.open);
+ addPhoto.id='v-photo';addPhoto.setAttribute('aria-label','照片拼豆');
+ addPhoto.append(q('take8').querySelector('svg').cloneNode(true),element('span','','照片'));
+ q('vSound').before(addPhoto);
  const volume=()=>{q('vSound').innerHTML=q('music').innerHTML;q('vSound').setAttribute('aria-pressed',String(sound))};
  volume();q('vSound').onclick=()=>{q('music').click();volume()};q('vHelp').onclick=()=>s.screen==='blocks'?patches13.rules():s.screen==='challenge'?challenge12.rules():guidebook();
  glyphs.challenge=challenge12.trophy;glyphs.blocks=patches13.glyph;
@@ -7447,8 +7694,8 @@ function mount(){
  }
  q('world8').innerHTML=glyphs.route+'无限航线';q('world8').onclick=()=>home('route');
  q('back8').onclick=()=>target?.simple?mosaicReference11(target,true):target?.mosaic?regionPanel11(target):target?.voyage?home(target.post?'post':'route'):hub8(!target.daily&&isPic(target)?1:0);
- q('return8').onclick=()=>target?.mosaic?home('gallery'):target?.voyage?home('route'):back8();
- q('open').onclick=()=>active8&&target?.voyage?home('book'):hub8(active8&&!target.daily&&isPic(target)?1:0);
+ q('return8').onclick=()=>target?.photo?photos14.back():target?.mosaic?home('gallery'):target?.voyage?home('route'):back8();
+ q('open').onclick=()=>active8&&target?.photo?photos14.back():active8&&target?.voyage?home('book'):hub8(active8&&!target.daily&&isPic(target)?1:0);
  q('mystery').onclick=()=>home('challenge');
  dialog.addEventListener('click',e=>{
   const more=e.target.closest('button[data-west13]');if(!more)return;
@@ -7458,6 +7705,10 @@ function mount(){
  });
  const a=s.playing;
  const url=new URL(location.href),large=url.searchParams.get('puzzle');
+ if(url.searchParams.get('photo')==='1'){
+  url.searchParams.delete('photo');try{history.replaceState(null,'',url.href)}catch{}
+  home('route');photos14.open();return true
+ }
  if(url.hash==='#blocks'||url.searchParams.get('blocks')==='1'||url.searchParams.get('gallery')==='1'){
   const page=url.hash==='#blocks'||url.searchParams.get('blocks')==='1'?'blocks':'gallery';
   url.searchParams.delete('blocks');url.searchParams.delete('gallery');url.hash='';
@@ -7486,7 +7737,7 @@ function mount(){
  if(a&&!a.mosaic&&(a.post?cast.includes(a.key):choose(s).includes(a.key))){play(a.key,!!a.post);return true}
  home(['challenge','blocks','gallery','book','post'].includes(s.screen)?s.screen:'route',false);return true
 }
-return {mount,home,record,persist,win,complete,onBoard,play,grid,choose,zoomRegion11,regionPanel11,mosaicReference11,dotMap11,openSeries11,get state(){return s}}
+return {mount,home,photos14,record,persist,win,complete,onBoard,play,grid,choose,zoomRegion11,regionPanel11,mosaicReference11,dotMap11,openSeries11,get state(){return s}}
 
 })():null;
 if(Voyage10){
