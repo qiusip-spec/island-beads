@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#95e2f3">
 <meta name="description" content="在白板上从第一颗豆拼出海岛。开启无限航线、经典拼块和谜画挑战。探索西游与星海，选择 27×27 或 81×81 拼出作品。">
-<title>岛屿拼豆 · 无限航线 v1.4</title>
+<title>岛屿拼豆 · 无限航线 v2.0</title>
 <style>:root{--ink:#204866;--blue:#008c99;--paper:#fffaf0;--shade:#e1ba85;--unit:min(92vw,54.5vh,510px);--nav:78px;color:var(--ink);background:#8ddff1;font-family:"Arial Rounded MT Bold","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-weight:700;line-height:1.35;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}body,h1,h2,h3,p{margin:0}
 body{min-height:100vh;min-height:100svh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overscroll-behavior:none}
@@ -1315,6 +1315,217 @@ h2.vLead{font-size:clamp(18px,5.7vw,24px);letter-spacing:.2px;text-align:left;li
  .photoOffer14 .footBtns8 a,.photoOffer14 .footBtns8 button{padding-block:4px}
  .repair8:has(.editBar14) #editRegions14,.repair8:has(.editBar14) #touch8{width:min(100%,41svh)}
 }
+#weaveDoor{display:flex;align-items:center;justify-content:flex-start;gap:6px;background:#f1e7fb;color:#583775;border:1px solid #ddcbe9;box-shadow:0 2px #d7bddf;border-radius:14px;padding:3px 12px;min-height:38px;width:100%;font-size:15px;margin-top:11px}
+#weaveDoor small{margin-left:auto;font-size:13px;color:#704c80}
+#weaveDoor span{font:700 21px/1 Arial}
+dialog:has(#wvGame){width:min(95vw,438px);padding:17px 16px 20px;max-width:none;max-height:96svh;overscroll-behavior:contain}
+dialog:has(#wvGame) #ttl{font-size:20px;margin:0 40px 10px 0;text-align:left;padding-left:4px}
+dialog:has(#wvGame) #close{height:36px;width:36px;top:10px;right:12px}
+#wvGame [hidden]{display:none!important}
+#wvGame button{min-height:39px;border-radius:14px;font-size:15px}
+#wvGame :is(.wvActions,#wvHeader) button:not(.cta){background:#f4e9d6;color:#264863;padding:3px 11px}
+#wvGame :is(.wvActions,#wvHeader) button[aria-pressed=true],#wvGame #wvLook{background:#d7f3e9;color:#02615d;box-shadow:inset 0 0 0 1.5px #82cabc}
+#wvHeader,#wvHeader strong,.wvActions,#wvRule{display:flex;align-items:center;gap:8px}
+#wvHeader{margin:0 0 12px}
+#wvHeader strong{margin-right:auto;font-size:16px}
+#wvHeader .plateFace{width:39px;height:39px;border-radius:11px;background:#fff1d5;flex-shrink:0}
+#wvFault{color:#8a321f;margin:0 0 8px;background:#ffe4db;padding:5px 8px;font-size:13px;border-radius:10px}
+.wvFrame{background:linear-gradient(145deg,#f5e8cd,#f4d9ac);box-shadow:inset 0 4px 8px #91684c47,0 2px #fffef8;padding:2.8%;width:min(100%,max(215px,100svh - 417px));margin:auto;border-radius:24px}
+.wvSquare{position:relative;aspect-ratio:1}
+#wvCanvas{display:block;width:100%;height:100%}
+#wvBoard{position:absolute;inset:0}
+#wvBoard .wvSlot{position:absolute;background:none;min-height:0}
+#wvGame .wvSlot:focus-visible{outline-offset:-2px}
+#wvGame #wvRule{justify-content:center;font-size:15px;margin:12px 0 0;color:#283e5c;line-height:1.4}
+#wvRule i{display:inline-grid;place-items:center;background:#293852;color:#ffe77e;border-radius:50%;width:22px;height:22px;font:900 18px/1 Arial}
+#wvNote{font-size:13px;line-height:1.4;min-height:31px;display:grid;align-items:center;margin:0 0 5px;color:#415f76}
+#wvNote.wvOops{color:#aa3020}
+#wvNote.wvGreat{font-size:17px;color:#087069;min-height:49px;margin:6px 0}
+#wvRack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wvPiece{display:flex;flex-direction:column;border:2px solid #edd7b8;background:#fffdf7;padding:5px 3px 4px;gap:4px;box-shadow:0 3px #ead0a9;min-width:0}
+.wvPiece canvas{height:clamp(49px,8.6svh,78px);width:94%;object-fit:contain;display:block}
+.wvPiece b{font:800 14px/1.15 Arial;color:#214969}
+#wvRack .wvPiece.wvUsed{background:#eaf4ee;box-shadow:none;border-color:#b0d8ca}
+#wvRack .wvPiece[aria-pressed=true]{background:#ffefb3;border-color:#e38715;box-shadow:0 3px #d07917}
+#wvRack .wvPiece:disabled{opacity:1}
+.wvActions{margin-top:15px}
+.wvActions button{flex:1}
+#wvGame .wvActions button.cta{flex:1.7;background:#008881;border-color:#0aa79a;min-height:43px}
+@media (orientation:portrait) and (max-height:750px){
+ dialog:has(#wvGame){padding:12px 10px 14px}
+ dialog:has(#wvGame) #ttl{font-size:18px;margin-bottom:7px}
+ dialog:has(#wvGame) #close{top:6px;width:32px;height:32px}
+ #wvHeader{margin-bottom:8px}
+ #wvHeader .plateFace{width:30px;height:30px;border-radius:8px}
+ #wvHeader strong{font-size:14px}
+ #wvGame button{min-height:34px;font-size:14px}
+ #wvGame #wvRule{font-size:14px;margin-top:8px}
+ #wvNote{font-size:12px;min-height:25px;margin-bottom:3px}
+ .wvFrame{width:min(100%,max(197px,100svh - 338px))}
+ .wvPiece{padding-block:4px 3px;gap:2px}
+ .wvPiece canvas{height:clamp(46px,8.2svh,60px)}
+ .wvActions{margin-top:11px}
+ #wvGame .wvActions button.cta{min-height:38px}
+ #weaveDoor{min-height:33px;padding-block:1px;margin-top:8px;font-size:14px}
+}
+@media(min-width:730px) and (min-height:461px),(min-width:555px) and (orientation:landscape) and (max-height:460px){
+ dialog:has(#wvGame){width:min(96vw,836px)}
+ .wvLayout{display:grid;align-items:center;gap:20px;grid-template-columns:1fr 1fr}
+ .wvFrame{width:min(100%,max(190px,100svh - 172px))}
+ #wvGame #wvRule{margin-top:0}
+ #wvNote{margin:7px 0;min-height:36px}
+}
+@media(orientation:landscape) and (max-height:460px){
+ dialog:has(#wvGame){padding:8px 11px 13px;width:min(97vw,740px)}
+ dialog:has(#wvGame) #ttl{font-size:17px;margin:3px 0 14px}
+ dialog:has(#wvGame) #close{width:30px;height:30px;top:6px}
+ #wvGame #wvHeader{position:absolute;top:6px;right:52px}
+ #wvHeader .plateFace{width:27px;height:27px;border-radius:7px}
+ #wvGame button{min-height:31px;font-size:13px}
+ #wvHeader strong{font-size:13px}
+ .wvLayout{gap:10px}
+ .wvFrame{width:min(100%,max(175px,100svh - 87px))}
+ #wvGame #wvRule{font-size:13px}
+ #wvNote{font-size:12px;margin:3px 0;min-height:26px}
+ .wvPiece canvas{height:clamp(45px,15svh,60px)}
+ .wvActions{margin-top:11px}
+ #wvGame .wvActions button.cta{min-height:36px}
+ #weaveDoor{min-height:30px;margin-top:6px;padding-block:0;font-size:13px}
+}
+dialog:has(#isleEditor,#isleExport){width:min(96vw,660px);max-width:none;max-height:96svh;padding:16px 16px 20px;overscroll-behavior:contain}
+dialog:has(#isleEditor,#isleExport) #ttl{font-size:21px;margin:0 0 11px}
+#isleEditor{--lagoon:#087473;--deep:#18455e;color:var(--deep);text-align:left}
+#isleEditor [hidden]{display:none!important}
+#isleEditor button:focus-visible{outline-offset:1px}
+.isleHeading,.isleBar,.isleTools,.isleShelf,#islePages,#isleTime{display:flex;align-items:center;gap:7px}
+.isleHeading,.isleBar{justify-content:space-between}
+.isleHeading{margin:0 3px 8px;font-size:13px}
+#isleLevel{color:#0a777a;font-size:12px}
+#isleMap{position:relative;isolation:isolate;border-radius:18px;overflow:hidden;background:#87dfe7;box-shadow:0 2px #08859038}
+#isleCanvas{width:100%;display:block;aspect-ratio:420/238}
+#islePegs{position:absolute;inset:0}
+#islePegs .islePeg{width:clamp(37px,10.8vw,46px);aspect-ratio:1;position:absolute;transform:translate(-50%,-50%);background:#fffff1e8;color:#067771;border-radius:50%;border:2px dashed #1b998a;box-shadow:0 0 0 2px #fffcef,0 3px 6px #0b42675c;font:700 24px Arial;touch-action:none}
+#islePegs .islePeg.filled{width:var(--peg);background:transparent;border:2px solid transparent;box-shadow:none;border-radius:20%}
+#islePegs .islePeg.absent{color:#a04e37;border-color:#cb785d}
+#islePegs .islePeg[aria-pressed=true],#islePegs .islePeg.over{border:2px solid #087a79;box-shadow:0 0 0 3px #fffbeb,0 0 0 5px #ff9c34;background-color:#ffefab}
+#islePegs .islePeg.filled[aria-pressed=true],#islePegs .islePeg.filled.over{background-color:#ffec9f29}
+.isleGhost{position:absolute;width:18%;pointer-events:none;transform:translate(-50%,-75%);filter:drop-shadow(0 4px 4px #09324e70)}
+.isleBar{margin:10px 0 8px;font-size:13px}
+#isleTime{border-radius:20px;gap:1px;background:#f3e8d2;padding:3px}
+#isleTime button,#isleUndo,#isleCancel,#isleRemove{min-height:35px;border-radius:18px;padding:0 11px}
+#isleTime button{color:#536770}
+#isleTime button:before{content:'';width:13px;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 -2px #77460929;background:linear-gradient(#ffe48b,#ffa941)}
+#isleTime [data-light=sun]:before{background:linear-gradient(#ff998a,#ffbe56)}
+#isleTime [data-light=night]:before{background:radial-gradient(circle at 67% 38%,#fffa97 20%,transparent 24%),#595095}
+#isleTime button[aria-pressed=true]{color:var(--lagoon);background:#fffefa;box-shadow:0 2px 2px #a97c4233}
+#isleUndo,#isleCancel{color:var(--lagoon)}
+.isleTools{min-height:42px;padding:5px 8px 5px 12px;border-radius:13px;background:#ddf3e9;color:#156461;font-size:13px;line-height:1.5;gap:3px}
+#isleHint{flex:1;overflow-wrap:anywhere}
+#isleRemove,#isleCancel{font-size:13px;background:#fffcf2;padding:0 8px;white-space:nowrap}
+#isleRemove{color:#ad432c}
+#isleAlert{border-radius:12px;font-size:12px;color:#943825;background:#ffe7d4;padding:8px;margin-bottom:6px}
+.isleShelf{font-size:14px;min-height:42px;gap:6px}
+#isleFilter{border:0;color:#0e6f72;font:inherit;font-size:12px;background:#e7eee6;border-radius:12px;padding:6px}
+#islePages{margin-left:auto;font-size:12px;font-variant-numeric:tabular-nums;color:#486c78}
+#islePages button{font:700 23px Arial;width:33px;height:36px;color:var(--lagoon)}
+#isleItems{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.isleItem{min-width:0;position:relative;padding:5px 2px 7px;flex-direction:column;gap:4px;background:#fff1d6;border-radius:15px;border:2px solid #eed7ac;box-shadow:0 2px #dbbb883d}
+.isleItem canvas{width:min(92%,84px);max-height:11svh;object-fit:contain;filter:drop-shadow(0 2px 1px #13375726)}
+.isleItem span{font-size:12px;display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.isleItem small{position:absolute;top:3px;right:3px;font-size:10px;padding:2px 5px;color:white;background:#0d7c77;border-radius:8px;line-height:1.2}
+.isleItem[aria-pressed=true]{border-color:#009983;background:#d9f6e7;box-shadow:0 2px #068777}
+.isleCollect{align-self:center;padding-left:9px;white-space:pre-line;font-size:13px;line-height:1.8;color:#517381}
+#isleExport a{display:flex;align-items:center;justify-content:center;text-decoration:none}
+@media(max-width:490px),(max-height:710px){
+ dialog:has(#isleEditor,#isleExport){padding:13px 10px 15px}
+ dialog:has(#isleEditor,#isleExport) #ttl{font-size:19px;margin-bottom:10px}
+ dialog:has(#isleEditor,#isleExport) #close{top:6px;right:6px;width:35px;height:35px}
+ .isleHeading,.isleTools,.isleCollect{font-size:12px}
+ .isleHeading{margin:0 0 6px}
+ #isleTime button,#isleUndo{font-size:12px;padding-inline:8px}
+ #isleItems{gap:5px}
+ .isleBar{margin:7px 0}
+ .isleShelf{min-height:36px}
+ .isleItem{gap:2px;padding:3px 1px 5px}
+ .isleItem canvas{max-height:9svh}
+ #isleEditor .actions{margin-top:11px}
+}
+@media(max-width:360px){
+ #isleTime button,#isleUndo{padding-inline:6px;gap:4px}
+ .isleTools{padding:4px 6px}
+ .isleItem span,.isleHeading,#isleLevel{font-size:11px}
+ #isleTime button:before{width:10px}
+}
+@media(min-width:660px) and (max-height:650px){
+ dialog:has(#isleEditor){width:min(96vw,920px,max(660px,190svh))}
+ #isleEditor{display:grid;grid-template-columns:1.34fr 1fr;grid-template-rows:auto auto auto auto auto;gap:4px 13px}
+ .isleHeading{grid-area:1/1}.isleShelf{grid-area:1/2}
+ #isleMap{grid-area:2/1/5/2;align-self:center}
+ .isleBar{grid-area:5/1;margin:0}
+ #isleItems{grid-area:2/2}.isleTools{grid-area:3/2}
+ #isleAlert{grid-area:4/2;margin:0}
+ #isleEditor .actions{grid-area:5/2;margin:0;font-size:14px}
+ #isleEditor .actions button{min-height:40px}
+ .isleItem canvas{max-height:12svh}
+}
+
+@media(min-width:660px) and (max-height:420px){
+ dialog:has(#isleEditor){padding:9px 10px 12px}
+ dialog:has(#isleEditor) #ttl{margin-bottom:2px;font-size:17px}
+ dialog:has(#isleEditor) #close{top:2px}
+ .isleHeading,.isleShelf{min-height:32px;margin:0}
+ #islePages button{height:32px}
+ #isleEditor{grid-template-rows:auto auto auto 1fr auto}
+}
+.vTop #v-profile svg{width:26px;height:26px}
+#harbor .vTop{gap:7px}.vTop .vBrand{min-width:0}
+#harbor .pcStatus #weaveDoor{height:34px;width:auto;min-width:72px;flex:0 0 auto;gap:3px;margin:0;padding:0 8px;font-size:12px;border-radius:13px}
+.pcStatus #weaveDoor :is(small,span){display:none}.pcStatus #weaveDoor svg{width:19px;height:19px}
+#harbor .pcStatus{gap:6px}
+.route20{display:flex;position:absolute;gap:6px;align-items:center;bottom:9px;right:9px}
+.capsule20,.isleDoor20{display:flex;align-items:center;justify-content:center;gap:4px;background:#fffdf1f5;padding:0 11px;color:#13556a;font-weight:800;font-size:13px;line-height:1.35;border:2px solid white;border-radius:19px;box-shadow:0 2px 0 #134c6945;min-height:36px}
+.isleDoor20 svg{width:23px;height:23px}
+.route20 .isleDoor20{background:#075d6aee;color:white;border-color:#e2fff5}
+#loose20.capsule20{position:absolute;bottom:9px;left:9px;color:#904121;background:#fff0ce}
+.book20{display:grid;grid-template-columns:1.1fr 1fr;gap:8px;align-items:center;border-radius:20px;background:#ebf6ee;margin:10px 0;padding:8px}
+.book20 .isleDoor20{flex-wrap:wrap;overflow:hidden;padding:0 0 4px;line-height:1.6;border-radius:16px}
+.book20 canvas{width:100%;height:auto}.book20 svg{display:none}
+.book20 strong{font-size:13px;color:#0e706a}.book20 .soft20{margin-top:4px;width:100%;font-size:12px;min-height:34px}
+.journal20,.account20{color:#244961}.tabs20,.buttons20{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.journal20 .tabs20{position:sticky;top:-1px;z-index:3;background:#fffaf0;padding:5px 0}.tabs20 button{flex:1}
+.soft20,.jcard20{padding:9px;background:#f6e9ce;border-radius:14px;font-size:14px;line-height:1.45;color:#234663;box-shadow:0 2px 0 #d9b984;min-height:40px}
+.soft20[aria-pressed=true],.account20 .primary20,.jcard20[aria-pressed=true]{background:#067a74;color:white;box-shadow:0 2px 0 #07586b}
+.soft20:disabled,.jcard20:disabled{opacity:.62;cursor:default;filter:saturate(.5)}
+#panel20 h4,.account20 h4{margin:16px 0 9px;text-align:left;font-size:16px;color:#154d60}
+.note20,.account20 p,.journal20 p{color:#446070;font-size:13px;line-height:1.55;text-align:left;margin:10px 2px}
+.jGrid20{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
+.jcard20{display:flex;flex-direction:column;align-items:center;min-width:0;background:white;border:1px solid #ecdec6;color:#173c57;font-size:13px;word-break:break-all;line-height:1.45;padding:6px 3px 9px;overflow:hidden}
+.jcard20 canvas{width:90%;height:auto;display:block;margin:0 auto 6px}
+.jcard20 small{font-size:12px;opacity:.9}#panel20 progress{width:100%;accent-color:#069486}
+.medal20{display:inline-block;margin:4px 3px;padding:7px 10px;border-radius:12px;background:#f2eee6;color:#70695e;font-size:12px}
+.medal20.got{color:#8b4b15;background:#ffe5ab}.titles20{display:flex;flex-wrap:wrap;gap:6px}.titles20 button{font-size:13px}
+.jCta20{display:block;width:100%;margin:18px 0 3px;padding:11px}
+.resumeBox20{min-width:0;display:flex;flex-direction:column;gap:6px}.resumeBox20>.largeCard14{width:100%;flex:1}
+.resume20{background:#057972;color:#fff;min-height:38px;border-radius:12px;font-size:12px;line-height:1.4;padding:6px}
+.largeCard14 .amount20{font-size:11px;color:#06685e;display:block;white-space:normal}
+#fixZoom20{color:white;background:#078883;font-size:13px;padding:0 9px}.repair8 .editBar14{gap:5px}.repair8 .editBar14 button{padding:0 10px}
+#pop20,.saveWarn20{position:fixed;z-index:1050;left:50%;transform:translateX(-50%);width:max-content;max-width:94vw;box-shadow:0 4px 22px #003a5c33;font-weight:700;font-size:13px;border-radius:18px;border:2px solid white;line-height:1.5}
+#pop20{background:#07596cef;color:#fffefa;bottom:calc(12svh + env(safe-area-inset-bottom));padding:10px 17px;pointer-events:none}
+#pop20[hidden],.saveWarn20[hidden]{display:none!important}.saveWarn20{display:flex;align-items:center;gap:6px;top:max(5px,env(safe-area-inset-top));background:#fff1d5;color:#8b3018;padding:6px 8px;max-width:min(96vw,470px)}
+.saveWarn20 button{color:#fff;background:#993e20;border-radius:12px;padding:6px 10px;white-space:nowrap;min-height:36px;font-size:13px}
+.account20 .buttons20 .soft20{flex:1}.account20 input{width:100%;padding:10px;border:1px solid #c3ddd6;margin:4px 0;background:white;border-radius:12px;color:#213f50;font-size:16px}
+.account20 .info20{background:#f3ebd6;padding:10px;border-radius:14px}.account20 .status20{color:#984121;text-align:center;white-space:pre-line}
+.account20 .status20:empty{display:none}.account20 .soft20{font-size:13px}.account20 .danger20{color:#9e351c}
+.glint20{position:fixed;pointer-events:none;z-index:100;color:white;text-shadow:0 0 4px gold,1px 1px 0 #e89617;animation:shine20 .68s both}
+@keyframes shine20{0%{transform:scale(.2)}48%{transform:scale(1.35) rotate(30deg)}100%{transform:translate(5px,-17px) scale(.6);opacity:0}}
+@media(max-width:600px){#harbor .vEdition{display:none}#harbor .vTop .logo h1{font-size:clamp(18px,5.8vw,28px)}#harbor .vTop .logo svg{width:clamp(26px,8vw,42px)}}
+@media(max-width:380px){#harbor .vTop{gap:5px}#harbor .vTop .raised{min-width:37px;width:37px;height:37px}#harbor .vTop .makePhoto14 span{display:none}#harbor .vTop .makePhoto14{padding:0}.route20{gap:4px;right:5px}.route20 .capsule20,.route20 .isleDoor20,#loose20.capsule20{font-size:12px;padding:0 7px}#loose20.capsule20{left:5px}.jcard20{font-size:12px}.repair8 .editBar14 button{padding:0 7px}}
+@media(prefers-reduced-motion:reduce){.glint20{display:none}}
+.pin20{display:grid;grid-template-columns:1.3fr 1fr;gap:7px;margin:8px auto}
+.pin20 select{border-radius:14px;padding:6px 9px;min-height:39px;min-width:0;width:100%;color:#184660;border:1px solid #d5ddcd;background:white;font-size:14px;font-weight:bold}
+#miniWon20 canvas{display:block;margin:0 auto 12px;max-width:min(72%,36svh);width:100%}
+#miniWon20 p{text-align:center}#miniWon20 .soft20{margin:4px 5px}
+#harbor .v-book .vSub{margin:8px 0}#harbor .v-book .book20{margin:5px 0}
 
 </style>
 </head>
@@ -1529,6 +1740,7 @@ function beadProtocol(){
 }
 const I9=/*PLAYER_BOOT*/null||{hosted:false,authenticated:false,profile:null};
 const sync9=beadProtocol();
+const pending20=new Map();
 const vault9=(()=>{
  let p=I9.profile;
  const mem=new Map(),disk=(()=>{try{const disk=window.localStorage;const mark=document.getElementById('harbor')?.hasAttribute?.('data-launch')?'ib.infinite.v1.':'';return {getItem:k=>disk.getItem(mark+k),setItem:(k,v)=>disk.setItem(mark+k,v),removeItem:k=>disk.removeItem(mark+k)}}catch{return null}})();
@@ -1542,7 +1754,7 @@ const vault9=(()=>{
  const member=!!(p&&rawRead(choice)===p.player&&initial?.files);
  let state=member?initial:null,freeze=false;
  function getItem(k){
-  if(!member)return rawRead(k);
+  if(!member)return pending20.get(k)?.value??rawRead(k);
   return state.files[k]??null
  }
  function setItem(k,value){
@@ -1554,7 +1766,21 @@ const vault9=(()=>{
     const next={...state,serial:state.serial+1,files:{...state.files,[k]:value}};
     write(localID(),JSON.stringify(next));state=next;
   }else{
-    mem.set(k,value);write(k,value)
+    // Keep the latest failed write and the last value known to be on disk.
+    // A retry may never overwrite an update by a different tab.
+    const prev=pending20.get(k);
+    let base=prev?.base;
+    try{
+     const old=disk?.getItem(k)??null;
+     if(prev&&old!==base)throw Error('进度已从其他页面更新');
+     base=old;
+     write(k,value);mem.set(k,value);
+     if(pending20.delete(k))document.dispatchEvent(new Event('ib20dirty'))
+    }catch(error){
+     pending20.set(k,{base,value});
+     document.dispatchEvent(new Event('ib20dirty'));throw error
+    }
+
   }
  }
  function exportState(){
@@ -1610,14 +1836,14 @@ const vault9=(()=>{
    try{write('island-beads.write-test9','ok');disk.removeItem('island-beads.write-test9');return true}catch{return false}
  }
  function forget(){freeze=true;disk?.removeItem(localID());switchTo(null)}
- return {getItem,setItem,exportState,install,apply,switchTo,forget,canSave,current,restoreUndo,member,
+ return {getItem,setItem,exportState,install,apply,switchTo,forget,canSave,current,restoreUndo,member, disk20:k=>{try{return disk?.getItem(k)??null}catch{return null}},retry20(){for(const [k,m] of [...pending20]){try{setItem(k,m.value)}catch{}}return !pending20.size},
    writePhotos14(text){
     if(member||freeze)throw Error('Guest storage only');
     const k='sail.1.photo81.v1';write(k,text);mem.set(k,text)
    },
    eraseRegion14(k){
     if(member||freeze||!/^sail[.]1[.]mosaic[.]p81[a-z0-9]{3,36}[.]1[.][0-8]$/.test(k))throw Error('Not a local photo region');
-    disk?.removeItem(k);mem.delete(k)
+    disk?.removeItem(k);mem.delete(k);pending20.delete(k)
    },
    get undo(){return !!state?.undo},get profile(){return p},get local(){return readRecord()},
    get revision(){return member?state.base:p?.revision},
@@ -2424,7 +2650,8 @@ function circle(c,x,y,r,f,stroke=0){
  if(!stroke){c.fillStyle=f;c.fill()}else{c.strokeStyle=f;c.lineWidth=stroke;c.stroke()}
 }
 const sprites=new Map();
-function sprite(hex,kind=skin){
+let finish20=null;
+function sprite(hex,kind=finish20??skin){
  const cacheKey=hex+'-'+kind;
  if(sprites.has(cacheKey))return sprites.get(cacheKey);
  const a=document.createElement('canvas');a.width=160;a.height=160;
@@ -2465,9 +2692,30 @@ function sprite(hex,kind=skin){
    for(const [x,y,r] of [[45,38,20],[115,101,13],[109,28,8],[35,93,6],[81,122,8]])sparkle(c,x,y,r,'#fffbd9');
  }
 
+ if(kind>=4){
+ c.save();c.translate(80,73);
+ if(kind===4){
+   const g=c.createRadialGradient(0,0,24,0,0,72);
+   for(const [n,v] of [[0,'#dcfffacd'],[.25,hex],[.65,shade(hex,-.2)],[.9,'#bafffa'],[1,hex]])g.addColorStop(n,v);
+   circle(c,0,0,49,g,41);circle(c,0,0,23,'#71ffe2',5)
+ }else if(kind===5){
+   const g=c.createLinearGradient(-56,-52,56,55);
+   [hex,'#fff',shade(hex,-.4),hex,'#fff',shade(hex,-.56),hex,'#fff',hex].forEach((v,i)=>g.addColorStop(i/8,v));
+   circle(c,0,0,49,g,41);circle(c,0,0,31,'#fff9',3)
+ }else if(kind===6){
+   const g=c.createConicGradient(-1.7,0,0);
+   ['#fe757b','#ffba44','#ffee71','#64f6af','#86e4ff','#be98ff','#fe757b'].forEach((v,i)=>g.addColorStop(i/6,v));
+   circle(c,0,0,60,g,15);circle(c,0,0,35,'#fffffff0',3);sparkle(c,-39,-30,17,'white')
+ }else{
+   circle(c,0,0,62,'#fffbbb9c',7);
+   for(const [x,y,r] of [[-34,-36,21],[24,44,13],[38,-26,10]])sparkle(c,x,y,r,'#ffffef')
+ }
+ c.restore()
+}
+
  if(sprites.size>98)sprites.delete(sprites.keys().next().value);sprites.set(cacheKey,a);return a;
 }
-function bead(c,x,y,sz,hex,kind=skin){c.drawImage(sprite(hex,kind),x-sz/2,y-sz/2,sz,sz)}
+function bead(c,x,y,sz,hex,kind=finish20??skin){c.drawImage(sprite(hex,kind),x-sz/2,y-sz/2,sz,sz)}
 const tones=(obj,theme)=>[obj.colors,['#ff8287','#ffc754','#31b8a5','#fff5df'],['#9d9bfa','#f89bcc','#5fcbef','#fff7df']][theme];
 function artwork(c,obj,x,y,size,theme=0){
  const s=size/obj.n,colors=tones(obj,theme);
@@ -2870,7 +3118,7 @@ function restartAsk(){
 function helpDesk(){
  const title=isFree()?'自由创作':isBlank()?'白板起拼':'跟图填豆';
  const copy=isFree()?'<p>三块画板各自保存。选色后点按或滑动，想换色可以直接覆盖。点「出图」可预览作品、回看过程或保存图片。</p><p>自由创作不评对错，不计入闯关奖励。点图册选图会进入白板起拼，画稿保留。</p>':isBlank()?'<p>从空板开始，按上、中、下三段拼完整幅图。点部位切换参考范围，不限制落豆顺序。点左上角小图可放大图纸、选色。</p><p>「叠图」可以临时显示当前部位的浅色底图。放错可直接换色覆盖或用橡皮擦掉。点「检查」标出错位，若没有错位则给一个空缺提示。</p><p>拼全图案且没有多余的豆时，自动得到明信片。跟图和白板各自保存，首通奖励共享。</p>':'<p>空圈是需要填豆的位置。对照左上角的图纸选色，点按或滑过空圈。点图纸可放大、取色。点「找色」用双圈标出当前颜色的位置，换色后提示关闭。</p><p>想亲手放下每颗豆，可切到「白板起拼」。要自己设计图案，选「自由创作」。</p>';
- show(title,'<div class="explain">'+copy+'<p>点「放大」切到局部，按下方方位切换。「撤销」按整笔退回。方向键定位，空格落豆，Z 撤销。</p><p>离线版进度保存在本机。岛屿拼豆 · 无限航线 v1.4</p></div><div class="actions"><button id="again" class="dialogbtn">'+(isFree()?'清空画板':'重拼本图')+'</button><button id="ok" class="cta">继续拼</button></div>');
+ show(title,'<div class="explain">'+copy+'<p>点「放大」切到局部，按下方方位切换。「撤销」按整笔退回。方向键定位，空格落豆，Z 撤销。</p><p>离线版进度保存在本机。岛屿拼豆 · 无限航线 v2.0</p></div><div class="actions"><button id="again" class="dialogbtn">'+(isFree()?'清空画板':'重拼本图')+'</button><button id="ok" class="cta">继续拼</button></div>');
  $('#ok').onclick=closeDialog;$('#again').onclick=restartAsk
 }
 function designPrint(state,colors,size){
@@ -2968,7 +3216,7 @@ function celebrate(){
 function show(title,contents){
  if(gesture)endStroke();clearTimeout(ending);
  body.innerHTML='<h3 id="ttl">'+title+'</h3>'+contents;
- if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
+ if(!dialog.open)dialog.showModal();dialog.scrollTop=0;document.dispatchEvent(new Event('ib20modal'));
 }
 function closeDialog(){dialog.close()}
 $('#close').onclick=closeDialog;
@@ -3321,7 +3569,7 @@ function showMini(){
 $('#zoomPiece').onclick=showMini;
 $('#pMeter').onclick=showMini;
 function tileHelp(){
- show('海岛拼块','<div class="explain"><p>每关放大作品的一小块。把下方的拼块放进空槽，拼满后就能看到完整明信片。点左上角小图查看局部位置。</p><p>按住拼块拖上去，或点选后再点空槽。带白色小圆点的那颗豆会对准你点的格子。方向固定，不需要旋转。</p><p>带小锁的豆子不能动。其他拼块点一下可取回，也能直接拖动。走不通时，点「提示」看看该挪哪一块。</p><p>点「换玩法」可切换拼豆和解谜玩法，进度分开保存，首通只发一次奖励。「挑战」内另有 12 道推理谜画。</p><p>键盘可用数字键选块，方向键定位，空格放下，Z 撤销。离线版进度保存在本机。</p><p>岛屿拼豆 · 无限航线 v1.4</p></div><div class="actions"><button id="pReset" class="dialogbtn">重拼本关</button><button id="pOk" class="cta">继续</button></div>');
+ show('海岛拼块','<div class="explain"><p>每关放大作品的一小块。把下方的拼块放进空槽，拼满后就能看到完整明信片。点左上角小图查看局部位置。</p><p>按住拼块拖上去，或点选后再点空槽。带白色小圆点的那颗豆会对准你点的格子。方向固定，不需要旋转。</p><p>带小锁的豆子不能动。其他拼块点一下可取回，也能直接拖动。走不通时，点「提示」看看该挪哪一块。</p><p>点「换玩法」可切换拼豆和解谜玩法，进度分开保存，首通只发一次奖励。「挑战」内另有 12 道推理谜画。</p><p>键盘可用数字键选块，方向键定位，空格放下，Z 撤销。离线版进度保存在本机。</p><p>岛屿拼豆 · 无限航线 v2.0</p></div><div class="actions"><button id="pReset" class="dialogbtn">重拼本关</button><button id="pOk" class="cta">继续</button></div>');
  $('#pOk').onclick=closeDialog;
  $('#pReset').onclick=()=>{
    if(!progressArt(level)||finishedArt(level))return replay(level);
@@ -3707,7 +3955,7 @@ function restartScene(i){
  saveScenes();load(i);closeDialog()
 }
 function sceneHelp(){
- show('看图复原','<div class="explain"><p>每块都能放进任意缺口。观察相邻的颜色、条纹和对称关系，让图案自然接上。</p><p>点下方拼块，再点缺口。也可以拖动。点两块已放好的拼块就能交换，连点同一块可取回。</p><p>点放大镜看局部，点提示读一条图案线索。放满后点「检查画面」，拼错的地方会保留，随时可以改。</p><p>键盘可用数字键选块、Tab 选位置、回车放置、Z 撤销。进度保存在当前浏览器。</p><p>岛屿拼豆 · 无限航线 v1.4</p></div><div class="actions"><button class="dialogbtn" id="resetPic">重拼本关</button><button class="cta" id="goPic">继续拼</button></div>');
+ show('看图复原','<div class="explain"><p>每块都能放进任意缺口。观察相邻的颜色、条纹和对称关系，让图案自然接上。</p><p>点下方拼块，再点缺口。也可以拖动。点两块已放好的拼块就能交换，连点同一块可取回。</p><p>点放大镜看局部，点提示读一条图案线索。放满后点「检查画面」，拼错的地方会保留，随时可以改。</p><p>键盘可用数字键选块、Tab 选位置、回车放置、Z 撤销。进度保存在当前浏览器。</p><p>岛屿拼豆 · 无限航线 v2.0</p></div><div class="actions"><button class="dialogbtn" id="resetPic">重拼本关</button><button class="cta" id="goPic">继续拼</button></div>');
  $('#goPic').onclick=closeDialog;$('#resetPic').onclick=()=>{
   if(!progressArt(level)||scene.solved)return restartScene(level);
   show('重拼这幅图？','<p>只清空这幅图的复原进度，其他玩法和已有奖励会保留。</p><div class="actions"><button id="stayPic" class="dialogbtn">取消</button><button id="redoPic" class="cta">确定重拼</button></div>');
@@ -4067,7 +4315,7 @@ function seeSample(){
  $('#original').getContext('2d').drawImage(cardLayer,0,0);$('#backFlow').onclick=closeDialog
 }
 function flowHelp(){
- show('移行拼图','<div class="explain"><p>向左或向右滑动一行，向上或向下滑动一列。每次移动一格，越过边缘的拼块会从另一端回来。也可以点棋盘四周的方向键。</p><p>目标是还原左上角的图，点它可放大。先找太阳、海岸和图案轮廓。短暂打乱已拼好的部分，有时能让另一行归位。</p><p>每滑一次记一步。撤销不加步，也不减去已走的步数。点「重试」可用相同开局重新挑战，点「换一局」可切换六种开局。</p><p>点击星星查看得星条件。离线版进度保存在本机。</p><p>岛屿拼豆 · 无限航线 v1.4</p></div><div class="actions"><button class="dialogbtn" id="showScores">星级纪录</button><button class="cta" id="resume">继续</button></div>');
+ show('移行拼图','<div class="explain"><p>向左或向右滑动一行，向上或向下滑动一列。每次移动一格，越过边缘的拼块会从另一端回来。也可以点棋盘四周的方向键。</p><p>目标是还原左上角的图，点它可放大。先找太阳、海岸和图案轮廓。短暂打乱已拼好的部分，有时能让另一行归位。</p><p>每滑一次记一步。撤销不加步，也不减去已走的步数。点「重试」可用相同开局重新挑战，点「换一局」可切换六种开局。</p><p>点击星星查看得星条件。离线版进度保存在本机。</p><p>岛屿拼豆 · 无限航线 v2.0</p></div><div class="actions"><button class="dialogbtn" id="showScores">星级纪录</button><button class="cta" id="resume">继续</button></div>');
  $('#resume').onclick=closeDialog;$('#showScores').onclick=showScores
 }
 function showScores(){
@@ -4908,25 +5156,27 @@ function cropDialog8(original,size=21){
  bindSource8('change8',()=>n);redraw()
 }
 function refine8(t,back){
- const n=t.n,large=n===81,side=large?27:n;let ink=0,id=null,last=-1,hist=[],line=[],region=0;
+ const n=t.n,large=n===81;let side=large?27:n,zoom=-1,picking=false,zoomBtn,ink=0,id=null,last=-1,hist=[],line=[],region=0;
  show('微调图纸','<section class="repair8"><canvas width="864" height="864" id="touch8" aria-label="手动修改图纸"></canvas><div class="chips8" id="brush8"></div><div class="opts8">'+action8('rub8','橡皮')+action8('undoEdit8','撤销')+'<span id="editN8"></span></div><p>选色后涂改，橡皮能去掉不需要的背景。</p><div class="actions">'+action8('backCrop8','放弃微调')+action8('useFix8','收进图册','cta')+'</div></section>');
  const cv=byId8('touch8'),c=cv.getContext('2d'),brush=byId8('brush8');
- const globalAt=i=>large?(Math.floor(region/3)*27+Math.floor(i/27))*81+region%3*27+i%27:i;
+ const globalAt=i=>large?(Math.floor(region/3)*27+(zoom<0?0:Math.floor(zoom/3)*9)+Math.floor(i/side))*81+region%3*27+(zoom<0?0:zoom%3*9)+i%side:i;
+ const wide=()=>{picking=false;zoom=-1;side=27};
  const regionOf=i=>Math.floor(i/(81*27))*3+Math.floor(i%81/27);
  let picker,pad,prev,next,select;
  if(large){
   region=regionOf(t.map.findIndex(v=>v>=0));
   const bar=document.createElement('div');bar.className='editBar14';
-  const go=d=>{if(id===null){region=(region+d+9)%9;paint()}};
+  const go=d=>{if(id===null){wide();region=(region+d+9)%9;paint()}};
   prev=button8('‹',()=>go(-1));next=button8('›',()=>go(1));
   prev.setAttribute('aria-label','上一区');next.setAttribute('aria-label','下一区');
-  select=button8('',()=>{if(id!==null)return;picker.hidden=!picker.hidden;paint()});select.id='editMap14';
-  bar.append(prev,select,next);cv.before(bar);
+  select=button8('',()=>{if(id!==null)return;wide();picker.hidden=!picker.hidden;paint()});select.id='editMap14';
+  zoomBtn=button8('放大',()=>{if(id!==null)return;if(zoom>=0||picking)wide();else picking=true;paint()});
+  zoomBtn.id='fixZoom20';bar.append(prev,select,next,zoomBtn);cv.before(bar);
   picker=document.createElement('div');picker.className='mParts';picker.id='editRegions14';picker.hidden=true;
   picker.style.setProperty('--parts',3);pad=cv8(810);picker.append(pad);
   const grid=document.createElement('div');grid.className='mButtons';
   for(let i=0;i<9;i++){
-   const b=button8('',()=>{region=i;picker.hidden=true;paint()});
+   const b=button8('',()=>{wide();region=i;picker.hidden=true;paint()});
    const mark=document.createElement('span');mark.textContent=i+1;b.append(mark);b.dataset.editRegion=i;
    b.setAttribute('aria-label','编辑第 '+(i+1)+' 区');grid.append(b)
   }
@@ -4938,10 +5188,13 @@ function refine8(t,back){
  });
  function paint(){
   if(large){
-   const map=Array.from({length:729},(_,i)=>t.map[globalAt(i)]);
+   zoomBtn.disabled=!picker.hidden;zoomBtn.textContent=picking?'取消':zoom>=0?'缩小':'放大';
+   body.querySelector('.repair8 p').textContent=picking?'点九宫格中要放大的位置，此次点击不会修改图纸。':zoom>=0?'正在微调第 '+(region+1)+' 区 · 9×9 局部':'点「放大」精修 9×9，点分区号切换分区。';
+   const map=Array.from({length:side*side},(_,i)=>t.map[globalAt(i)]);
    cv.hidden=!picker.hidden;prev.disabled=next.disabled=!picker.hidden;
    select.textContent=picker.hidden?'第 '+(region+1)+' / 9 区 · 选区':'返回第 '+(region+1)+' 区';
-   if(picker.hidden)front8({map,pal:t.pal,n:27},null,cv,-1,-1,true);
+   if(picker.hidden){front8({map,pal:t.pal,n:side},null,cv,-1,-1,true);
+     if(picking){c.fillStyle='#15526a';for(const p of [288,576]){c.fillRect(p-3,0,6,864);c.fillRect(0,p-3,864,6)}}}
    else{
     front8(t,null,pad);
     [...picker.querySelectorAll('button')].forEach((b,i)=>b.classList.toggle('current',i===region))
@@ -4959,7 +5212,9 @@ function refine8(t,back){
   if(last===pos||t.map[pos]===ink)return;
   last=pos;line.push([pos,t.map[pos]]);t.map[pos]=ink;paint()
  }
- cv.onpointerdown=e=>{if(id!==null||!e.isPrimary)return;id=e.pointerId;line=[];cv.setPointerCapture(id);point(e)};
+ cv.onpointerdown=e=>{if(id!==null||!e.isPrimary)return;
+  if(picking){const b=cv.getBoundingClientRect();zoom=Math.min(2,Math.floor((e.clientX-b.left)*3/b.width))+3*Math.min(2,Math.floor((e.clientY-b.top)*3/b.height));picking=false;side=9;paint();return}
+  id=e.pointerId;line=[];cv.setPointerCapture(id);point(e)};
  cv.onpointermove=point;cv.onlostpointercapture=cv.onpointercancel=cv.onpointerup=e=>{
   if(e.pointerId!==id)return;
   if(line.length)hist.push(line);if(hist.length>120)hist.shift();id=null;last=-1;paint()
@@ -4967,7 +5222,7 @@ function refine8(t,back){
  at8('rub8',()=>{ink=ink<0?0:-1;paint()});
  at8('undoEdit8',()=>{
   if(id!==null||!hist.length)return;
-  const moves=hist.pop();if(large){region=regionOf(moves[0][0]);picker.hidden=true}
+  const moves=hist.pop();if(large){wide();region=regionOf(moves[0][0]);picker.hidden=true}
   for(const [i,val] of moves.reverse())t.map[i]=val;paint()
  });
  at8('backCrop8',back);
@@ -5011,7 +5266,7 @@ function start8(t,m){
  const rec=rec8(t);rec.method=m;now8=rec[m];
  document.body.classList.add('show8');byId8('workshop').hidden=false;
  if(location.hash)try{history.replaceState(null,'',location.href.split('#')[0])}catch{}
- focus8=gold8=lens8=-1;under8=erase8=lit8=false;errors8.clear();
+ focus8=gold8=lens8=-1;under8=erase8=lit8=false;errors8.clear();if(t.mosaic&&Number.isInteger(now8.lens20)&&now8.lens20>=0&&now8.lens20<=8)lens8=now8.lens20;if(t.voyage)Voyage10.journal20.enter(t,now8);
  const ink=byId8('ink8'),bands=byId8('bands8'),area=byId8('area8');
  ink.replaceChildren();bands.replaceChildren();area.replaceChildren();
  str8(byId8('name8'),target.name);byId8('name8').title=target.name;
@@ -5099,6 +5354,7 @@ function finish8(){
  if(!g.line.length){if(g.miss)caption8('颜色没对上，点图纸核对一下');return}
  const s=now8,t=target,m=method,r=rec8(t);
  settleLine(s,g.line);
+ if(t.voyage)Voyage10.journal20.stroke(t,s,g.line);
  const a=stat8(t,s),before=r.medal,got=!isPic(t)&&achieved8(t.chapter);
  let note='';
  if(a.done){
@@ -5504,7 +5760,7 @@ function profile9(message=''){
  '<section class="sync9"><h4>账号与存档</h4>'+account+'</section>'+
  '<p class="explain9">'+(inClub9?backupText9:'游客进度只保存在当前浏览器。')+'</p>'+
  (inClub9?btn9('remove','删除云档案','minor9 danger9'):'')+
- '<small class="version9">岛屿拼豆 v1.4 · 每日小图按北京时间更新</small>');
+ '<small class="version9">岛屿拼豆 v2.0 · 每日小图按北京时间更新</small>');
  face9(byId8('face9'),u.avatar);
  str8(byId8('nickname9'),u.nickname);
  dailyCard9(byId8('dailyEntry9'));
@@ -6152,6 +6408,9 @@ function regionRecord11(t){
  if(!records.has(t.id)){
   const g=series11(t.key),stored=read(g.disk+t.segment);
   const bare=sheetFrom8(t,stored,'bare');
+  if(Number.isInteger(stored?.lens20)&&stored.lens20>=0&&stored.lens20<9)bare.lens20=stored.lens20;
+  if(Number.isInteger(stored?.stamps20)&&stored.stamps20>0&&stored.stamps20<=511)bare.stamps20=stored.stamps20;
+  for(const k of ['done20','half20','full20'])if(stored?.[k]===true)bare[k]=true;
   records.set(t.id,{method:'bare',bare,medal:stat8(t,bare).done?(bare.assist?2:3):0,stamp:-1})
  }
  return records.get(t.id)
@@ -6177,6 +6436,8 @@ function saveRegion11(t){
    const stats=summary11(g);
    if(stats.complete)s.cards[g.letter]=Math.max(s.cards[g.letter]||0,stats.assist?2:3)
  }
+ if(lens8>=0)rec.bare.lens20=lens8;else delete rec.bare.lens20;
+ if(rec.changed20)journal20.milestones(g,t,rec);
  commit(null,{key:g.disk+t.segment,value:rec.bare});
 }
 function nextRegion11(g,stats,after=-1){
@@ -6232,14 +6493,15 @@ function regionPanel11(t){
  });
  board.append(gridEl);
  el.append(element('p','mInfo',a.finished+' / '+g.tiles.length+' 区　·　'+a.n.toLocaleString('en-US')+' / '+g.total.toLocaleString('en-US')+' 颗'),board);
- el.append(element('p','mSub',a.complete?'已合成完整作品，点下方查看熨烫效果。':g.photo&&g.tiles.length<9?'留白区域自动跳过，其余分区可自由切换。':'点分区自由切换，进度自动保存在本机。'));
+ el.append(element('p','mSub',pending20.size?'有进度尚未存好，请重试或先导出进度。':a.complete?'已合成完整作品，点下方查看熨烫效果。':g.photo&&g.tiles.length<9?'留白区域自动跳过，其余分区可自由切换。':'点分区自由切换，进度自动保存在本机。'));
  const bar=element('div','actions');
  const forward=button('cta',a.complete?'查看作品':done?'下一块 · '+g.list[next].name.split(' · ')[1]:'继续拼',()=>{
   if(a.complete)artwork11(g,origin);else if(done)playRegion11(g,next,origin);else closeDialog()
  });
  forward.id='mNext';
  bar.append(button('dialogbtn',g.photo?'我的图纸':'回图鉴',()=>g.photo?photos14.back():home('gallery')),forward);
- el.append(bar)
+ el.append(bar);
+ if(!a.complete&&a.n>=Math.ceil(g.total/2))el.append(button('textbtn','保存半程纪念图',()=>journal20.memento(g,a)))
 }
 function artwork11(g,origin){
  const a=summary11(g);if(!a.complete)return;
@@ -6262,17 +6524,18 @@ function artwork11(g,origin){
  const alt=g.simple?g.root:g.root+'-27';
  if(!g.photo&&Object.hasOwn(originals11,alt))out.after(button('alt13',g.simple?'再试 81×81 分区精拼 ›':'打开 27×27 轻松拼 ›',()=>openArt13(alt)));
  if(g.letter&&s.cards[g.letter])out.append(button('textbtn','读来信',()=>{home('post');portrait(g.letter)}));
+ q('mFinal').append(button('textbtn','分享这幅作品',()=>journal20.share(cv,g.art.name)),button('textbtn','摆到我的海岛',()=>{if(active8)home('book');islet20.open()}));
  draw(0)
 }
 function zoomRegion11(){
  if(pen8||win8||!target?.mosaic)return;
- if(lens8>=0){lens8=focus8=-1;refresh8();return}
+ if(lens8>=0){lens8=focus8=-1;refresh8();persist8();return}
  show('放大到 9 × 9','<div id="mZoom" class="mPanel"><p class="mInfo">选择本区中要放大的位置</p></div>');
  const grid=element('div','mParts');grid.style.setProperty('--parts',3);
  const cv=cv8(648);front8(target,now8,cv);grid.append(cv);
  const pad=element('div','mButtons');
  regionNames.forEach((label,i)=>{
-  const b=button('','',()=>{lens8=i;focus8=-1;closeDialog();refresh8()});
+  const b=button('','',()=>{lens8=i;focus8=-1;closeDialog();refresh8();persist8()});
   b.append(element('span','',label));pad.append(b)
  });
  grid.append(pad);q('mZoom').append(grid)
@@ -6369,7 +6632,7 @@ function openArt13(key,source='gallery'){
 }
 function selectSize13(id,small=false,mini=false){
  const key=id+(small?'-27':''),{g,placed,started,complete,done}=record13(key);
- const text=complete?'看成品':started?(small?'续拼 '+placed+' 颗':'续拼 '+done+'/'+g.tiles.length+' 区'):small?'轻松拼':g.tiles.length+' 区精拼';
+ const text=complete?'看成品':started?(small?'续拼 '+placed+' 颗':'续拼 '+done+'/'+g.tiles.length+' 区 · '+summary11(g).n+' 颗'):small?'轻松拼':g.tiles.length+' 区精拼';
  const b=button('pick13 '+(small?'mini13':'big13')+(complete?' complete13':''),'',()=>openArt13(key));
  if(!mini)b.id='mosaic-'+key;
  b.dataset.chart=key;
@@ -6634,9 +6897,10 @@ const challenge12=(()=>{
    if(current.rev!==rev){concurrent=true;warning();return}
    const next=current.rev+1;
    vault9.setItem(key,JSON.stringify({...current,rev:next}));current.rev=next;unavailable=false
-  }catch{unavailable=true}
+  }catch{unavailable=true;if(pending20.has(key))current.rev=read(key).rev}
   warning()
  }
+ document.addEventListener('ib20retry',()=>{if(unavailable&&!pending20.has(key)){unavailable=false;warning()}});
  function painted(a,size=460){
   const cv=cv8(size),c=cv.getContext('2d'),step=size/(a.n+.6);cv.className='chArt';
   const bg=c.createLinearGradient(0,0,size,size);bg.addColorStop(0,'#e2f9f2');bg.addColorStop(1,'#c7edf1');c.fillStyle=bg;c.fillRect(0,0,size,size);
@@ -6702,7 +6966,7 @@ const challenge12=(()=>{
   const g=current;if(g.finished)return;
   const rating=3-Number(g.help)-Number(g.miss);
   g.stars+=Math.max(0,rating-g.best);g.best=Math.max(rating,g.best);
-  g.finished=true;g.past=[];storeGame();
+  g.finished=true;g.past=[];storeGame();if(!blocked&&!concurrent)journal20.gain('riddle',g.art.name,g.level,g.art);
   [0,2,3,4].forEach((v,j)=>ring(v,.1*j,true));screen()
  }
  function header(box){
@@ -7003,14 +7267,15 @@ const patches13=(()=>{
   const el=q('pcSave');if(el){el.textContent=fault;el.hidden=!fault}
  }
  function save(){
-  if(fault){status();return}
+  if(fault&&!pending20.has(key)){status();return}
   try{
    const raw=vault9.getItem(key),rev=raw===null?0:JSON.parse(raw).rev;
    if(rev!==game.rev)fault='其他页面更新了拼块，请刷新后继续。';
-   else{const g={...game,rev:game.rev+1};vault9.setItem(key,JSON.stringify(g));game.rev=g.rev}
-  }catch{fault='当前浏览器未能存档，请勿关闭页面。'}
+   else{const g={...game,rev:game.rev+1};vault9.setItem(key,JSON.stringify(g));game.rev=g.rev;fault=''}
+  }catch{fault='当前浏览器未能存档，请勿关闭页面。';if(pending20.has(key))game.rev=read(key).rev}
   status()
  }
+ document.addEventListener('ib20retry',()=>{if(game&&!pending20.has(key)&&fault.startsWith('当前浏览器')){fault='';status()}});
  function cancel(){
   if(drag?.ghost)drag.ghost.remove();
   drag=null;tip=null;selected=-1
@@ -7117,13 +7382,14 @@ const patches13=(()=>{
   if(!game.loc.includes(-1)&&solvePatch13(t,game.loc)){
    game.finished=true;game.rating=1+Number(!game.help)+Number(game.moves===t.parts.length);
    game.stars+=Math.max(0,game.rating-game.best);game.best=Math.max(game.best,game.rating);game.past=[];
-   save();[0,2,3,4].forEach((v,j)=>ring(v,.1*j,true));screen();return
+   save();if(!fault||pending20.has(key))journal20.gain('patch',t.id,game.level,{n:t.n,map:t.cells,pal:t.a.pal});[0,2,3,4].forEach((v,j)=>ring(v,.1*j,true));screen();return
   }
   save();ring(k===-1?2:0);update()
  }
  function select(j){
   if(game.loc[j]!==-1)return;
-  selected=j===selected?-1:j;tip=null;update()
+  // A suggested piece is already selected. The first tap confirms that choice.
+  selected=j===selected&&tip?.j!==j?-1:j;tip=null;update()
  }
  function tapCell(k){
   const j=owner(k);
@@ -7235,7 +7501,7 @@ const patches13=(()=>{
   const look=button('pcLook','看图',reference);look.id='pcLook';head.append(img,text,look);
   const note=element('p','');note.id='pcSave';note.setAttribute('role','status');box.append(head,note);status();
   box.classList.toggle('pcDouble',!game.finished&&t.parts.length>5);
-  if(game.finished){won(box);return}
+  if(game.finished){won(box);box.append(weave20.button());return}
   const play=element('div','pcGame');frame=element('div','pcFrame');cv=cv8(900);cv.id='pcCanvas';cv.setAttribute('aria-hidden','true');frame.append(cv);
   const mat=element('div','pcBoard');mat.id='pcBoard';mat.style.gridTemplateColumns=mat.style.gridTemplateRows='repeat('+t.n+',1fr)';
   for(const k of t.holes){
@@ -7253,7 +7519,7 @@ const patches13=(()=>{
   }
   const bar=element('div','pcBar');
   bar.innerHTML='<button id="pcUndo">'+icon('back')+'撤销</button><button id="pcReset">重拼</button><button id="pcHint">'+icon('bulb')+'提示</button>';
-  desk.append(tray,bar);play.append(frame,desk);box.append(play);
+  desk.append(tray,bar);play.append(frame,desk);box.append(play);q('pcRule').before(weave20.button());
   q('pcUndo').onclick=()=>{if(drag||!game.past.length)return;game.loc=game.past.pop();tip=null;selected=-1;save();update()};
   q('pcRule').onclick=rules;q('pcReset').onclick=reset;q('pcHint').onclick=hint;
   update()
@@ -7372,7 +7638,13 @@ const photos14=(()=>{
    if(a.complete)frame.append(element('i','','✓'));
    const info=a.complete?'已完成':a.done+' / '+g.tiles.length+' 区';
    b.append(frame,element('strong','',g.art.name),element('small','','81×81 · '+info));
-   box.append(b)
+   if(a.placed&&!a.complete){
+    const w=element('div','resumeBox20'),progress=summary11(g),at=s.large?.[g.id],z=g.list[at]&&!progress.done.has(at)?at:nextRegion11(g,progress);
+    b.append(element('small','amount20','已拼对 '+progress.n.toLocaleString('en-US')+' / '+g.total.toLocaleString('en-US')+' 颗'));
+    const lens=regionRecord11(g.list[z]).bare.lens20;
+    w.append(b,button('resume20','续拼第 '+(z+1)+' 区'+(lens>=0?' · '+regionNames[lens]+' 9×9':'')+' ›',()=>openSeries11(g.id)));
+    box.append(w)
+   }else box.append(b)
   }
   if(!wall&&warn())room.querySelector('#importStatus8').textContent=warn()
  }
@@ -7380,7 +7652,1372 @@ const photos14=(()=>{
   const msg=warn();if(!msg)return true;
   q('cache8').textContent=msg;q('cache8').hidden=false;return false
  }
- return {load,open,back,accept,cards,count:canCount,countWall,beforeMove}
+ return {load,open,back,accept,cards,albums:()=>rows.slice(),count:canCount,countWall,beforeMove}
+})();
+
+// A seam marked "=" links two equal beads. Check all six orders before accepting a crop.
+const weave20=(()=>{
+ const key='sail.1.weave.v1',letters='ABC',orders=['ABC','ACB','BAC','BCA','CAB','CBA'];
+ const roots=['cloud','peach','staff','monkey','luna','jet','kit','sakura','star'];
+ // The original 962738 / 87 crop. Slots 1, 2 and 3 use parts 0, 2 and 4 in reading order.
+ const first={
+  id:'cloud',x:20,y:15,n:5,
+  cells:[1,1,1,1,1, 1,0,0,1,1, 3,3,3,0,2, 5,5,5,0,2, 0,0,0,0,2],
+  parts:[[0,1,5,6],[17,20,21,22],[7,8,12,13],[2,3,4,9],[10,11,15,16],[14,18,19,23,24]]
+ };
+ function assemble(t,order){
+  const cells=t.cells.slice();
+  t.slots.forEach((slot,j)=>slot.forEach((k,i)=>cells[k]=t.pieces[letters.indexOf(order[j])]?.[i]??-1));
+  return cells
+ }
+ function solution(t,order){
+  const cells=assemble(t,order);
+  return cells.every((v,k)=>v===t.cells[k])
+ }
+ function makeLinks(t,r){
+  const own=t.cells.map((_,k)=>t.slots.findIndex(slot=>slot.includes(k)));
+  const variants=orders.map(order=>assemble(t,order)),edges=[];
+  for(const [a,color] of t.cells.entries()){
+   for(const b of [a+1,a+t.n]){
+    if((b===a+1&&(a+1)%t.n===0)||color!==t.cells[b]||own[a]===own[b])continue;
+    let mask=0;
+    variants.forEach((v,i)=>{if(v[a]===v[b])mask|=1<<i});
+    // No trivial clue that solves the whole puzzle by itself.
+    if(mask!==63&&(mask&(mask-1)))edges.push({a,b,mask})
+   }
+  }
+  shuffle13(edges,r);
+  // Disjoint markers stay legible. Every slot has at least one visible clue.
+  function select(start,mask,used,links,count){
+   if(links.length===count){
+    if(mask!==(1<<orders.indexOf(t.answer))||!t.slots.every(slot=>slot.some(i=>used.has(i))))return;
+    return links
+   }
+   for(let j=start;j<=edges.length-count+links.length;j++){
+    const {a,b,mask:m}=edges[j];
+    if(used.has(a)||used.has(b))continue;
+    const found=select(j+1,mask&m,new Set([...used,a,b]),[...links,[a,b]],count);
+    if(found)return found
+   }
+  }
+  return select(0,63,new Set(),[],2)||select(0,63,new Set(),[],3)
+ }
+ function generate(seed,level){
+  if(level===1){
+   const slots=[0,2,4].map(j=>first.parts[j]),pieces=[2,4,0].map(j=>first.parts[j].map(k=>first.cells[k]));
+   return {...first,slots,pieces,answer:'CAB',links:[[1,2],[11,12],[16,17]]}
+  }
+  const r=riddleRng(seed,level+76231),deck=riddleRng(seed,76231);
+  const id=['cloud',...shuffle13(roots.slice(1),deck)][(level-1)%roots.length];
+  const chart=originals11[id].small;
+  const other=shuffle13(orders.filter(o=>o!=='CAB'),deck);
+  const answer=(level%2?['CAB',...other.slice(0,2)]:other.slice(2))[r(3)];
+  const forms=[[2,2],[3,1],[1,3],[3,2],[2,3]];
+  if(level>3)shuffle13(forms,r);
+  for(const [w,h] of forms){
+   const n=w*h>4||level>3&&r(2)?6:5,span=chart.n+1-n;
+   const shape=Array.from({length:w*h},(_,k)=>k%w+n*Math.floor(k/w));
+   const positions=[];
+   for(let y=0;y<=n-h;y++)for(let x=0;x<=n-w;x++)positions.push(shape.map(k=>k+x+y*n));
+   const crops=shuffle13(Array.from({length:span*span},(_,k)=>k),r);
+   for(const start of crops){
+    const x=start%span,y=Math.floor(start/span),cells=cropCells13(chart,n,x,y);
+    if(cells.includes(-1)||new Set(cells).size<3)continue;
+    const options=positions.filter(slot=>slot.some(k=>cells[k]!==cells[slot[0]]));
+    for(let attempt=0;attempt<4;attempt++){
+     const slots=[],used=new Set(),textures=new Set();
+     for(const slot of shuffle13(options,r)){
+      if(slot.some(i=>used.has(i)))continue;
+      const seq=slot.map(k=>cells[k]).join();
+      if(textures.has(seq))continue;
+      slot.forEach(i=>used.add(i));textures.add(seq);slots.push(slot);
+      if(slots.length===3)break
+     }
+     if(slots.length!==3)continue;
+     slots.sort((a,b)=>a[0]-b[0]);
+     const pieces=[...letters].map(l=>slots[answer.indexOf(l)].map(i=>cells[i]));
+     const t={id,n,x,y,slots,cells,pieces,answer};
+     t.links=makeLinks(t,r);
+     if(t.links)return t
+    }
+   }
+  }
+  throw Error('No unique seam puzzle in '+id)
+ }
+ let game=null,t=null,baseline=null,fault='',selected='',targetSlot=-1,view=0,wrong=[];
+ const blank=()=>({order:'---',past:[],finished:false,won:false,tries:0});
+ const fresh=()=>({v:1,seed:s.seed>>>0,level:1,rev:0,marks:false,...blank()});
+ const validOrder=o=>typeof o==='string'&&/^[ABC-]{3}$/.test(o)&&[...letters].every(l=>o.indexOf(l)===o.lastIndexOf(l));
+ function load(){
+  if(game)return;
+  try{
+   baseline=vault9.getItem(key);
+   if(baseline!==null){
+    const g=JSON.parse(baseline);
+    if(g?.v!==1||![g.seed,g.level,g.rev,g.tries].every(n=>Number.isSafeInteger(n)&&n>=0&&n<Number.MAX_SAFE_INTEGER)||
+      g.level<1||g.seed>4294967295||![g.won,g.finished,g.marks].every(b=>typeof b==='boolean')||
+      !validOrder(g.order)||!Array.isArray(g.past)||g.past.length>40||!g.past.every(validOrder)||
+      (g.finished&&(!g.won||!solution(generate(g.seed,g.level),g.order))))throw Error('Invalid weave record');
+    game=g;return
+   }
+  }catch{fault='旧记录无法读取，已保留。接纹路暂时只能试玩。'}
+  game=fresh()
+ }
+ function save(){
+  if(fault&&!pending20.has(key))return false;
+  try{
+   if(vault9.getItem(key)!==baseline){fault='另一页面已更新接纹路。请刷新读取新进度。';return false}
+   const next=JSON.stringify({...game,rev:game.rev+1});
+   vault9.setItem(key,next);
+   if(vault9.getItem(key)!==next)throw Error('Unavailable storage');
+   baseline=next;game.rev++;fault='';return true
+  }catch{if(pending20.has(key)){baseline=vault9.getItem(key);game.rev=JSON.parse(baseline).rev}
+    fault='接纹路暂时无法存档，进度只保留到关闭本页。';return false}
+ }
+ if(typeof document!=='undefined')document.addEventListener('ib20retry',()=>{
+  if(!fault.startsWith('接纹路暂时')||pending20.has(key))return;
+  fault='';if(game.won)document.dispatchEvent(new CustomEvent('ib20gain',{detail:{kind:'weave',id:t.id,level:game.level}}));
+  if(q('wvFault'))q('wvFault').hidden=true
+ });
+ const count=()=>game.level-1+Number(game.won);
+ function progress(b){
+  b.querySelector('small').textContent=count()?'已解 '+count()+' 关':'第 1 关'
+ }
+ function door(){
+  load();
+  const b=button('wvDoor','',open);b.id='weaveDoor';
+  b.innerHTML='<svg aria-hidden="true" viewBox="0 0 30 30"><g stroke-width="1.7"><circle cx="9" cy="10" r="6.4" fill="#ffd367"/><circle cx="21" cy="19" r="6.4" fill="#ec98b5"/><path d="M11 20h6m-4-5h6" stroke="#634670" stroke-width="2.6"/></g></svg><b>接纹路</b><small></small><span aria-hidden="true">›</span>';
+  progress(b);return b
+ }
+ const marks=['●','▲','■','★','◆','✚','♥','×','☾','≋'];
+ function textAt(c,text,x,y,size,ink,edge){
+  c.font='900 '+size+'px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+  if(edge){c.strokeStyle=edge;c.lineWidth=size*.21;c.strokeText(text,x,y)}
+  c.fillStyle=ink;c.fillText(text,x,y)
+ }
+ function dot(c,x,y,u,v){
+  const color=originals11[t.id].small.pal[v];bead(c,x,y,u*.94,color);
+  if(game.marks)textAt(c,marks[v],x,y+.018*u,u*.48,'#10253b','#fff')
+ }
+ function bounds(slot){
+  const a=slot[0],b=slot.at(-1);
+  return [a%t.n,Math.floor(a/t.n),1+b%t.n-a%t.n,1+Math.floor(b/t.n)-Math.floor(a/t.n)]
+ }
+ function describe(k){
+  const index=t.slots.findIndex(slot=>slot.includes(k));
+  if(index<0)return '固定的'+originals11[t.id].small.colorNames[t.cells[k]]+'豆';
+  const first=t.slots[index][0];
+  const row=Math.floor(k/t.n)-Math.floor(first/t.n)+1,col=k%t.n-first%t.n+1;
+  return (index+1)+'号位第'+row+'行第'+col+'列'
+ }
+ function paint(){
+  const a=originals11[t.id].small,cv=q('wvCanvas'),c=cv.getContext('2d'),u=cv.width/t.n;
+  const clues=t.links.map(([i,j])=>describe(i)+'与'+describe(j)+'同色').join('。');
+  cv.setAttribute('aria-label',view===2?a.name+'整图，橙框标出本题位置':'接纹路线索。'+clues);
+  c.clearRect(0,0,cv.width,cv.height);
+  if(view===2){
+   front8(a,null,cv);
+   const z=cv.width/a.n;c.fillStyle='#223e625c';c.beginPath();c.rect(0,0,cv.width,cv.height);
+   c.rect(t.x*z,t.y*z,t.n*z,t.n*z);c.fill('evenodd');c.strokeStyle='white';c.lineWidth=13;
+   c.strokeRect(t.x*z,t.y*z,t.n*z,t.n*z);c.strokeStyle='#fa8311';c.lineWidth=7;c.strokeRect(t.x*z,t.y*z,t.n*z,t.n*z)
+  }else{
+   const cells=view?t.cells:assemble(t,game.order);
+   t.slots.forEach((slot,j)=>{
+    const [x,y,w,h]=bounds(slot),on=!view&&(j===targetSlot||game.order[j]===selected),empty=cells[slot[0]]<0;
+    c.beginPath();c.roundRect(u*(x+.03),u*(y+.03),u*(w-.06),u*(h-.06),u*.28);
+    c.fillStyle=on?'#fff2b6':empty?'#dbf2e9':'#fafff6';c.fill();
+    c.lineWidth=u*(on?.078:.04);c.strokeStyle=on?'#e98713':'#11857e';if(empty&&!on)c.setLineDash([u*.11,u*.07]);
+    c.stroke();c.setLineDash([])
+   });
+   cells.forEach((v,i)=>{
+    const x=(i%t.n+.5)*u,y=(Math.floor(i/t.n)+.5)*u;
+    if(v>=0)dot(c,x,y,u,v);else paintDot(c,x,y,u*.305,'#ffffff94','#a8d7ca',u*.02)
+   });
+   t.slots.forEach((slot,j)=>{
+    const [x,y,w,h]=bounds(slot);
+    if(cells[slot[0]]<0){
+     paintDot(c,(x+w/2)*u,(y+h/2)*u,u*.317,'#147779','#fff',u*.035);
+     textAt(c,String(j+1),(x+w/2)*u,(y+h/2+.02)*u,u*.395,'white')
+    }else if(!view){
+     paintDot(c,(x+.18)*u,(y+.18)*u,u*.205,'#124b62','#fff',u*.029);
+     textAt(c,game.order[j],(x+.18)*u,(y+.193)*u,u*.27,'white')
+    }
+   });
+   t.links.forEach(([a,b],j)=>{
+    const x=(a%t.n+b%t.n+1)*u/2,y=(Math.floor(a/t.n)+Math.floor(b/t.n)+1)*u/2;
+    const bad=!view&&wrong.includes(j);
+    paintDot(c,x,y,u*.225,bad?'#b52d25':'#293852','#fffcef',u*.04);
+    textAt(c,bad?'×':'=',x,y+.018*u,u*.345,bad?'white':'#ffe77e')
+   })
+  }
+  for(const [j,el] of [...q('wvRack').children].entries()){
+   const cv=el.querySelector('canvas'),c=cv.getContext('2d'),[,,w,h]=bounds(t.slots[0]),d=240/Math.max(w,h);
+   cv.width=w*d;cv.height=h*d;
+   t.pieces[j].forEach((v,k)=>dot(c,(k%w+.5)*d,(Math.floor(k/w)+.5)*d,d,v))
+  }
+ }
+ function clearPick(){selected='';targetSlot=-1}
+ function change(order){
+  game.past.push(game.order);if(game.past.length>40)game.past.shift();
+  game.order=order;clearPick();wrong=[];save();ring(1);update()
+ }
+ function put(letter,j){
+  const pos=game.order.indexOf(letter),next=[...game.order];
+  if(pos===j)next[j]='-';
+  else{if(pos!==-1)next[pos]=next[j];next[j]=letter}
+  change(next.join(''))
+ }
+ function choose(letter){
+  if(targetSlot>=0){put(letter,targetSlot);return}
+  selected=selected===letter?'':letter;update()
+ }
+ function tap(j){
+  if(selected){put(selected,j);return}
+  const here=game.order[j];
+  if(here!=='-'){choose(here);return}
+  targetSlot=j===targetSlot?-1:j;update()
+ }
+ function check(){
+  if(game.finished||game.order.includes('-')||view)return;
+  clearPick();game.tries++;
+  const cells=assemble(t,game.order);
+  wrong=t.links.flatMap(([a,b],j)=>cells[a]===cells[b]?[]:[j]);
+  if(!solution(t,game.order)){save();update();return}
+  const firstWin=!game.won;
+  game.finished=game.won=true;game.past=[];
+  const saved=save();
+  [0,2,3,4].forEach((v,j)=>ring(v,.09*j,true));update();
+  if(firstWin&&saved)document.dispatchEvent(new CustomEvent('ib20gain',{detail:{kind:'weave',id:t.id,level:game.level}}))
+ }
+ function restart(next){
+  if(next){
+   if(!game.finished)return;
+   game.level++;Object.assign(game,blank())
+  }else if(game.finished)Object.assign(game,blank(),{won:true});
+  else if(game.order!=='---'){change('---');return}
+  save();open()
+ }
+ function update(){
+  const full=!game.order.includes('-'),done=game.finished,play=!view&&!done,door=q('weaveDoor');
+  if(door)progress(door);
+  q('wvFault').hidden=!fault;q('wvFault').textContent=fault;
+  q('wvBoard').hidden=!play;q('wvRack').hidden=done||view===2;
+  q('wvBar').hidden=!play;q('wvWin').hidden=!done||!!view;q('wvRef').hidden=!view;
+  q('wvUndo').disabled=!game.past.length;q('wvReset').disabled=game.order==='---';q('wvCheck').disabled=!full;
+  pair8(q('wvMarks'),game.marks);q('wvMarks').disabled=view===2;
+  q('wvLook').textContent=view?'返回':'看图';pair8(q('wvLook'),view);pair8(q('wvNear'),view===1);pair8(q('wvFar'),view===2);
+  [...q('wvRack').children].forEach((el,j)=>{
+   const letter=letters[j],pos=game.order.indexOf(letter);
+   el.querySelector('b').textContent=letter+(pos<0?'':' · '+(pos+1));
+   el.classList.toggle('wvUsed',pos>=0);pair8(el,letter===selected);el.disabled=!!view||done;
+   const a=originals11[t.id].small;
+   el.setAttribute('aria-label','拼块 '+letter+'，'+t.pieces[j].map(k=>a.colorNames[k]).join('、')+(pos<0?'':'，在 '+(pos+1)+' 号位'))
+  });
+  [...q('wvBoard').children].forEach((b,j)=>{
+   const l=game.order[j];b.setAttribute('aria-label',(j+1)+' 号位，'+(l==='-'?'空':'拼块 '+l));
+   pair8(b,j===targetSlot||selected===l)
+  });
+  let note='选一块，再点空位。三块都能放进任意空位。';
+  if(game.order!=='---')note='点两块可交换，连点同一块可收回。';
+  if(full)note='拼满了！点两块可交换，或检查整盘。';
+  if(wrong.length)note='还有 '+wrong.length+' 处没接上。点两块交换，再试试。';
+  if(selected)note='已选 '+selected+'，点位置'+(game.order.includes(selected)?'交换或移动，再点原位收回。':'放下或替换。');
+  if(targetSlot>=0)note='已选 '+(targetSlot+1)+' 号位，点一块放进去。';
+  if(done)note='接好啦！'+[...game.order].join(' · ')+'　已解开 '+count()+' 关';
+  if(view)note=view===1?'对照每个框里的图案，找出对应的拼块。':'橙框标出了这道题在原图中的位置。';
+  q('wvNote').textContent=note;
+  q('wvNote').className=done&&!view?'wvGreat':wrong.length&&!view?'wvOops':'';
+  q('wvRule').hidden=!!view||done;
+  paint()
+ }
+ function open(){
+  load();t=generate(game.seed,game.level);clearPick();wrong=[];view=0;
+  const a=originals11[t.id].small;
+  show('接纹路 · 第 '+fmt(game.level)+' 关',
+   '<section id="wvGame"><div id="wvHeader"><strong></strong><button id="wvMarks" aria-label="为相同颜色标上相同符号">符号</button><button id="wvLook">看图</button></div>'+
+   '<p id="wvFault" role="alert" hidden></p><div class="wvLayout"><div class="wvFrame"><div class="wvSquare"><canvas id="wvCanvas" width="1080" height="1080" role="img"></canvas><div id="wvBoard" role="group" aria-label="拼块位置" aria-describedby="wvCanvas"></div></div></div>'+
+   '<div class="wvPanel"><div id="wvRule"><i aria-hidden="true">=</i> 等号两边紧挨着的豆子要同色</div><p id="wvNote" role="status"></p>'+
+   '<div id="wvRack"></div><div class="wvActions" id="wvBar"><button id="wvUndo">撤销</button><button id="wvReset">重试</button><button id="wvCheck" class="cta">检查整盘</button></div>'+
+   '<div class="wvActions" id="wvWin"><button id="wvRetry">再拼一次</button><button class="cta" id="wvNext">下一关 →</button></div>'+
+   '<div class="wvActions" id="wvRef"><button id="wvNear">局部</button><button id="wvFar">整幅图</button><button class="cta" id="wvBack">返回</button></div></div></div></section>');
+  q('wvHeader').querySelector('strong').append(artFace13(t.id),a.name);
+  t.slots.forEach((slot,j)=>{
+   const b=button('wvSlot','',()=>tap(j)),[x,y,w,h]=bounds(slot);
+   b.dataset.slot=j+1;
+   Object.assign(b.style,{left:100*x/t.n+'%',top:100*y/t.n+'%',width:100*w/t.n+'%',height:100*h/t.n+'%'});
+   q('wvBoard').append(b);
+   const l=letters[j],p=button('wvPiece','',()=>choose(l));p.dataset.piece=l;
+   p.append(cv8(240),element('b','',l));q('wvRack').append(p)
+  });
+  function peek(v){view=v;clearPick();update()}
+  q('wvLook').onclick=()=>peek(view?0:1);q('wvNear').onclick=()=>peek(1);q('wvFar').onclick=()=>peek(2);q('wvBack').onclick=()=>peek(0);
+  q('wvMarks').onclick=()=>{game.marks=!game.marks;save();update()};
+  q('wvUndo').onclick=()=>{if(!game.past.length)return;game.order=game.past.pop();wrong=[];clearPick();save();update()};
+  q('wvCheck').onclick=check;q('wvNext').onclick=()=>restart(true);
+  q('wvReset').onclick=q('wvRetry').onclick=()=>restart(false);
+  update()
+ }
+ return {open,button:door,generate}
+})();
+
+// The postcard and editor share a painter. Pegs and drag targets live in the DOM only.
+const islet20=(()=>{
+ const key='sail.1.islet.v1',hours={day:'晴空',sun:'晚霞',night:'星夜'};
+ // x, ground level, maximum artwork size, accessible landmark
+ const spots=[[210,113,94,'灯塔丘'],[142,171,76,'西草坡'],[278,171,76,'东草坡'],[56,117,69,'花屿北岸'],[63,198,67,'花屿沙滩'],[364,117,69,'月牙湾北岸'],[357,198,67,'月牙湾南岸']];
+ const need=i=>i<3?1:i<5?3:5;
+ const emit=kind=>document.dispatchEvent(new CustomEvent('ib20decor',{detail:{kind}}));
+ const blank=()=>({v:1,light:'day',slots:spots.map(()=>null),rev:0});
+ let temporary=null;
+ document.addEventListener('ib20retry',()=>{if(!pending20.has(key)){
+   temporary=null;const note=q('isleAlert');
+   if(note?.textContent.includes('临时保留')){note.textContent='布置已保存';note.hidden=false}
+ }});
+ function readIsland(){
+  let raw=null,state=blank(),warning='';
+  try{
+   raw=vault9.getItem(key);
+   if(temporary&&temporary.raw===raw)return {...temporary,temporary:true};
+   if(raw!==null){
+    const d=JSON.parse(raw);
+    if(d?.v!==1||!Object.hasOwn(hours,d.light)||typeof d.light!=='string'||!Array.isArray(d.slots)||d.slots.length!==spots.length||
+       !d.slots.every(id=>id===null||typeof id==='string'&&id&&id.length<=512)||!Number.isSafeInteger(d.rev)||d.rev<0)throw Error();
+    state=d
+   }
+  }catch{warning='海岛存档读取异常，已保留原记录。本次仅可临时布置。'}
+  return {state,raw,warning}
+ }
+ function collection(){
+  const all=new Map();
+  for(const item of journal20.items()){
+   const a=item?.art;
+   if(typeof item?.id!=='string'||!item.id||item.id.length>512||all.has(item.id)||!Number.isInteger(a?.n)||a.n<1||a.n>96||a.map?.length!==a.n*a.n||!a.pal?.length)continue;
+   all.set(item.id,item)
+  }
+  return all
+ }
+ const capacity=(items,d)=>items.size>=5||d.slots.slice(5).some(Boolean)?7:items.size>=3||d.slots.slice(3).some(Boolean)?5:3;
+ // A full square chart (especially a photograph) keeps its frame. Other charts are
+ // cropped to the occupied pegs so figures can stand directly on the grass.
+ const figures=new WeakMap();
+ function figure(item){
+  const a=item.art;
+  if(figures.has(a))return figures.get(a);
+  const n=a.n,u=Math.ceil(365/n),cv=cv8(n*u);
+  let l=n,r=-1,t=n,b=-1,count=0;
+  a.map.forEach((v,i)=>{
+   if(v<0)return;
+   const x=i%n,y=Math.floor(i/n);
+   l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);count++
+  });
+  if(!count)return null;
+  const framed=item.group==='相册'||count>n*n*.92;
+  if(framed){l=t=0;r=b=n-1}
+  const w=(r-l+1)*u,h=(b-t+1)*u,pad=framed?15:8;
+  const out=cv8(w+pad*2);out.height=h+pad*2;
+  const c=out.getContext('2d');
+  if(framed){
+   c.fillStyle='#c68551';c.fillRect(0,0,out.width,out.height);
+   c.fillStyle='#fff9dd';c.fillRect(0,0,out.width,out.height-4)
+  }
+  if(n<=27){
+   if(!framed){
+    // A cream backing joins the beads, like a finished ironed motif.
+    c.fillStyle='#fff9e6';
+    c.beginPath();
+    a.map.forEach((v,i)=>{
+     if(v<0)return;
+     const x=(i%n-l+.5)*u+pad,y=(Math.floor(i/n)-t+.5)*u+pad;
+     const radius=.52*u+Math.min(5,u*.16);
+     c.moveTo(x+radius,y);c.arc(x,y,radius,0,Math.PI*2)
+    });
+    c.fill()
+   }
+   front8(a,null,cv);
+   c.drawImage(cv,l*u,t*u,w,h,pad,pad,w,h)
+  }else{
+   // On large charts the actual beads are only a few export pixels across.
+   a.map.forEach((v,i)=>{
+    if(v<0)return;
+    const x=(i%n-l)*u+pad,y=(Math.floor(i/n)-t)*u+pad;
+    c.fillStyle=a.pal[v];c.fillRect(x,y,u,u);
+    c.fillStyle='#13264a33';c.fillRect(x+u*.35,y+u*.35,u*.3,u*.3);
+    c.fillStyle='#ffffff38';c.fillRect(x,y,u,u*.14)
+   })
+  }
+  figures.set(a,out);return out
+ }
+ function paint(cv,d,all){
+  const night=d.light==='night',gold=d.light==='sun',cap=capacity(all,d);
+  const [sky,mist,sun,deep,sea,tide,far,cloud]=seas[d.light];
+  const grass=night?['#255571','#16827f','#50b98f','#88d599']:gold?['#368464','#78b957','#afd75f','#e0ee8b']:['#158365','#4db865','#99db66','#cbef88'];
+  const sand=night?['#855f69','#cc947f','#efc58f']:['#c17a48','#ffbc6e','#ffe2a0'];
+  const ink=night?'#fffad3':'#1d6485',foam=night?'#7fe8e5':'#ffffed';
+  const c=cv.getContext('2d'),turn=Math.PI*2;
+  c.save();c.setTransform(cv.width/420,0,0,cv.height/238,0,0);
+  c.lineJoin=c.lineCap='round';
+  let seed=4283;
+  const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+  const rect=(x,y,w,h,tone)=>{c.fillStyle=tone;c.fillRect(x,y,w,h)};
+  function oval(x,y,w,h,tone,a=0){c.fillStyle=tone;c.beginPath();c.ellipse(x,y,w,h,a,0,turn);c.fill()}
+  function line(path,tone,w=0){
+   c.beginPath();c.moveTo(...path[0]);
+   for(const p of path.slice(1))if(p.length===2)c.lineTo(...p);else c.quadraticCurveTo(...p);
+   if(w){c.lineWidth=w;c.strokeStyle=tone;c.stroke()}
+   else{c.closePath();c.fillStyle=tone;c.fill()}
+  }
+  function grad(a,b,...colors){
+   const g=c.createLinearGradient(0,a,0,b);
+   colors.forEach((cl,i)=>g.addColorStop(i/(colors.length-1),cl));return g
+  }
+  function star(x,y,r,tone){
+   line(Array.from({length:8},(_,i)=>[x+Math.sin(i*turn/8)*r*(i%2?.32:.84),y+Math.cos(i*turn/8)*r*(i%2?.32:1)]),tone)
+  }
+  function local(x,y,z,f){c.save();c.translate(x,y);c.scale(z,z);f();c.restore()}
+  function puff(x,y,z){
+   local(x,y,z,()=>{
+    c.globalAlpha=night?.23:.88;
+    c.beginPath();
+    for(const [a,b,r] of [[-28,1,9],[-13,-4,14],[6,-9,18],[26,0,11],[37,5,6]]){
+     c.moveTo(a+r,b);c.arc(a,b,r,0,turn)
+    }
+    c.moveTo(49,8);c.ellipse(1,8,48,4,0,0,turn);c.fillStyle=cloud;c.fill()
+   })
+  }
+  rect(0,0,420,90,grad(0,90,sky,gold?'#ffce95':night?'#6a71ba':'#a1e7f8',mist));
+  if(night)for(let i=0;i<80;i++)star(420*rnd(),rnd()*78,.6+1.6*rnd(),i%2?'#fcf5c8':'#fff');
+  const sx=298,sy=gold?67:34;
+  for(const [r,alpha] of [[38,'25'],[29,'4f'],[21,'ff']])oval(sx,sy,r,r,sun+alpha);
+  if(night)for(const [x,y,r] of [[-10,4,4],[1,14,2],[12,-6,3]])oval(sx+x,sy+y,r,r,'#eecc84a6');
+  puff(22,37,.92);puff(110,62,.45);puff(367,46,1);puff(225,65,.6);puff(405,12,.4);
+  for(const [x,y,z] of [[103,28,7],[120,19,4],[127,33,5]])line([[x-z,y],[x-1,y,x,y+3],[x+2,y-1,x+z,y]],ink,1.7);
+  for(let j=0;j<2;j++){
+   c.save();if(j){c.translate(420,0);c.scale(-1,1)}
+   line([[-1,65],[13,48,39,65],[60,82,81,74],[105,65,122,78],[175,84,188,91],[-1,90]],far+'a6');
+   line([[-1,71],[32,56,55,81],[78,98],[-1,96]],night?'#535587':'#529ea0');
+   c.restore()
+  }
+  rect(0,88,420,150,grad(87,238,deep,sea,tide));
+  rect(0,88,420,1.3,foam+'b8');
+  for(let i=0;i<160;i++){
+   const x=rnd()*440-10,y=90+rnd()*148;
+   oval(x,y,1.5+10*rnd(),.3+.7*rnd(),i%3?foam+'65':'#0d607529')
+  }
+  for(let j=0;j<14;j++)oval(sx+32*rnd()-16,90+j*2,4+12*rnd(),.7,sun+'af');
+  function flower(x,y,r,tone){
+   for(let j=0;j<5;j++)oval(x+Math.sin(j*turn/5)*r,y+Math.cos(j*turn/5)*r,r*.82,r*.82,tone);
+   oval(x,y,r*.65,r*.65,'#ffbd3e')
+  }
+  function bush(x,y,z,fl=true){
+   local(x,y,z,()=>{
+    for(let i=-3;i<=3;i++){
+     const a=i*.41,h=9+Math.cos(i*4)*2.2;
+     oval(Math.sin(a)*h*.8,-Math.cos(a)*h*.8,4.2,h,grass[(i+4)%3],a)
+    }
+    if(fl){flower(-6,-8,2.6,'#fffceb');flower(4,-6,3,'#ff8192')}
+   })
+  }
+  function palm(x,y,z,dir){
+   local(x,y,z,()=>{
+    c.scale(dir,1);
+    line([[0,0],[0,-24,16,-52]],'#935133',6.8);
+    line([[-1,-1],[-1,-24,15,-52]],'#ee9d53',4);
+    for(let j=0;j<5;j++)line([[j*j*.52-2,-5-j*8],[j*j*.52+2,-4-j*8]],'#b8693c',1.4);
+    c.translate(16,-52);
+    for(const [i,[x,y]] of [[-28,17],[30,19],[-36,-1],[27,-9],[-16,-20],[9,-24]].entries()){
+     line([[0,0],[x*.3,y-18,x,y],[x*.7,y-2,x*.61,y*.75],[x*.56,y*.55-5],[x*.51,y*.73],[x*.3,y*.57,0,2]],grass[i%3]);
+     line([[0,0],[x*.44,y-10,x*.81,y-2]],'#16634b66',1)
+    }
+    for(const [x,y] of [[-3,4],[4,6],[0,0]])oval(x,y,4,4,'#ae623d')
+   })
+  }
+  function beach(x,y,w,h,green){
+   oval(x,y+6,w+11,h+6,'#08788442');oval(x,y+4,w+6,h+3,foam+'cc');
+   oval(x,y+3,w+3,h,sand[0]);oval(x,y,w+2,h,sand[1]);oval(x,y-3,w,h-1,sand[2]);
+   for(let j=0;j<27;j++){
+    const z=rnd()*Math.PI;
+    oval(x+Math.cos(z)*w*.89,y-4+Math.sin(z)*(h-2),1+rnd(),.72,'#bd723c66')
+   }
+   if(green){
+    oval(x,y-6,w*.93,h*.88,grass[0]);oval(x,y-9,w*.93,h*.89,grass[1]);
+    oval(x,y-11,w*.91,h*.85,grass[2]);oval(x-3,y-13,w*.83,h*.74,grass[3])
+   }
+  }
+  function planks(x,y,n,v){
+   local(x,y,1,()=>{
+    if(v)c.rotate(Math.PI/2);
+    rect(-3,-7,n*6,19,'#844932');
+    for(let j=0;j<n;j++){
+     const x=j*6-3;
+     rect(x,-10,5.3,19,j%2?'#ed9960':'#f5b66d');
+     rect(x,-9,.9,17,'#ffe6a7');
+     for(const k of [-7,6])oval(x+2.8,k,.7,.7,'#784632')
+    }
+   })
+  }
+  // Each new shore appears on the postcard when its collection milestone is met.
+  for(const j of [0,1]){
+   const x=j?364:56,sgn=j?1:-1,unlocked=cap>(j?5:3);
+   if(unlocked){
+    beach(x,121,48,17,true);beach(x-sgn*7,197,52,19,false);
+    planks(x-sgn*31,139,8,true);bush(x+sgn*33,118,.83);palm(x+sgn*32,192,.72,sgn);
+    bush(x+sgn*25,199,.7);flower(x-sgn*26,206,2,'#ff9172')
+   }else{
+    beach(x+sgn*7,124,34,12,false);
+    palm(x+sgn*5,118,.82,sgn);palm(x-sgn*4,119,.47,-sgn);bush(x,121,.8);
+    for(let i=0;i<4;i++)oval(x+sgn*(i*7-8),194+i%2*4,7,4,foam+'7a')
+   }
+  }
+  beach(210,170,121,37,true);
+  // A little trail winds through the terraced lawn and ends at the jetty.
+  line([[210,126],[171,148,208,160],[221,166,210,194]],sand[2],18);
+  for(const [x,y] of [[195,148],[206,158],[214,170],[208,182]])oval(x,y,5.6,3,'#fff8ce');
+  oval(210,132,66,18,grass[0]+'55');
+  oval(210,127,64,16,grass[0]);rect(146,109,128,19,sand[0]);
+  oval(210,124,64,15,sand[0]);oval(212,121,62,15,sand[1]);
+  for(let i=0;i<19;i++){
+   const a=i*.164;
+   oval(210+Math.cos(a)*60,112+Math.sin(a)*15,3.8,9-(i%4),i%2?sand[0]:sand[1])
+  }
+  oval(210,113,66,17,grass[0]);oval(210,110,66,17,grass[1]);oval(210,106,66,17,grass[2]);
+  oval(210,106,59,14,grass[3]);oval(210,108,42,9,sand[2]);
+  for(const sg of [-1,1]){
+   palm(210+sg*62,128,sg===1?.75:.86,sg);bush(210+sg*56,131,.86);
+   bush(210+sg*104,165,1);bush(210+sg*89,178,.74);bush(210+sg*36,179,.74);
+   for(let i=0;i<4;i++)flower(210+sg*(24+i*8),111+Math.sin(i)*3,1.7,i%2?'#ff7169':'#fffbd1');
+   for(let i=0;i<4;i++)oval(210+sg*(45+i*9),187-i%2*4,2.4,1.2,'#fffaf2')
+  }
+  planks(210,193,6,true);
+  for(const x of [198,222])for(const y of [199,222]){
+   rect(x-2.5,y-7,5,12,'#975139');oval(x,y-7,2.5,1.7,'#ffdb92');
+   rect(x-3,y-4,6,2,'#fff7ce')
+  }
+  if(night||gold)for(const [x,y] of [[168,121],[251,121],[198,191],[222,191],[102,171],[319,171]]){
+   const halo=c.createRadialGradient(x,y,1,x,y,12);halo.addColorStop(0,'#fff1a6');halo.addColorStop(1,'#ffd25200');
+   oval(x,y,12,12,halo);star(x,y,4,'#fff7ce')
+  }
+  // The sea has a little red dinghy, gulls and a scattered trail of glints.
+  local(255,222,.76,()=>{
+   oval(0,1,24,2,'#09799777');line([[0,-1],[0,-39]],'#a16146',2);
+   line([[2,-38],[14,-35],[2,-31]],'#ff6552');
+   line([[-2,-33],[-18,-10],[-2,-10]],'#ffffec');line([[2,-27],[15,-10],[2,-10]],'#ffbd45');
+   line([[-23,-8],[22,-8],[15,0],[-15,0]],'#e85848');rect(-20,-7,40,2,'#ffeaaf')
+  });
+  for(const [x,y] of [[19,158],[31,222],[88,88],[124,211],[292,218],[382,145],[397,216],[63,164],[348,166]])star(x,y,3.6,foam);
+  for(const [x,y] of [[18,176],[364,225],[148,221],[309,201],[49,148],[392,161]])line([[x-10,y],[x-5,y+4,x,y],[x+5,y+4,x+10,y]],foam+'cd',1.5);
+  const labels=[];
+  d.slots.forEach((id,i)=>{
+   const item=all.get(id);if(!item)return;
+   const art=figure(item);if(!art)return;
+   const [x,y,size]=spots[i],scale=size/Math.max(art.width,art.height),w=art.width*scale,h=art.height*scale;
+   oval(x,y-1,w*.49,4.6,'#4d364044');oval(x,y,w*.37,2.7,'#392b4542');
+   c.save();c.imageSmoothingQuality='high';c.shadowColor='#17244c59';c.shadowBlur=4;c.shadowOffsetY=4;
+   c.drawImage(art,x-w*.5,y-h,w,h);c.restore();labels.push(item.name)
+  });
+  c.restore();
+  cv.setAttribute('aria-label','我的海岛 · '+hours[d.light]+(labels.length?' · '+labels.join('、'):''))
+ }
+ function preview(canvas){
+  paint(canvas,readIsland().state,collection());return canvas
+ }
+ function open(){
+  const saved=readIsland(),all=collection(),undo=[];
+  let d=saved.state,raw=saved.raw,warning=saved.warning||'',blocked=!!warning&&!saved.temporary;
+  let from=-1,pick='',group='',page=0;
+  function persist(next,kind){
+   if(kind!=='undo'){undo.push(d);if(undo.length>24)undo.shift()}
+   d={v:1,rev:d.rev+1,light:next.light,slots:next.slots.slice()};
+   const value=JSON.stringify(d);
+   if(!blocked)try{
+    if(vault9.getItem(key)!==raw){
+     blocked=true;warning='其他窗口已更新海岛。本页改动仅可导出，重新打开可读取新布置。'
+    }else{
+     vault9.setItem(key,value);
+     if(vault9.getItem(key)!==value)throw Error();
+     raw=value;temporary=null;warning=''
+    }
+   }catch{
+    // The legacy guest vault may already hold a volatile copy after a failed write.
+    try{if(vault9.getItem(key)===value)raw=value}catch{}
+    warning='未能存到本机。本次布置仅临时保留，请先保存海岛图片。';
+    temporary={raw,state:d,warning}
+   }
+   from=-1;pick='';render();
+   if(kind==='place')emit('place')
+  }
+  function place(i){
+   if(i>=capacity(all,d))return;
+   if(pick){
+    const slots=d.slots.slice();slots[i]=pick;persist({...d,slots},'place')
+   }else if(from===i){from=-1;render()}
+   else if(from>=0&&d.slots[from]){
+    const slots=d.slots.slice();[slots[from],slots[i]]=[slots[i],slots[from]];persist({...d,slots},'place')
+   }else{from=i;render()}
+  }
+  function chooseItem(id){
+   pick=pick===id?'':id;
+   if(from>=0&&pick)place(from);else render()
+  }
+  function exportView(){
+   const cv=cv8(1260);cv.height=714;paint(cv,d,all);
+   show('海岛明信片','<section id="isleExport"><img id="islePrint" class="vPicture" alt="海岛明信片"><p class="foot8">1260 × 714 像素 · 也可以长按图片保存</p><div class="actions"><button id="isleBack" class="dialogbtn">返回布置</button><a download id="isleDownload" class="cta">下载 PNG</a></div><button id="isleShare" class="textbtn">分享海岛</button></section>');
+   const img=q('islePrint');img.src=cv.toDataURL('image/png');
+   const link=q('isleDownload');
+   offerPrint(link,img,'岛屿拼豆-我的海岛-'+hours[d.light]+'.png');link.onclick=()=>emit('save');
+   q('isleBack').onclick=editor;q('isleShare').onclick=()=>journal20.share(cv,'我的海岛 · '+hours[d.light])
+  }
+  function inventory(){
+   const allItems=[...all.values()],groups=[...new Set(allItems.map(a=>a.group))];
+   const list=group?allItems.filter(a=>a.group===group):allItems;
+   const per=4,last=Math.max(0,Math.ceil(list.length/per)-1);
+   page=Math.max(0,Math.min(page,last));
+   const picker=q('isleFilter'),row=q('isleItems');
+   if(!picker.options.length){
+    picker.add(new Option('全部作品',''));
+    groups.forEach(g=>picker.add(new Option(g,g)));
+    picker.hidden=groups.length<=1
+   }
+   picker.value=group;
+   q('islePrev').disabled=page===0;q('isleNext').disabled=page===last;
+   q('islePages').hidden=!last;
+   q('islePage').textContent=(page+1)+' / '+(last+1);
+   row.replaceChildren();
+   for(const item of list.slice(page*per,page*per+per)){
+    const b=button('isleItem','',()=>chooseItem(item.id));
+    b.dataset.isleItem=item.id;b.setAttribute('aria-pressed',String(pick===item.id));b.title=item.name;
+    const pic=figure(item),cv=cv8(160);
+    if(pic){
+     const k=150/Math.max(pic.width,pic.height),w=pic.width*k,h=pic.height*k;
+     const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(pic,(160-w)/2,(160-h)/2,w,h)
+    }
+    const n=d.slots.filter(id=>id===item.id).length;
+    b.append(cv,element('span','',item.name));
+    if(n)b.append(element('small','',n===1?'在岛上':'×'+n));
+    row.append(b)
+   }
+   if(list.length<=2){
+    const hint=element('div','isleCollect',!all.size?'完成一幅拼豆就能布置海岛。':list.length===1?'完成拼豆，收集更多作品。\n同一幅可以放在不同位置。':'同一幅可以放在不同位置。');
+    hint.style.gridColumn='span '+(4-list.length);row.append(hint)
+   }
+  }
+  function render(){
+   const cap=capacity(all,d),area=cap===3?'花屿':'月牙湾',missing=d.slots.filter(id=>id&&!all.has(id)).length;
+   q('isleLevel').textContent=cap===7?'三片岛屿已开放':'再集 '+(need(cap)-all.size)+' 幅解锁'+area;
+   q('isleCount').textContent=all.size+' 幅作品 · 已放 '+d.slots.filter(id=>all.has(id)).length+' / '+cap;
+   const note=q('isleAlert');
+   note.textContent=[warning,missing?missing+' 幅原作已不在图册，点问号可替换或收回。':''].filter(Boolean).join(' ');
+   note.hidden=!note.textContent;
+   q('isleUndo').disabled=!undo.length;
+   q('isleRemove').hidden=from<0||!d.slots[from];
+   q('isleCancel').hidden=from<0&&!pick;
+   const chosen=all.get(pick)?.name;
+   const text=chosen?'点 ＋ 摆放「'+chosen+'」，点已有作品可替换':from<0?'选作品，再点 ＋ 摆放。已放的作品可以拖动。':
+    !d.slots[from]?'已选'+spots[from][3]+'，点下方作品摆放':'点另一处移动或交换，选作品替换';
+   q('isleHint').textContent=text;
+   for(const el of q('isleTime').children)el.setAttribute('aria-pressed',String(d.light===el.dataset.light));
+   paint(q('isleCanvas'),d,all);
+   for(const [i,b] of [...q('islePegs').children].entries()){
+    const [x,y,z,label]=spots[i],id=d.slots[i],item=all.get(id);
+    b.hidden=i>=cap;
+    b.classList.toggle('filled',!!item);b.classList.toggle('absent',!!id&&!item);
+    b.setAttribute('aria-pressed',String(i===from));
+    b.setAttribute('aria-label',label+' · '+(item?.name||(id?'原作缺失':'空位')));
+    b.style.left=x/4.2+'%';b.style.top=(y-(item?z*.46:15))/2.38+'%';
+    b.style.setProperty('--peg',z/4.2+'%');
+    b.textContent=item?'':id?'?':'＋'
+   }
+   inventory()
+  }
+  function editor(){
+   show('我的海岛','<section id="isleEditor">'+
+    '<div class="isleHeading"><b id="isleCount"></b><span id="isleLevel"></span></div>'+
+    '<div id="isleMap"><canvas id="isleCanvas" width="1260" height="714"></canvas><div id="islePegs"></div></div>'+
+    '<div class="isleBar"><div id="isleTime" aria-label="景致时段"></div><button id="isleUndo">↶ 撤销</button></div>'+
+    '<div id="isleAlert" role="alert" hidden></div>'+
+    '<div class="isleTools"><span id="isleHint" role="status"></span><button id="isleRemove">收回</button><button id="isleCancel">取消</button></div>'+
+    '<div class="isleShelf"><b>作品匣</b><select id="isleFilter" aria-label="筛选作品"></select><div id="islePages"><button id="islePrev" aria-label="上一页">‹</button><span id="islePage"></span><button id="isleNext" aria-label="下一页">›</button></div></div>'+
+    '<div id="isleItems"></div><div class="actions"><button id="isleDone" class="dialogbtn">完成布置</button><button class="cta" id="isleSave">保存海岛</button></div></section>');
+   q('isleDone').onclick=closeDialog;
+   q('isleSave').onclick=exportView;
+   q('isleUndo').onclick=()=>{if(undo.length)persist(undo.pop(),'undo')};
+   q('isleRemove').onclick=()=>{
+    if(from<0)return;
+    const slots=d.slots.slice();slots[from]=null;persist({...d,slots},'remove')
+   };
+   q('isleCancel').onclick=()=>{from=-1;pick='';render()};
+   q('islePrev').onclick=()=>{page--;inventory()};
+   q('isleNext').onclick=()=>{page++;inventory()};
+   q('isleFilter').onchange=e=>{group=e.target.value;page=0;inventory()};
+   for(const [k,label] of Object.entries(hours)){
+    const b=button('',label,()=>{if(d.light!==k)persist({...d,light:k},'light')});
+    b.dataset.light=k;q('isleTime').append(b)
+   }
+   const layer=q('islePegs');
+   let drag=null;
+   spots.forEach((spot,i)=>{
+    const b=button('islePeg','',()=>place(i));b.dataset.isleSlot=i;
+    layer.append(b);
+    b.onpointerdown=e=>{
+     if(!e.isPrimary||e.button||drag||!all.has(d.slots[i]))return;
+     drag={pointer:e.pointerId,x:e.clientX,y:e.clientY,i};b.setPointerCapture(e.pointerId)
+    };
+    b.onpointermove=e=>{
+     if(drag?.pointer!==e.pointerId)return;
+     const {x,y}=drag,dx=e.clientX-x,dy=e.clientY-y;
+     if(!drag.ghost&&Math.hypot(dx,dy)>7){
+      const ghost=cv8(200),img=figure(all.get(d.slots[i])),scale=200/Math.max(img.width,img.height);
+      ghost.getContext('2d').drawImage(img,100-img.width*scale/2,100-img.height*scale/2,img.width*scale,img.height*scale);
+      ghost.className='isleGhost';q('isleMap').append(ghost);drag.ghost=ghost
+     }
+     if(drag.ghost){
+      const r=layer.getBoundingClientRect();
+      drag.ghost.style.left=(e.clientX-r.left)+'px';drag.ghost.style.top=(e.clientY-r.top)+'px';
+      let dest=-1,best=Infinity;
+      for(const [k,target] of [...layer.children].entries()){
+       const a=target.getBoundingClientRect(),dist=Math.hypot(e.clientX-a.x-a.width/2,e.clientY-a.y-a.height/2);
+       if(k!==i&&!target.hidden&&dist<Math.max(31,r.width*.105)&&dist<best){best=dist;dest=k}
+      }
+      drag.dest=dest;
+      [...layer.children].forEach((el,j)=>el.classList.toggle('over',j===dest))
+     }
+    };
+    b.onpointerup=b.onlostpointercapture=b.onpointercancel=e=>{
+     if(drag?.pointer!==e.pointerId)return;
+     const {ghost,dest}=drag;drag=null;
+     if(!ghost)return;
+     ghost.remove();for(const el of layer.children)el.classList.remove('over');
+     if(e.type==='pointerup'){
+      // Pointer capture routes the synthetic click back to the starting peg.
+      const release=()=>{layer.removeEventListener('click',stop,true);layer.removeEventListener('pointerdown',release,true)};
+      const stop=ev=>{if(ev.detail)ev.stopImmediatePropagation();release()};
+      layer.addEventListener('click',stop,{capture:true,once:true});
+      layer.addEventListener('pointerdown',release,{capture:true,once:true});setTimeout(release,400);
+      if(dest>=0){from=i;pick='';place(dest)}
+     }
+    }
+   });
+   render()
+  }
+  editor();emit('open')
+ }
+ return {open,preview,figure}
+})();
+
+// Each mini has an independent, hand-pixelled silhouette. A dot is an empty peg.
+const minis20=(()=>{
+ const raw=[
+ ['山海异兽','fox','九尾灵狐','O..O.O..O OO.O.O.OO OOOO.OOOO .OOOWOOO. .OWWWWWO. .WWDWDWW. ..WWDWW.. ...WWW... ..OO.OO..'],
+ ['山海异兽','bird','青鸾','....Y.... ...YMY... G..MMW..G MGMMDYO.G .MMMWMMM. ..GMMMG.. ...gMg... ..Mg.gM.. .MY...YM.'],
+ ['山海异兽','dragon','小角龙','.Y...Y... .YGGGY... .GGGGG..G GGWDGGG.G GGWGCGG.G .GCCCGGG. ..GCCCGg. ..gg.gg..'],
+ ['萌宠','bun','蜜桃兔','.WW...WW. .WPW.WPW. .WPW.WPW. .WWWWWWW. WWWWWWWWW WWDWWWDWW .WPWDWPW. ..WWWWW.. ...pWp...'],
+ ['萌宠','pup','吐司犬','..OOOOO.. .OCCCCCO. ONCCCCCNO ONDCCCDNO ONCCWCCNO .CCWDWCC. ..CCpCC.. ...RRR...'],
+ ['萌宠','mew','橘团子','O.......O OO.....OO OPOOOOOPO OOOoOoOOO OOOOOOOOO OODOWODOO .OPWDWPO. ..WWWWW..'],
+ ['东方神话','lotus','莲台','....p.... .p.PWP.p. .PPWWWPP. ..PPWPP.. P..PPP..P .PPPPPPP. ...YYY... .GGG.GGG. ..g...g..'],
+ ['东方神话','fan','芭蕉扇','...GGGG.. ..GMgMMG. .GMMgMMMG GMMMgMMMg gMMMgMMg. .ggNgMg.. ...Ngg... ..N...... .R.......'],
+ ['东方神话','moon','月宫灯','....N.... ..YYYYY.. .rRRRRRr. rORYYYROr rORYWYROr .rRYYYRr. ..YYYYY.. ....R.... ...R.R...'],
+ ['四季','spring','春樱','...PPP... P..PWP..P PPPPWPPPP .PWWYWWP. .PPWYWPP. ..PPWPP.. .PPP.PPP. ..P...P..'],
+ ['四季','summer','夏日西瓜','......... RRRRRRRRR RDRRDRRDR .RRRRRRR. G.RDRDR.G GGWWWWWGG .ggggggg. ...ggg...'],
+ ['四季','autumn','秋枫','....R.... ...ORO... .R.ORO.R. .ROOROOR. ORRRRRRRO .ORRRRRO. ..RRNRR.. ....N.... ...N.....'],
+ ['四季','winter','冬雪','....B.... .A.BBB.A. ..A.B.A.. .B.ABA.B. BBBBWBBBB .B.ABA.B. ..A.B.A.. .A.BBB.A. ....B....'],
+ ['奇幻冒险','gem','海蓝宝','..AAAAA.. .AWABABA. AbAABAABb bbbbbbbbb .BbAAAbB. ..BbAbB.. ...BbB... ....b....'],
+ ['奇幻冒险','hat','星尘帽','.....Vvv. ....VV..Y ...VVV... ...VYVV.. ..VVVVV.. ..YYYYYY. .VVVVVVV. bbbbbbbbb'],
+ ['奇幻冒险','key','琥珀钥匙','..YYY.... .Y...Y... .Y.W.Y... .Y...Y... ..YYY.... .....Y.Y. ......Y.. .....Y.Y. ........Y']
+ ];
+ const minis=new Map();
+ for(const [group,key,name,str] of raw){
+  const rows=str.split(' '),n=9,keys=[...new Set(str.replace(/[. ]/g,''))],pal=keys.map(ch=>palette[ch]);
+  if(rows.length>9||rows.some(row=>row.length!==9)||pal.includes(undefined))throw Error('小图尺寸 '+key);
+  const map=rows.join('').padEnd(n*n,'.').split('').map(ch=>keys.indexOf(ch));
+  minis.set(key,{group,key,name,n,pal,map,parts:['上部','中部','下部']})
+ }
+ return minis
+})();
+
+// This literal is only flipped in memory by the optional same-origin server.
+const served20=/*SERVICE20*/false;
+const research20=(()=>{
+ const key='ib.research.optin.20';
+ const day=()=>Math.floor((Date.now()+28800000)/86400000);
+ const read=()=>{try{const d=JSON.parse(localStorage.getItem(key));return d?.version===1&&d.days?d:null}catch{return null}};
+ let log=read(),watch=null;
+ function toggle(){
+  if(log){localStorage.removeItem(key);log=null}
+  else{
+   const blank={version:1,first:null,days:{},completed:0,second:false,decor:0,downloads:0,placed:0};
+   localStorage.setItem(key,JSON.stringify(blank));log=blank
+  }
+ }
+ function event(kind,work){
+  if(!log)return;
+  try{
+   if(!read()){log=null;return}
+   const n=day();
+   if(kind==='place'){
+    log.first??=n;log.days[n]=1;
+    if(log.completed&&work!==log.after)log.second=true;
+    log.placed++
+   }else if(kind==='finish'){
+    if(!log.completed)log.after=work;
+    if(/^patch-/.test(work)&&!log.run)log.run={start:Date.now(),additional:0};
+    else if(log.run&&/^(patch|weave)-/.test(work)&&Date.now()-log.run.start<=300000)log.run.additional++;
+    log.completed++
+   }else if(kind==='decor-place')log.decor++;
+   else if(kind==='decor-save')log.downloads++;
+   else return;
+   for(const k of Object.keys(log.days))if(n-Number(k)>90&&Number(k)!==log.first+1)delete log.days[k];
+   localStorage.setItem(key,JSON.stringify(log))
+  }catch{log=null}
+ }
+ function enter(t,sheet){
+  watch=null;
+  if(!log||log.resume||!t.mosaic||t.simple||lens8<0||!sheet.order.length)return;
+  const st=stat8(t,sheet);if(st.done)return;
+  watch={t,base:st.ok};log.resume={start:Date.now(),done:false};
+  try{if(read())localStorage.setItem(key,JSON.stringify(log))}catch{}
+ }
+ function observe(t,sheet){
+  if(!log?.resume||watch?.t!==t||log.resume.done||Date.now()-log.resume.start>60000)return;
+  const a=stat8(t,sheet);
+  if(a.done||a.ok-watch.base>=3){
+   log.resume.done=true;
+   try{if(read())localStorage.setItem(key,JSON.stringify(log))}catch{}
+  }
+ }
+ function summary(){
+  if(!log)return null;
+  return {firstTouchDay:log.first,activeDays:Object.keys(log.days).length,completed:log.completed,second:log.second,
+   d1:log.first===null||day()<=log.first+1&&!log.days[log.first+1]?null:!!log.days[log.first+1],
+   decor:log.decor,saveClicks:log.downloads,asOf:day(),
+   zoom:!log.resume?'待续拼':log.resume.done?'达成':Date.now()-log.resume.start>60000?'未达成':'观察中',
+   more:!log.run?'待首通':log.run.additional>=2?'达成':Date.now()-log.run.start>300000?'未达成':'观察中'}
+ }
+ return {summary,toggle,event,enter,observe}
+})();
+const backup20=(()=>{
+ const mark='ib.infinite.v1.';
+ const owned=k=>k.startsWith(mark)&&/^(?:sail\.1\.(?:state|page\.\d+|mosaic\.[a-z0-9-]{1,45}\.\d+\.[0-8]|(?:photo81|patches|riddles|islet|weave)\.v1)|island-beads\.(?:v[12]|(?:mystery|tide|restore|studio|blocks)\.v1|calendar\.9|paper\.8|visitor\.9))$/.test(k.slice(mark.length));
+ const error=msg=>{throw Error(msg)};
+ const obj=a=>a&&typeof a==='object'&&!Array.isArray(a);
+ const parse=value=>JSON.parse(value,(k,v)=>{
+   if(['__proto__','prototype','constructor','password','cookie','token','authorization'].includes(k)||/[<>]/.test(k)||typeof v==='string'&&/[<>]/.test(v))error('备份中含有不支持的字段。');
+   return v
+ });
+ function check(data){
+  if(!obj(data)||data.format!=='islands/2'||!Number.isSafeInteger(data.time)||!obj(data.files)||!data.files[mark+head]||Object.keys(data.files).length>2048)error('请选择完整的岛屿拼豆进度文件。');
+  for(const [key,value] of Object.entries(data.files)){
+   if(!owned(key)||typeof value!=='string')error('备份中含有无关文件。');
+   const v=parse(value);
+   if(key.endsWith('photo81.v1')){
+    if(!Array.isArray(v)||v.length>16||new Set(v.map(t=>t.id)).size!==v.length||v.some(t=>!/^p81[a-z0-9]{3,36}$/.test(t.id)||readPhoto8(t)?.n!==81))error('照片图纸格式有误。')
+   }else if(key===mark+head){
+    if(!obj(v)||v.v!==1||!validIsland(v)||!Array.isArray(v.recent)||!v.recent.every(validIsland)||!Number.isSafeInteger(v.seed)||!Number.isSafeInteger(v.rev)||!obj(v.cards)||!obj(v.post)||!obj(v.drafts)||v.free20&&!obj(v.free20))error('航线存档有误。');
+    const d=v.studio;
+    if(d&&(!obj(d)||d.v!==1||!['sets','route','mail','prizes','flags'].every(k=>obj(d[k]))||!['patch','weave','riddle','photos'].every(k=>Number.isSafeInteger(d[k])&&d[k]>=0)||Object.values(d.prizes).some(a=>!obj(a)||typeof a.name!=='string'||!a.art)))error('工坊存档有误。');
+    if(v.free20&&Object.values(v.free20).some(a=>!obj(a)||!Number.isSafeInteger(a.i)||!(a.type==='side'?allKeys.includes(a.key):minis20.has(a.key))))error('作品存档有误。')
+   }else if(key.includes('.mosaic.')){
+    if(!Array.isArray(v?.cells)||v.cells.length!==729||v.cells.some(i=>!Number.isInteger(i)||i< -1||i>9)||!Array.isArray(v.order))error('分区存档有误。')
+   }else if(key.includes('.page.')){if(!Array.isArray(v))error('岛册格式有误。')}
+   else if(!obj(v))error('备份内容不完整。')
+  }
+  return data
+ }
+ function diskFiles(){
+  const files={};
+  for(const k of Object.keys(localStorage))if(owned(k))files[k]=localStorage.getItem(k);
+  return files
+ }
+ function pack(){
+  let files={};try{files=diskFiles()}catch{if(!pending20.size)error('无法读取此浏览器的本机进度。')}
+  for(const [k,r] of pending20)if(owned(mark+k))files[mark+k]=r.value;
+  if(!damaged&&!conflict)files[mark+head]=JSON.stringify(s);
+  return check({format:'islands/2',time:Date.now(),files})
+ }
+ function download(){
+  try{
+   const data=pack(),url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+   journal20.download(url,'岛屿拼豆-进度-'+data.time+'.json');setTimeout(()=>URL.revokeObjectURL(url),60000)
+  }catch(e){journal20.toast('导出失败 · '+e.message)}
+ }
+ function restore(data){
+  check(data);
+  if(conflict||pending20.size)error('请先处理未保存进度或其他窗口的变更。');
+  const old=diskFiles(),files=data.files;
+  if(!damaged&&old[mark+head]&&parse(old[mark+head]).rev!==s.rev)error('本机进度已变化，请刷新。');
+  const next=parse(files[mark+head]);
+  next.rev=Math.max(next.rev,Number(s.rev)||0)+1;
+  files[mark+head]=JSON.stringify(next);
+  const write=f=>{for(const k of Object.keys(localStorage))if(owned(k)&&!Object.hasOwn(f,k))localStorage.removeItem(k);
+   for(const [k,v] of Object.entries(f))if(localStorage.getItem(k)!==v)localStorage.setItem(k,v)};
+  try{
+   write(files);for(const [k,v] of Object.entries(files))if(localStorage.getItem(k)!==v)error('进度校验未通过')
+  }catch{
+   try{write(old)}catch{error('恢复中断，请保留导出的本机副本并检查浏览器存储空间。')}
+   error('本机空间不足或不可写，已撤销恢复。')
+  }
+  location.reload()
+ }
+ function review(data,from){
+  check(data);
+  const snapshot=parse(data.files[mark+head]),len=Object.keys(data.files).length;
+  show('恢复进度？','<div id="restore20" class="account20"></div>');
+  const box=q('restore20'),note=element('p','status20','');
+  box.append(element('p','info20',from+' · 第 '+snapshot.i+' 座岛 · '+len+' 份记录 · '+new Date(data.time).toLocaleString('zh-CN')),
+   element('p','','确认后将替换本机所有游戏进度和照片图纸，不合并。建议先导出旧进度。其他网站数据不会变化。'),
+   hub20.act('saveOld20','先导出本机副本',download),note);
+  const row=element('div','buttons20');
+  row.append(hub20.act('cancelRestore20','取消',open),hub20.act('confirmRestore20','确认替换本机',()=>{try{restore(data)}catch(e){note.textContent=e.message}},'soft20 danger20'));box.append(row)
+ }
+ let warning;
+ function dirty(){
+  const show=!!pending20.size;
+  if(!warning){
+   warning=element('div','saveWarn20');warning.id='saveWarn20';warning.setAttribute('role','alert');
+   const retry=button('','重试',()=>{
+    if(!conflict&&!damaged&&(!read(head)||read(head).rev===s.rev)&&vault9.retry20()){
+     commit();if(!pending20.size&&!conflict){
+      document.dispatchEvent(new Event('ib20retry'));dirty();
+      const tip=q('mPanel')?.querySelector('.mSub');if(tip)tip.textContent='已将进度写入本机。';
+      journal20.toast('本机进度已保存');return
+     }
+    }
+    warning.firstChild.textContent='仍未保存，请先导出进度'
+   });
+   retry.id='retry20';
+   const out=button('','导出进度',download);out.id='exportDirty20';
+   warning.append(element('span','','有进度未保存'),retry,out)
+  }
+  warning.hidden=!show;
+  if(show){
+   const host=dialog.open?dialog:document.body;if(warning.parentNode!==host)host.append(warning);
+   let amount=0;
+   for(const [k,r] of pending20)if(k.includes('.mosaic.'))try{
+    const a=JSON.parse(r.value).cells,b=JSON.parse(r.base||'null')?.cells;
+    amount+=a.filter((v,i)=>v!==(b?.[i]??-1)).length
+   }catch{}
+   warning.firstChild.textContent=amount?'有 '+amount+' 颗还没存好':'有进度尚未保存'
+  }
+ }
+ function boot(){
+  document.addEventListener('ib20dirty',dirty);document.addEventListener('ib20modal',dirty);dialog.addEventListener('close',dirty);dirty();
+  window.addEventListener('pagehide',()=>{if(active8&&pen8)finish8()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&active8&&pen8)finish8()})
+ }
+ async function request(path,method='GET',doc,user){
+  if(!served20)error('当前为离线版。');
+  const headers={'X-Island':'20'};
+  if(doc)headers['Content-Type']='application/json';
+  if(user)headers['X-Island-User']=encodeURIComponent(user);
+  const r=await fetch('/api/v2/'+path,{method,headers,credentials:'same-origin',redirect:'error',cache:'no-store',
+    signal:AbortSignal.timeout(16000),body:doc?JSON.stringify(doc):undefined});
+  const body=await r.json();if(!r.ok||!body.ok)error(body.error||'服务不可用。');
+  return body
+ }
+ function open(){
+  show('我的进度','<section class="account20"><div id="sync20"></div><p class="status20" id="status20" role="status"></p><div id="local20"></div></section>');
+  const box=q('sync20'),local=q('local20'),status=q('status20');
+  const note=(t,css='')=>element('p',css,t);
+  const action=(id,label,run,cls='')=>hub20.act(id,label,async e=>{
+    if(box.ariaBusy==='true')return;
+    const b=e.currentTarget;b.disabled=true;box.ariaBusy='true';status.textContent='';
+    try{await run()}catch(e){status.textContent=e.message||'连接失败，请稍后重试。'}
+    finally{b.disabled=false;box.ariaBusy='false'}
+   },'soft20 '+cls);
+  function row(...buttons){const r=element('div','buttons20');r.append(...buttons);return r}
+  const file=element('input','');file.type='file';file.id='loadBackup20';file.accept='.json,application/json';file.hidden=true;
+  file.onchange=async()=>{
+   const f=file.files[0];if(!f)return;
+   try{if(f.size>8388608)error('备份文件超过 8 MB。');const d=parse(await f.text());if(box.isConnected)review(d,'本机备份')}
+   catch(e){status.textContent='未替换本机进度。'+e.message}finally{file.value=''}
+  };
+  local.append(element('h4','','本机进度 · 第 '+s.i+' 座岛'),note('进度文件包含简化后的照片图纸和摆设。请妥善保管，不含原照片、密码和登录凭据。'),
+   row(action('export20','导出进度',download,'primary20'),action('import20','恢复备份',()=>file.click())),file);
+  const lab=element('div','');local.append(lab);
+  function labView(){
+   const x=research20.summary();
+   lab.replaceChildren(element('h4','','本机游玩记录 · 可选'),note(x?'开始记录后的触豆活跃 '+x.activeDays+' 天 · 完成 '+x.completed+' 次 · 下一幅落豆 '+(x.second?'有':'尚无')+' · 次日落豆 '+(x.d1===null?'待观察':x.d1?'有':'未记录到')+' · 摆放 '+x.decor+' 次。放大续拼 60 秒内净增 3 颗正确豆或完成本区，'+x.zoom+'。普通拼块首通后 5 分钟再过两关，'+x.more+'。':'只在此浏览器记录落豆、完工、续拼、连过两关和布置次数。不会上传、写入备份或用于发奖。'),
+    action('metrics20',x?'关闭并清空记录':'开启本机记录',()=>{research20.toggle();labView()}))
+  }
+  labView();
+  if(!served20){
+   box.append(note('游客模式 · 当前版本支持离线游玩。账号和云备份仅在运行配套服务后开放。','info20'));return
+  }
+  function render(a){
+   if(!box.isConnected)return;
+   box.replaceChildren();
+   const username=a.user?.username;
+   if(!username){
+    const name=element('input',''),pass=element('input','');
+    name.id='user20';name.placeholder='用户名（3–24 个汉字、字母、数字或下划线）';name.autocomplete='username';name.setAttribute('aria-label','游戏用户名');
+    pass.id='pass20';pass.placeholder='密码（10–100 个字符）';pass.type='password';pass.autocomplete='current-password';pass.setAttribute('aria-label','密码');
+    const auth=kind=>async()=>{const session=await request(kind,'POST',{username:name.value.trim(),password:pass.value});pass.value='';render(session)};
+    box.append(note('登录不会自动覆盖进度。当前浏览器上的游客存档由此设备共享。'),name,pass,
+      row(action('login20','登录',auth('login'),'primary20'),action('register20','注册游戏账号',auth('register'))));
+    return
+   }
+   const snapshot=a.rev?'云进度 v'+a.rev+' · '+new Date(a.updatedAt).toLocaleString('zh-CN'):'还没有云进度';
+   const head=element('h4','',username+' · '+snapshot);
+   const upload=action('upload20','备份到云端',async()=>{
+    const data=pack();
+    if(!confirm('把本机全部游戏进度和简化照片图纸上传到「'+username+'」？'+(a.rev?'将替换云进度 v'+a.rev+'。':'')))return;
+    const result=await request('save','PUT',{expectedRev:a.rev,data},username);render({...a,...result});status.textContent='云备份已写入 v'+result.rev
+   },'primary20');
+   const fetchSave=action('receive20','恢复云进度',async()=>{
+    const r=await request('save','GET',null,username);
+    if(box.isConnected&&r.data)review(r.data,username+' · 云进度 v'+r.rev)
+   });
+   fetchSave.disabled=!a.rev;
+   const logout=action('logout20','退出账号',async()=>{render(await request('logout','POST',{},username))});
+   const remove=action('delete20','注销账号',async()=>{
+    const pass=element('input','');pass.type='password';pass.autocomplete='current-password';pass.placeholder='输入当前密码确认注销';pass.setAttribute('aria-label',pass.placeholder);
+    const yes=action('reallyDelete20','永久删除账号',async()=>{
+     if(!pass.value)error('请输入当前密码');
+     if(!confirm('永久注销账号「'+username+'」并删除云进度？'))return;
+     const session=await request('account','DELETE',{password:pass.value},username);pass.value='';render(session);status.textContent='已注销云账号。'
+    },'danger20');
+    box.replaceChildren(note('注销会永久删除账号与云进度，保留本机进度。'),pass,row(action('backAccount20','取消',()=>render(a)),yes))
+   },'danger20');
+   box.append(head,note('操作前请确认这是你的本机进度。未开启自动同步，退出后本机进度仍保留。'),row(upload,fetchSave),row(action('refresh20','刷新',open),logout,remove));
+   if(!a.sandbox)return;
+   const demo=element('div','info20');box.append(demo);
+   const simulate=kind=>async()=>{
+    const id=crypto.randomUUID();
+    if(!confirm(kind==='ad'?'模拟看完一段可选广告，获得 1 枚星贝？没有广告请求。':'模拟解锁晚霞相框？不扣款、不产生订单。'))return;
+    render(await request('demo','POST',{kind,requestId:id},username))
+   };
+   const theme=action('theme20',a.demo.theme?'已试用晚霞框':'试用晚霞相框',simulate('theme'));theme.disabled=a.demo.theme;
+   demo.append(note('仅本机演练 · 不计收入 · 星贝 '+a.demo.tokens+' 枚'),row(action('ad20','模拟激励完成',simulate('ad')),theme));
+   if(a.demo.tokens||a.demo.theme){
+    const card=cv8(1356);card.height=810;
+    const c=card.getContext('2d'),g=c.createLinearGradient(0,0,0,810);
+    g.addColorStop(0,a.demo.theme?'#563c89':'#037b9f');g.addColorStop(1,a.demo.theme?'#ffab6d':'#58dbb4');c.fillStyle=g;c.fillRect(0,0,1356,810);
+    const p=cv8(1260);p.height=714;islet20.preview(p);c.drawImage(p,48,48);
+    for(let i=0;i<Math.min(10,a.demo.tokens);i++)sparkle(c,1050+30*i,24,13,'#ffe169');
+    card.style.width='100%';demo.append(card,action('frame20','保存试用相框',()=>journal20.download(card.toDataURL(),'试用海岛.png')))
+   }
+  }
+  box.append(note('正在读取账号…'));
+  request('session').then(render).catch(()=>{box.textContent='账号服务未连接，仍可使用本机进度。'})
+ }
+ return {open,boot,pack,check}
+})();
+
+// The journal follows the voyage revision. No photos, accounts or logins are copied into it.
+// Route sketches are independent of the alternate route they came from.
+const journal20=(()=>{
+ const tiers=[['海岛新手',0],['拾贝人',1],['彩豆学徒',3],['筑岛师',6],['海风匠人',10],['星河藏家',18],['群岛艺术家',30]];
+ const finishes=[['原色',0,0],['珍珠',1,1],['水晶',2,3],['夜光',4,5],['金属',5,8],['彩虹',6,12],['流星',7,18]];
+ const store=()=>s.studio;
+ const all=()=>Object.entries(s.free20||{});
+ const knownArt=(a)=>a&&Number.isInteger(a.n)&&a.n>=1&&a.n<=81&&Array.isArray(a.map)&&a.map.length===a.n*a.n&&Array.isArray(a.pal)&&a.pal.length<=10&&a.pal.every(x=>/^#[0-9a-f]{6}$/i.test(x))&&a.map.every(i=>Number.isInteger(i)&&i>=-1&&i<a.pal.length);
+ const starter=()=>({v:1,sets:{},route:{},mail:{},patch:0,riddle:0,weave:0,prizes:{},title:-1,mat:null,flags:{},extra:0,photos:0});
+ let toastTimer;
+ function toast(msg){
+  let el=q('pop20');if(!el){el=element('div','');el.id='pop20';el.setAttribute('role','status')}
+  (dialog.open?dialog:document.body).append(el);el.textContent=msg;el.hidden=false;el.getAnimations?.().forEach(a=>a.cancel());
+  if(!reduce.matches)el.animate?.([{opacity:0,transform:'translate(-50%,12px)'},{opacity:1,transform:'translate(-50%,0)'}],{duration:220});
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.hidden=true},2300)
+ }
+ function boot(){
+  if(!s.studio||s.studio.v!==1){s.studio=starter();
+   for(const v of [...s.recent,s])for(const k of [v.place,v.friend])if(k)store().route[k]=v.i;
+   for(const k of cast)if(s.cards[k])store().mail[k]=1;
+   for(const id of [...order13,...order13.map(k=>k+'-27')]){
+    if(!s.large||!Object.hasOwn(s.large,id)||!originals11[id])continue;
+    if(record13(id).complete)store().sets[id]=1
+   }
+   for(const [k,key] of [['patch','patches'],['riddle','riddles'],['weave','weave']]){
+    const g=read(prefix+key+'.v1');if(Number.isSafeInteger(g?.level)&&g.level>0)store()[k]=g.level-1+Number(!!(g.won||g.best))
+   }
+   store().photos=photos14.countWall();
+   if(store().photos||Object.keys(store().sets).some(id=>originals11[id]?.art.n===81))Object.assign(store().flags,{half:true,zone:true,full:true,tile:true})
+  }
+  const d=store();
+  if(!d.route||!d.sets||!d.flags||!d.prizes||!d.mail){damaged=true;s.studio=starter()}
+  if(finishes.some(([,k,min])=>k===store().mat&&points()>=min))finish20=store().mat;
+  document.addEventListener('ib20gain',e=>{const {kind,id,level}=e.detail;if(kind==='weave'&&order13.includes(id))gain(kind,id,level)});
+  document.addEventListener('ib20decor',e=>{
+   const k=e.detail.kind;research20.event('decor-'+k);
+   if(k==='place'&&!store().flags.placed){store().flags.placed=true;commit()}
+  });
+  dialog.addEventListener('close',()=>{if(q('islePreview20')&&!dom.hidden)islet20.preview(q('islePreview20'))});
+ }
+ function archive(except){
+  for(const [key,r] of Object.entries(s.drafts)){
+   if(key===except||!allKeys.includes(key)||(!r.bare?.order?.length&&!r.trace?.order?.length))continue;
+   (s.free20??={})['side-'+s.i+'-'+key]={type:'side',key,i:s.i,record:r}
+  }
+ }
+ function source(a){return a?.type==='side'&&allKeys.includes(a.key)?grid(a.key,a.i,s.seed):minis20.get(a?.key)}
+ function resume(key){
+  const a=s.free20?.[key],pic=source(a);if(!pic)return false;
+  const t={...pic,labels:photoLabels8(pic.pal),voyage:true,post:false,extra20:true,key,id:'free-'+key,island:a.i};
+  s.playing={extra:key};s.screen='book';start8(t,record(t).method);return true
+ }
+ function mini(key){
+  if(!minis20.has(key))return;
+  const id='set-'+key;(s.free20??={})[id]??={type:'set',key,i:s.i};resume(id)
+ }
+ function finishExtra(t){
+  const a=s.free20[t.key];
+  if(a.type==='side'){
+   store().route[a.key]??=a.i;
+   toast('自由作品已收好 · 航线不变')
+  }else if(!store().sets[t.key]){
+   store().sets[t.key]=1;toast(minis20.get(a.key).name+' · 已收入系列')
+  }
+  research20.event('finish',t.id);delete s.free20[t.key];records.delete(t.id)
+ }
+ function points(){
+  const d=store();
+  return 2*(s.i-1)+Number(!!s.place)+Number(!!s.friend)+Object.keys(d.mail).length+
+   d.patch+d.riddle+d.weave+Object.keys(d.sets).reduce((n,k)=>n+(originals11[k]?.art.n===81?5:1),0)+d.photos*5+
+   Number(!!d.flags.placed)+Number(!!d.flags.zone)+Number(!!d.flags.half)
+ }
+ const level=()=>tiers.findLastIndex(([,v])=>v<=points());
+ const title=()=>{const a=store().title;return a>=0&&a<=level()?tiers[a][0]:tiers[level()][0]};
+ function earn(kind,key,i,t){
+  if(kind==='mail')store().mail[key]=1;else store().route[key]??=i;
+  research20.event('finish',t.id);
+  toast('已收好'+t.name+' · 可在我的海岛摆放')
+ }
+ function gain(kind,id,n,art){
+  const d=store();if(!Number.isSafeInteger(n)||n<=d[kind])return;
+  d[kind]=n;
+  const stamp=kind+'-'+(kind==='riddle'?((n-1)%12):id);
+  if(kind==='riddle'){
+   const pal=[...new Set([...art.dots].filter(v=>v!=='.').map(v=>riddleInk[v]))];
+   art={n:art.n,pal,map:[...art.dots].map(v=>v==='.'?-1:pal.indexOf(riddleInk[v]))}
+  }else if(kind==='weave')art=originals11[id].small;
+  // Preserve the first earned motif in each group. Already placed objects never change.
+  if(knownArt(art)&&!d.prizes[stamp])d.prizes[stamp]={art:{n:art.n,pal:art.pal,map:art.map},name:kind==='riddle'?id:originals11[id].short+(kind==='weave'?'织画':'拼块')};
+  research20.event('finish',kind+'-'+n);commit();toast('第 '+n+' 关完成 · 成长 +1')
+ }
+ function milestones(g,t,rec){
+  rec.changed20=false;
+  if(!rec.bare.order.length)return;
+  const d=store(),sheet=rec.bare;
+  let message='';
+  if(!g.simple){
+   for(let j=0;j<9;j++){
+    if((sheet.stamps20||0)&1<<j)continue;
+    let occupied=false,ok=true;
+    for(let k=0;k<81;k++){
+     const i=(Math.floor(j/3)*9+Math.floor(k/9))*27+j%3*9+k%9;
+     if(t.map[i]!==sheet.cells[i]){ok=false;break}
+     if(t.map[i]>=0)occupied=true
+    }
+    if(ok&&occupied){sheet.stamps20=(sheet.stamps20||0)|1<<j;d.flags.tile=true;message='✦  '+regionNames[j]+'小格拼好啦'}
+   }
+   if(rec.medal&&!sheet.done20){d.flags.zone=sheet.done20=true;message='分区完成 · '+regionNames[t.segment]}
+   if(!sheet.half20&&g.tiles.reduce((n,p)=>n+regionRecord11(p).bare.order.length,0)>=Math.ceil(g.total/2)&&summary11(g).n>=Math.ceil(g.total/2)){
+    const first=!g.tiles.some(v=>regionRecord11(v).bare.half20);
+    d.flags.half=sheet.half20=true;
+    if(first)message='拼到一半啦 · 去分区页保存纪念图'
+   }
+  }
+  if(rec.medal&&summary11(g).complete){
+   if(!sheet.full20){
+    if(g.photo){if(!g.tiles.some(v=>regionRecord11(v).bare.full20))d.photos++}
+    else d.sets[g.id]=1;
+    sheet.full20=true;
+    if(!g.simple)d.flags.full=true;
+    research20.event('finish','art-'+g.id);message=g.simple?'作品已收进岛册':'整幅完成 · 获得「大图匠人」徽章'
+   }
+  }
+  if(message)toast(message)
+ }
+ function stroke(t,sheet,line){
+  if(t.mosaic){regionRecord11(t).changed20=true;research20.observe(t,sheet)}
+  const k=line.find(([i])=>sheet.cells[i]>=0)?.[0];
+  if(k===undefined)return;
+  research20.event('place',t.mosaic?'art-'+t.key:t.id);
+  if(finish20===7&&!reduce.matches){
+   const [ox,oy,n]=view8(),b=board8.getBoundingClientRect(),r=b.width/n,x=k%t.n-ox,y=Math.floor(k/t.n)-oy;
+   if(x>=0&&y>=0&&x<n&&y<n){
+    const glint=element('span','glint20','✦');
+    Object.assign(glint.style,{left:b.left+(x+.2)*r+'px',top:b.top+y*r+'px',fontSize:Math.max(16,r*.73)+'px'});
+    document.body.append(glint);setTimeout(()=>glint.remove(),750)
+   }
+  }
+ }
+ function items(){
+  const d=store(),a=new Map();
+  const add=(id,name,art,group)=>{if(knownArt(art)&&!a.has(id))a.set(id,{id,name,art,group})};
+  const tower=grid('tower',1,s.seed);tower.pal=tower.pal.map(c=>c===palette.R?'#1a9fc1':c===palette.r?'#185690':c);add('welcome','蓝湾灯塔',tower,'初遇');
+  for(const [k,i] of Object.entries(d.route))if(allKeys.includes(k)){const g=grid(k,i,s.seed);add('route-'+k,g.name,g,'航线')}
+  for(const k of cast)if(d.mail[k]||s.cards[k]){const g=grid(k,0,s.seed);add('mail-'+k,g.name,g,'来信')}
+  for(const [k,v] of Object.entries(d.prizes))add(k,v.name,v.art,'挑战');
+  for(const id of Object.keys(d.sets)){
+   const a=originals11[id]?.art||minis20.get(id.replace(/^set-/,''));if(a)add('work-'+id,a.name,a,'图鉴')
+  }
+  for(const g of photos14.albums())if(summary11(g).complete)add('photo-'+g.id,g.art.name,g.art,'相册');
+  for(const a of custom8)if(complete8(a))add('photo-'+a.id,a.name,a,'相册');
+  for(const g of chart8)if(complete8(g))add('classic-'+g.id,g.name,g,'经典');
+  return [...a.values()]
+ }
+ function download(href,name){
+  const a=element('a','');a.href=href;a.download=name;document.body.append(a);a.click();a.remove()
+ }
+ function share(cv,name){
+  // No network or public link. A share sheet is opened only by a user's tap.
+  const filename=name.replace(/[\\/:*?"<>|]/g,'-')+'.png',uri=cv.toDataURL('image/png');
+  try{
+   const bytes=Uint8Array.from(atob(uri.split(',')[1]),c=>c.charCodeAt(0));
+   const files=[new File([bytes],filename,{type:'image/png'})];
+   if(navigator.canShare?.({files})&&navigator.share){
+    navigator.share({title:name,files}).catch(e=>{if(e.name!=='AbortError')download(uri,filename)});return
+   }
+  }catch{}
+  download(uri,filename)
+ }
+ function memento(g,a){
+  const cv=cv8(1350);cv.height=1530;const c=cv.getContext('2d');
+  c.fillStyle='#fff8e8';c.fillRect(0,0,1350,1530);
+  const face=cv8(1242);front8(g.art,a,face);c.drawImage(face,54,54);
+  c.fillStyle='#17576b';c.font='bold 54px sans-serif';c.fillText(g.art.name,64,1390,1200);
+  c.font='bold 36px sans-serif';c.fillStyle='#008d85';c.fillText('岛屿拼豆    ·    半程留影     /     '+a.n+' 颗',64,1462);
+  download(cv.toDataURL(),'半程留影-'+g.art.name+'.png')
+ }
+ const open=tab=>hub20.journal(tab);
+ return {boot,toast,open,enter:research20.enter,points,level,title,tiers,finishes,items,share,download,archive,resume,finishExtra,earn,gain,stroke,milestones,memento,source,all,mini}
+})();
+
+const hub20=(()=>{
+ const j=journal20;
+ const act=(id,txt,fn,cls='soft20')=>{const b=button(cls,txt,fn);if(id)b.id=id;return b};
+ const icon20=(path)=>'<svg viewBox="0 0 32 32" fill="none" stroke="#184763" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" aria-hidden="true">'+path+'</svg>';
+ function profile(){
+  const b=act('v-profile','',()=>backup20.open(),'raised');
+  b.setAttribute('aria-label','我的账号与进度备份');b.title='我的账号与进度备份';
+  b.innerHTML=icon20('<path d="M4 27q0-9 12-9t12 9Z" fill="#69ddcc"/><circle cx="16" cy="11" r="6.7" fill="#ffce7d"/>');return b
+ }
+ function isle(){
+  const b=act('isleDoor','',islet20.open,'isleDoor20');
+  b.innerHTML=icon20('<path d="M3 26q13-13 26 0M15 20q4-5 1-11" fill="#ffe465"/><path d="M16 9q6-10 14 0l-9 1q7 1 6 8l-11-8L6 17q-1-6 6-8L3 8q6-8 13 1Z" fill="#66cf8a"/>')+'我的海岛';return b
+ }
+ function route(photo){
+  const buttons=element('div','route20');
+  const b=act('journalDoor','收藏与成长',()=>journal('sets'),'capsule20');
+  buttons.append(b,isle());photo.append(buttons);
+  if(j.all().length)photo.append(act('loose20','在拼 '+j.all().length+' ›',()=>journal('drafts'),'capsule20'))
+ }
+ function book(box){
+  const islands=element('div','book20'),cv=cv8(1260);cv.height=714;cv.id='islePreview20';islet20.preview(cv);
+  const b=isle();b.prepend(cv);
+  const list=element('div','');
+  list.append(element('strong','',j.title()+' · '+j.points()+' 成长'),act('journalDoor','收藏与成长 ›',()=>journal('sets')),act('loose20','在拼与自由作品 ›',()=>journal('drafts')));
+  islands.append(b,list);box.append(islands)
+ }
+ const note=txt=>element('p','note20',txt);
+ function journal(tab='sets'){
+  show('我的工坊','<section class="journal20"><nav class="tabs20" id="tabs20"></nav><div id="panel20"></div></section>');
+  const panel=q('panel20'),nav=q('tabs20'),d=s.studio;
+  for(const [k,t] of [['sets','系列'],['drafts','在拼'],['style','材质'],['levels','成就']]){
+   const b=act('tab20-'+k,t,()=>journal(k));b.setAttribute('aria-pressed',String(tab===k));nav.append(b)
+  }
+  function row(text){const el=element('h4','',text);panel.append(el);return el}
+  function grid20(){const el=element('div','jGrid20');panel.append(el);return el}
+  function picture(g,id,t,label,go){
+   const b=act('',t.name,go,'jcard20'),c=cv8(216);front8(t,null,c);b.prepend(c);b.dataset.work=id;
+   b.append(element('small','',label));g.append(b)
+  }
+  if(tab==='sets'){
+   panel.append(note('完成一幅，海岛就多一件装饰。双尺寸作品拼好任一尺寸即可点亮。'));
+   const sets=new Map();
+   for(const item of minis20.values()){if(!sets.has(item.group))sets.set(item.group,[]);sets.get(item.group).push(item)}
+   for(const [group,items] of sets){
+    const n=items.filter(a=>d.sets['set-'+a.key]).length;
+    row(group+'　'+n+' / '+items.length+(n===items.length?'　✦ 已集齐':''));
+    const g=grid20();
+    for(const a of items)picture(g,a.key,a,d.sets['set-'+a.key]?'✓ 已收藏':s.free20?.['set-'+a.key]?'继续拼':counts8(a)+' 颗',()=>j.mini(a.key))
+   }
+   for(const group of ['西游','星海']){
+    const ids=order13.filter(k=>originals11[k].series===group),done=id=>d.sets[id]||d.sets[id+'-27'];
+    row((group==='星海'?'星海少女与伙伴':'西游')+'　'+ids.filter(done).length+' / '+ids.length+(ids.every(done)?'　✦ 已集齐':''));
+    const g=grid20();
+    for(const id of ids)picture(g,id,originals11[id].small,done(id)?'✓ 已收藏':'27 / 81',()=>artView13(id))
+   }
+  }else if(tab==='drafts'){
+   panel.append(note('未选中的航线草稿也可以继续。自由完成只收录作品，不改变航线或重复发放星章。'));
+   const g=grid20();
+   for(const [id,a] of j.all().reverse()){
+    const t=j.source(a);if(!t)continue;
+    const rec=a.record,used=rec?.[rec.method]?.order?.length||0;
+    picture(g,id,t,(a.type==='side'?'第 '+a.i+' 岛 · ':'')+used+' 颗',()=>j.resume(id))
+   }
+   for(const k of choose(s))if(s.drafts[k])picture(g,k,tile(k),'当前航线',()=>play(k));
+   for(const k of cast)if(s.post[k])picture(g,'post-'+k,tile(k,true),'来信',()=>play(k,true));
+   for(const id of Object.keys(s.large||{})){
+    const a=series11(id);if(!a)continue;
+    const b=summary11(a);if(!b.complete&&a.tiles.some(t=>regionRecord11(t).bare.order.length))picture(g,id,a.art,b.n+' / '+a.total,()=>openSeries11(id,'book'))
+   }
+   if(!g.children.length)panel.append(note('还没有未完成的图。试试系列里的 9×9 小图。'));
+   panel.append(act('photoDraft20','管理我的照片图纸',photos14.open))
+  }else if(tab==='style'){
+   row('当前成长 '+j.points());
+   panel.append(note('材质只改变外观，答案颜色与提示不变。流星会在落豆时闪烁。'));
+   const g=grid20();
+   for(const [name,k,min] of j.finishes){
+    const ok=j.points()>=min,on=(finish20??0)===k;
+    const b=act('skin20-'+k,name,()=>{d.mat=finish20=k;commit();journal('style')},'jcard20');
+    b.setAttribute('aria-pressed',String(on));b.disabled=!ok;
+    const cv=cv8(192);bead(cv.getContext('2d'),96,96,188,'#17b49e',k);
+    b.prepend(cv);b.append(element('small','',on?'使用中':ok?'换上':min+' 成长'));g.append(b)
+   }
+  }else{
+   const k=j.level(),level=j.points(),next=j.tiers[k+1];
+   row('Lv.'+(k+1)+'　'+j.title());const progress=element('progress','');progress.max=next?.[1]||Math.max(level,1);progress.value=level;
+   panel.append(progress,note('成长 '+level+(next?' · 再得 '+(next[1]-level)+' 解锁「'+next[0]+'」':' · 继续收集海岛作品')));
+   panel.append(note('航线每幅、系列新图和挑战首通各 +1。完成 81×81 整幅 +5。首次布置、首次完成分区、首次半程各 +1。'));
+   row('佩戴称号');const titles=element('div','titles20');panel.append(titles);
+   j.tiers.forEach(([name,n],i)=>{
+    const b=act('title20-'+i,name+(i>k?' · '+n:''),()=>{d.title=d.title===i?-1:i;commit();journal('levels')});
+    b.disabled=i>k;b.setAttribute('aria-pressed',String(name===j.title()));titles.append(b)
+   });
+   row('岛民徽章');
+   for(const [n,ok] of [['九格初成',d.flags.tile],['分区探险家',d.flags.zone],['半程留影',d.flags.half],['大图匠人',d.flags.full],['布景师',d.flags.placed],['接纹新手',d.weave],['拼块达人',d.patch>=5],['谜画高手',d.riddle>=5],['三岛船长',currentDone()>=3]]){
+    panel.append(element('span','medal20'+(ok?' got':''),(ok?'✦ ':'◇ ')+n))
+   }
+  }
+  panel.append(act('jIsland20','去布置我的海岛',islet20.open,'cta jCta20'))
+ }
+ function finished(t){
+  show('作品已收好','<div id="miniWon20" class="journal20"></div>');
+  const box=q('miniWon20'),cv=cv8(972);front8(t,null,cv);
+  const earned=t.key.startsWith('side-')?'自由完成 · 原航线保持不变':'已收入系列 · 可在海岛摆放';
+  box.append(cv,element('strong','',t.name),note(earned),act('shareMini20','分享作品',()=>j.share(cv,t.name)),
+   act('continueMini20','继续收集',()=>journal('sets')),act('placeMini20','去布置我的海岛',islet20.open,'cta jCta20'))
+ }
+ function decorate(card,img,title,item){
+  const base=cv8(card.width);base.height=card.height;base.getContext('2d').drawImage(card,0,0);
+  const c=card.getContext('2d'),group=element('div','pin20'),art=element('select','');
+  art.id='pinSelect20';art.setAttribute('aria-label','选一件装饰');
+  art.add(new Option('原版合影',''));
+  const all=j.items();
+  for(const a of all)art.add(new Option(a.name+' · '+a.group,a.id));
+  const loc=element('select','');loc.id='pinAt20';loc.setAttribute('aria-label','装饰位置');
+  for(const name of ['云间','海边','船头'])loc.add(new Option(name));
+  const share=act('shareScene20','分享合影',()=>j.share(card,title));
+  const keep=act('reusePin20','下座岛沿用',()=>{
+   s.pin20=art.value?{id:art.value,slot:loc.selectedIndex}:null;
+   commit();j.toast(art.value?'新合影将沿用这件装饰':'已恢复原版合影')
+  });
+  group.append(art,loc,keep,share);q('vPicture').after(group);
+  if(s.pin20&&all.some(v=>v.id===s.pin20.id)){art.value=s.pin20.id;loc.selectedIndex=s.pin20.slot}
+  function paint(touched){
+   const a=all.find(v=>v.id===art.value);c.drawImage(base,0,0);loc.disabled=!a;keep.textContent=a?'下座岛沿用':'沿用原版';
+   if(a){
+    const pic=islet20.figure(a),[x,y,u]=[[210,49,76],[367,198,64],[176,157,61]][loc.selectedIndex]||[210,49,76];
+    const scale=u*3/Math.max(pic.width,pic.height),w=scale*pic.width,h=scale*pic.height;
+    c.save();c.translate(40+3*(item.i%2?x:420-x),40+3*y);c.rotate(-.07);c.shadowColor='#12385260';c.shadowBlur=12;c.shadowOffsetY=8;
+    c.drawImage(pic,-w/2,-h/2,w,h);c.restore();
+    if(touched)research20.event('decor-place')
+   }
+   img.src=card.toDataURL('image/png');offerPrint(q('vDownload'),img,'岛屿拼豆-'+item.i+'-'+title+(a?'-装饰':'')+'.png')
+  }
+  art.onchange=loc.onchange=()=>paint(true);paint(false)
+ }
+ return {route,book,profile,journal,act,decorate,finished}
 })();
 
 // Local guest voyage. Legacy paper saves stay separate from the voyage data.
@@ -7396,12 +9033,12 @@ const validIsland=z=>z&&Number.isSafeInteger(z.i)&&z.i>0&&Object.hasOwn(guides,z
 if(load?.v===1&&validIsland(load)&&Array.isArray(load.recent)&&load.recent.every(validIsland)&&Number.isSafeInteger(load.seed)&&load.cards&&load.post&&load.drafts){
  s=load
 }else{
- s=fresh();damaged=!!load
+ s=fresh();damaged=vault9.getItem(head)!==null
 }
 let showPage=0;
 const records=new Map();
 function alertSave(){
- const note=damaged?'未能读取存档，本次仅试玩，原记录已保留。':conflict?'另一窗口已更新航线，请刷新读取新进度。':'当前只能临时游玩，请先保存合影。';
+ const note=damaged?'未能读取存档，本次仅试玩，原记录已保留。':conflict?'另一窗口已更新航线，请刷新读取新进度。':'还有进度未写入本机，请重试或导出进度。';
  q('cache8').textContent=note;q('cache8').hidden=false;
  if(q('vMsg')){q('vMsg').textContent=note;q('vMsg').hidden=false}
 }
@@ -7409,12 +9046,14 @@ function commit(block,extra){
  const prior=read(head);
  if(prior&&prior.rev!==s.rev)conflict=true;
  if(conflict||damaged){alertSave();return}
+ if(pending20.has(head)&&vault9.disk20(head)!==pending20.get(head).base){conflict=true;alertSave();return}
  try{
   if(extra)vault9.setItem(extra.key,JSON.stringify(extra.value));
   if(block)vault9.setItem(prefix+'page.'+block.id,JSON.stringify(block.data));
-  const rev=s.rev+1;vault9.setItem(head,JSON.stringify({...s,rev}));s.rev=rev;failed=false;
-  q('cache8').hidden=true
- }catch{failed=true;alertSave()}
+  const rev=s.rev+1;vault9.setItem(head,JSON.stringify({...s,rev}));s.rev=rev
+ }catch{if(pending20.has(head))s.rev=read(head)?.rev??s.rev}
+ failed=!!pending20.size;
+ if(failed)alertSave();else{q('cache8').hidden=true;if(q('vMsg'))q('vMsg').hidden=true}
 }
 function past(i){
  if(i===s.i)return s;
@@ -7440,7 +9079,7 @@ function tile(k,post=false){
 function record(t){
  if(t.mosaic)return regionRecord11(t);
  if(!records.has(t.id)){
-  const x=(t.post?s.post:s.drafts)[t.key];
+  const x=t.extra20?s.free20?.[t.key]?.record:(t.post?s.post:s.drafts)[t.key];
   const r={method:x?.method==='trace'&&x.trace?.order?.length?'trace':'bare',trace:sheetFrom8(t,x?.trace,'trace'),bare:sheetFrom8(t,x?.bare,'bare'),medal:0,stamp:-1};
   records.set(t.id,r)
  }
@@ -7448,6 +9087,7 @@ function record(t){
 }
 function persist(t){
  if(t?.mosaic){saveRegion11(t);return}
+ if(t?.extra20){if(s.playing?.extra===t.key&&s.free20?.[t.key]){s.free20[t.key].record=record(t);commit()}return}
  if(!t||!t.voyage||!s.playing||s.playing.key!==t.key||s.playing.post!==t.post||s.i!==t.island)return;
  const a=record(t);s.method=a.method;
  (t.post?s.post:s.drafts)[t.key]=a;commit()
@@ -7471,22 +9111,26 @@ function leave(){
 }
 function win(t,medal){
  if(t.mosaic)return;
+ if(t.extra20){if(s.playing?.extra===t.key){journal20.finishExtra(t);s.playing=null;commit()}return}
  if(!s.playing||s.playing.key!==t.key||s.playing.post!==t.post||s.i!==t.island)return;
  const k=t.key;
  if(cast.includes(k))s.cards[k]=Math.max(s.cards[k]||0,medal);
  if(t.post){delete s.post[k];records.delete(t.id)}
  else{
   if(!choose(s).includes(k))return;
+  journal20.archive(k);
   if(s.place)s.friend=k;else{s.place=k;s.visitors=choose(s)}
   if(medal===3)s.stars++;
   s.badges.push(medal);if(s.friend&&errand(s)?.done)s.seals=(s.seals||0)+1;s.drafts={};
   for(const key of records.keys())if(!key.startsWith('route-mail'))records.delete(key)
  }
+ journal20.earn(t.post?'mail':'route',k,t.island,t);
  s.playing=null;s.screen=t.post?'post':'route';commit()
 }
 function complete(t){
  if(!active8||target!==t||!win8)return;
  if(t.mosaic){resumeRegion11(t);return}
+ if(t.extra20){home('book');hub20.finished(t);return}
  leave();home(t.post?'post':'route');
  if(t.post)portrait(t.key)
 }
@@ -7501,7 +9145,7 @@ function onBoard(t){
  q('sample8').title=t.mosaic&&!t.simple?'查看分区进度':'点开参考图，再点豆子取色';
  if(!t.voyage&&(s.playing||(!t.daily&&isPic(t)&&s.screen!=='classic'))){s.playing=null;s.screen='classic';commit()}
  if(t.voyage){
-   q('back8').textContent=t.simple?'原画':t.mosaic?'‹ 分区':t.post?'‹ 邮局':'‹ 航线';q('return8').textContent=t.photo?'照片':t.mosaic?'图鉴':'回岛';
+   q('back8').textContent=t.extra20?'‹ 在拼':t.simple?'原画':t.mosaic?'‹ 分区':t.post?'‹ 邮局':'‹ 航线';q('return8').textContent=t.photo?'照片':t.mosaic?'图鉴':'回岛';
    if(failed||conflict||damaged)alertSave()
  }
 }
@@ -7553,7 +9197,8 @@ function dlScene(item,back){
  c.font='bold 28px sans-serif';c.fillText('第 '+item.i+' 座',0,32,197);c.restore();
  show('海岛合影','<img id="vPicture" class="vPicture" alt="海岛合影"><div class="actions"><button class="dialogbtn" id="vReturn">返回</button><a class="cta" download id="vDownload">保存合影</a></div><p class="foot8">也可以长按图片保存</p>');
  const img=q('vPicture');img.src=card.toDataURL('image/png');
- offerPrint(q('vDownload'),img,'岛屿拼豆-'+item.i+'-'+title+'.png');q('vReturn').onclick=back||closeDialog
+ offerPrint(q('vDownload'),img,'岛屿拼豆-'+item.i+'-'+title+'.png');q('vReturn').onclick=back||closeDialog;
+ hub20.decorate(card,img,title,item)
 }
 function portrait(k){
  if(!s.cards[k])return;
@@ -7572,7 +9217,7 @@ function card(t,post=false){
  const picture=element('div','vSwatch'),cv=cv8(360);
  if(own)picture.append(poster(k,'vUnlocked'));
  else{front8(t,null,cv);picture.append(cv)}
- const tag=own?(s.cards[k]===3?'★ 金星':'已收集'):a.order.length?'继续拼':post?'待收集':cast.includes(k)?(s.cards[k]?'伙伴':'新角色'):freeform.includes(k)?'新花纹':t.n===9?'轻松':'进阶';
+ const tag=own?(s.cards[k]===3?'★ 金星':'已收集'):a.order.length?'继续拼':post?'待收集':total>100?'慢慢拼':'轻松拼';
  picture.append(element('small','vLabel',tag));
  const line=a.order.length&&!own?'已拼 '+done+' / '+total:own?'打开来信':total+' 颗 · '+t.pal.length+' 色';
  const title=element('div','vTileName');
@@ -7584,7 +9229,7 @@ function card(t,post=false){
 }
 function route(box){
  const panel=element('div','vRoute'),body10=element('div','vBody');
- const photo=gallery(s);panel.append(photo,body10);box.append(panel);
+ const photo=gallery(s);hub20.route(photo);panel.append(photo,body10);box.append(panel);
  const task=errand(s);
  const ready=s.friend,stage=ready?2:s.place?1:0;
  const now=s.place?places[s.place][0]+'已拼好':guides[s.guide][0]+'带路';
@@ -7632,7 +9277,7 @@ function book(box){
  challenge12.banner(box);
  const n=currentDone(),count=n*2+Number(!!s.place&&!s.friend);
  heading(box,'我的岛册',n+' 座岛 · '+count+' 幅 · '+s.stars+' 金星');
- row11(box,'book');
+ hub20.book(box);row11(box,'book');
  if(!n){
   box.append(gallery(s),element('p','vSub','拼好风景和伙伴，这里就会收到第一张合影。'),button('vPrimary','回到'+islandName(s),()=>home('route')));return
  }
@@ -7650,8 +9295,8 @@ function book(box){
  box.append(button('vPrimary','回到当前航线',()=>home('route')))
 }
 function guidebook(){
- show('无限航线','<section class="vHelp"><p><b>每座岛拼两幅</b>。先选一处风景，再选一个伙伴。完成后合影留在岛册，伙伴带你去下一座岛。</p><p>想快点拼就选小图。第二座岛起还有会变换形状的花、蝴蝶、城堡和风筝。熟悉的主题会再出现。</p><p>新图从白板开始，可自由换色或擦掉。点「图纸」查看目标，点「提示」显示无色孔位，再点可收起。不用提示和检查拼完可获得金星。</p><p>点顶部「照片」，从相册选照片并选择 81×81。全图统一取色，制作后可从任意分区开始。原照片仅用于取景，保存的是简化图纸和进度。</p><p>大图分成 27 × 27 的小区。点「分区」看进度或切换位置，点「放大」精拼 9 × 9。集齐各区自动合成整幅作品。</p><p>同一步的两幅图都可以试，拼完其中一幅就定下路线。第二座岛起可以接委托，达成条件后合影会加盖专属邮戳。没完成也能出航。</p><p>点「拼块」把不同形状的彩豆拼回图纸局部，过关继续出题。双尺寸图鉴里每幅图都可选 27×27 轻松拼，或 81×81 分区精拼，进度独立保存。</p><p>点「挑战」进入无限谜画。用行列数字推理，解开后收集图章，点「下一关」继续。挑战和航线分开存档。</p><p>邮局可以随时单独拼角色，集齐四封来信可看合照。</p><p>进度保存在当前浏览器。清除浏览器数据可能丢失记录。</p><a href="./classic.html" class="textbtn">打开旧版和原有存档</a></section><div class="actions"><button class="cta" id="vOkay">知道了</button></div>');
- if(location.protocol==='file:'){
+ show('无限航线','<section class="vHelp"><p><b>每座岛拼两幅</b>。先选一处风景，再选一个伙伴。完成后合影留在岛册，伙伴带你去下一座岛。</p><p>想快点拼就选小图。第二座岛起还有会变换形状的花、蝴蝶、城堡和风筝。熟悉的主题会再出现。</p><p>新图从白板开始，可自由换色或擦掉。点「图纸」查看目标，点「提示」显示无色孔位，再点可收起。不用提示和检查拼完可获得金星。</p><p>点顶部「照片」，从相册选照片并选择 81×81。全图统一取色，制作后可从任意分区开始。原照片仅用于取景，保存的是简化图纸和进度。</p><p>大图分成 27 × 27 的小区。点「分区」看进度或切换位置，点「放大」精拼 9 × 9。集齐各区自动合成整幅作品。</p><p>同一步的两幅图都可以试。拼好一幅后，另一幅试拼留在「在拼」中，续拼不改变航线。第二座岛起可以接委托，达成条件后合影会加盖专属邮戳。没完成也能出航。</p><p>点「拼块」把不同形状的彩豆拼回图纸局部，过关继续出题。双尺寸图鉴里每幅图都可选 27×27 轻松拼，或 81×81 分区精拼，进度独立保存。</p><p>点「挑战」进入无限谜画。用行列数字推理，解开后收集图章，点「下一关」继续。挑战和航线分开存档。</p><p>在「岛册」找系列、材质和我的海岛，在「拼块」试接纹路。点右上角头像备份或恢复进度。</p><p>进度保存在当前浏览器。清除浏览器数据可能丢失记录。</p><a href="./classic.html" class="textbtn">打开旧版和原有存档</a></section><div class="actions"><button class="cta" id="vOkay">知道了</button></div>');
+ if(location.protocol==='file:'||served20){
   const classic=body.querySelector('.vHelp a');
   classic.href='https://qiusip-spec.github.io/island-beads/classic.html';
   classic.textContent='访问线上经典版（需联网）'
@@ -7678,13 +9323,13 @@ function home(page='route',save=true){
  if(failed||damaged||conflict)alertSave();
 }
 function mount(){
- photos14.load();
+ photos14.load();journal20.boot();backup20.boot();
  dom.innerHTML='<div class="vWrap"><div class="vTop"><div class="vBrand"></div><button id="vSound" aria-label="声音" class="raised"></button><button id="vHelp" class="raised" aria-label="航线玩法">'+icon('info')+'</button></div><div id="vMsg" role="alert" hidden></div><section id="vContent" aria-live="polite"></section><div class="vNav" aria-label="航线导航"></div></div>';
  dom.querySelector('.vBrand').append(document.querySelector('header .logo').cloneNode(true),element('span','vEdition','无限航线'));
  const addPhoto=button('raised makePhoto14','',photos14.open);
  addPhoto.id='v-photo';addPhoto.setAttribute('aria-label','照片拼豆');
  addPhoto.append(q('take8').querySelector('svg').cloneNode(true),element('span','','照片'));
- q('vSound').before(addPhoto);
+ q('vSound').before(addPhoto,hub20.profile());
  const volume=()=>{q('vSound').innerHTML=q('music').innerHTML;q('vSound').setAttribute('aria-pressed',String(sound))};
  volume();q('vSound').onclick=()=>{q('music').click();volume()};q('vHelp').onclick=()=>s.screen==='blocks'?patches13.rules():s.screen==='challenge'?challenge12.rules():guidebook();
  glyphs.challenge=challenge12.trophy;glyphs.blocks=patches13.glyph;
@@ -7693,7 +9338,7 @@ function mount(){
    b.id='v-'+k;b.innerHTML=glyphs[k]+'<span>'+title+'</span>';dom.querySelector('.vNav').append(b)
  }
  q('world8').innerHTML=glyphs.route+'无限航线';q('world8').onclick=()=>home('route');
- q('back8').onclick=()=>target?.simple?mosaicReference11(target,true):target?.mosaic?regionPanel11(target):target?.voyage?home(target.post?'post':'route'):hub8(!target.daily&&isPic(target)?1:0);
+ q('back8').onclick=()=>target?.extra20?(home('book'),journal20.open('drafts')):target?.simple?mosaicReference11(target,true):target?.mosaic?regionPanel11(target):target?.voyage?home(target.post?'post':'route'):hub8(!target.daily&&isPic(target)?1:0);
  q('return8').onclick=()=>target?.photo?photos14.back():target?.mosaic?home('gallery'):target?.voyage?home('route'):back8();
  q('open').onclick=()=>active8&&target?.photo?photos14.back():active8&&target?.voyage?home('book'):hub8(active8&&!target.daily&&isPic(target)?1:0);
  q('mystery').onclick=()=>home('challenge');
@@ -7726,6 +9371,7 @@ function mount(){
   home('gallery',false);openArt13(mini?large+'-27':large);return true
  }
  if(['#flow','#restore','#blocks','#paint','#blank','#creative','#challenge'].includes(location.hash)||url.searchParams.get('me')==='1')return false;
+ if(a?.extra&&journal20.resume(a.extra))return true;
  if(a?.mosaic){
    const g=series11(a.mosaic);
    if(g&&Number.isInteger(a.zone)&&g.list[a.zone]){
@@ -7737,7 +9383,7 @@ function mount(){
  if(a&&!a.mosaic&&(a.post?cast.includes(a.key):choose(s).includes(a.key))){play(a.key,!!a.post);return true}
  home(['challenge','blocks','gallery','book','post'].includes(s.screen)?s.screen:'route',false);return true
 }
-return {mount,home,photos14,record,persist,win,complete,onBoard,play,grid,choose,zoomRegion11,regionPanel11,mosaicReference11,dotMap11,openSeries11,get state(){return s}}
+return {mount,home,photos14,journal20,backup20,islet20,weave20,record,persist,win,complete,onBoard,play,grid,choose,zoomRegion11,regionPanel11,mosaicReference11,dotMap11,openSeries11,get state(){return s}}
 
 })():null;
 if(Voyage10){
