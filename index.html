@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="connect-src 'none'; object-src 'none'; form-action 'none'; img-src 'self' data: blob:">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#95e2f3">
-<meta name="description" content="在白板上从第一颗豆拼出海岛。开启无限航线，或挑战星汐领航员的 81 × 81 分区拼图。">
-<title>岛屿拼豆 · 无限航线 v1.1</title>
+<meta name="description" content="在白板上从第一颗豆拼出海岛。开启无限航线，挑战无尽的海岛谜画，或拼出 81 × 81 的星汐领航员。">
+<title>岛屿拼豆 · 无限航线 v1.2</title>
 <style>:root{--ink:#204866;--blue:#008c99;--paper:#fffaf0;--shade:#e1ba85;--unit:min(92vw,54.5vh,510px);--nav:78px;color:var(--ink);background:#8ddff1;font-family:"Arial Rounded MT Bold","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-weight:700;line-height:1.35;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 *{box-sizing:border-box}body,h1,h2,h3,p{margin:0}
 body{min-height:100vh;min-height:100svh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overscroll-behavior:none}
@@ -978,6 +978,127 @@ h2.vLead{font-size:clamp(18px,5.7vw,24px);letter-spacing:.2px;text-align:left;li
 .mPanel .mButtons button span{justify-self:start;align-self:start;line-height:1.2;min-width:20px;min-height:20px;margin:4px;font-size:12px;padding:3px 5px}
 #mZoom .mButtons button span{justify-self:center;align-self:center;font-size:14px;padding:5px 7px}
 .mParts.complete .mButtons{display:none}
+#harbor .vNav{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.32fr);gap:3px}
+#harbor .vNavBtn{white-space:nowrap;min-width:0}
+#v-challenge[aria-pressed=true]{background:#ffe4ae;color:#7a450c;box-shadow:inset 0 0 0 1px #f4cc6d}
+#v-challenge svg,.chBadge svg,.chLink svg,.chRecord svg{stroke:#78431e;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#harbor.isChallenge .vWrap{gap:clamp(13px,2.1svh,21px);padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+#harbor .v-challenge{padding:13px 14px 15px;max-width:500px;width:100%;align-self:center}
+.chHead,.chBadge,.chStats,.chRecord,.chLink,.chHelp>div,.chDemo{display:flex;align-items:center}
+.chHead{gap:10px;padding:0 0 12px}
+.chBadge{width:47px;aspect-ratio:1;border-radius:16px;background:linear-gradient(148deg,#ffebae,#ffd986);justify-content:center;border:2px solid white;box-shadow:0 2px 1px #d6892852}
+.chBadge svg{width:34px;height:34px}
+.chHead h2{font-size:clamp(16px,4.95vw,21px);line-height:1.28;white-space:nowrap;margin:0;color:#123d59}
+.chHead h2 span{font-size:.8em;color:#0b7779;display:inline-block;margin-left:2px}
+.chLevel{color:#567185;font-size:12px;line-height:1.4;margin-top:3px}
+.chLog{margin-left:auto;padding:8px 11px;min-height:38px;border-radius:14px;background:#d4f2e9;box-shadow:0 2px #a9d6c5;color:#065e61;white-space:nowrap;font-size:14px}
+#chSave{font-size:13px;line-height:1.4;background:#ffe1d6;color:#90381c;border-radius:10px;margin:4px 0;padding:6px}
+#chBoard{width:min(100%,max(253px,calc(100svh - 431px - env(safe-area-inset-top) - env(safe-area-inset-bottom))));background:#efdfc3;box-shadow:inset 0 3px 6px #83684433;border:1px solid #e0cfb0;padding:5px}
+#chBoard .clue{border-radius:18%;color:#20506b;gap:.36em;font-size:clamp(11px,min(5.4cqw,calc(56cqw / var(--extent))),21px)}
+#chBoard .clue.col{gap:0}
+#chBoard .clue:not(.col) span+span{position:relative}
+#chBoard .clue:not(.col) span+span::before{content:"";position:absolute;border-radius:50%;width:.1em;height:.1em;top:50%;left:-.23em;opacity:.62;background:currentColor}
+#chBoard .clue.met{background:#a8e5d4;color:#085659}
+#chBoard .clue.bad{background:#c94343;color:#fff}
+#chBoard .clue.lamp{background:#ffcd55;color:#6b3707}
+#chBoard .hole{padding:0;min-width:0;min-height:0;aspect-ratio:auto}
+#chBoard .hole:active{transform:none}
+#chBoard .hole.glint:after{outline:2px solid #b34513;box-shadow:0 0 0 4px #ffd250;border-radius:50%;inset:9%}
+.chStats{justify-content:space-between;gap:6px;font-size:14px;color:#255572;margin:8px 2px 5px}
+#chRule{padding:5px 9px;border-radius:12px;background:#f6e6ca;font-size:13px;color:#795023;min-height:30px}
+.chProgress{background:#eadcbe;height:6px;border-radius:12px;overflow:hidden}
+.chProgress i{display:block;height:100%;border-radius:inherit;background:repeating-linear-gradient(120deg,#28b09e 0,#28b09e 10px,#55cbb5 10px,#55cbb5 17px)}
+#chSay{font-size:13px;height:3.55em;line-height:1.4;margin:5px 0 7px;padding:2px 5px;text-align:center;display:grid;place-items:center;border-radius:11px;color:#385d73}
+#chSay.warn{background:#ffe4d9;color:#8b3425}
+#chSay.tip{background:#fff0b9;color:#7f4c0c}
+.chGame .mBtns button{font-size:16px;gap:4px}
+.chGame .mActions{gap:8px;margin:13px 0 0}
+.chGame .mActions button{gap:5px;min-height:41px;font-size:15px}
+.chGame .mActions button:disabled{opacity:.5}
+.chGame .mActions button:last-child{background:#ffe09a;color:#744609}
+.chWon{text-align:center}
+.chArt{display:block;margin:0 auto;width:min(100%,40svh);aspect-ratio:1;border-radius:20px}
+.chWon .chArt{box-shadow:0 3px 0 #aacfc7,0 4px 10px #38698725;border:4px solid white}
+.chStars{color:#ffbc39;letter-spacing:4px;font-size:31px;margin-top:11px;text-shadow:0 2px #c57425}
+.chWon h2{font-size:24px;color:#17425d;line-height:1.3;margin:4px 0 6px}
+.chWon p{font-size:13px;margin:7px 0;color:#496378}
+.chWon .chRank{display:inline-block;padding:7px 12px;background:#d9f5e6;color:#07706a;border-radius:12px;margin:3px 0 13px}
+.chRetry{font-size:14px;color:#37697b;margin:auto;min-height:35px}
+.chRecord,.chLink{gap:9px;background:#ffebbe;padding:9px 12px;border-radius:16px;font-size:15px;color:#784922;width:100%;margin-bottom:12px}
+.chRecord svg,.chLink svg{width:30px;height:30px}
+.chRecord span,.chLink span{margin-left:auto;font-size:14px}
+.chGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:51svh;overflow:auto;overscroll-behavior:contain}
+.chStamp{background:#f6ebd4;border-radius:15px;display:flex;flex-direction:column;gap:4px;font-size:12px;padding:5px 5px 7px;min-width:0}
+.chStamp b{white-space:nowrap}
+.chStamp small{font-size:11px;color:#487283}
+.chStamp .chArt{border-radius:12px;margin-bottom:3px}
+.chHelp>div{gap:12px;padding:5px 12px;justify-content:center;background:#f6ebd4;border-radius:14px}
+.chHelp b{width:50px;color:#87511d}
+.chHelp p{text-align:left;line-height:1.52}
+.chDemo{gap:4px}.chDemo img,.chDemo i{width:30px;height:30px}.chDemo i{border-radius:50%;background-color:#e7d5b5}
+@media(min-width:780px) and (min-height:460px),(min-width:670px) and (orientation:landscape) and (max-height:459px){
+ #harbor.isChallenge .vWrap{max-width:880px}
+ #harbor.isChallenge .v-challenge{max-width:880px;padding:16px 20px}
+ .chHead{padding:0 0 13px}
+ .chGame,.chWon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.88fr);align-items:center;gap:24px}
+ #chBoard{width:min(100%,max(272px,calc(100svh - 272px)))}
+ #chSay{font-size:15px;min-height:65px}
+ .chGame .mBtns{margin-top:12px}
+ .chGame .mBtns button{font-size:14px;gap:0}
+ .chGame .mActions button{font-size:14px}
+ .chControls{min-width:0}
+ .chWon .chArt{width:min(100%,max(250px,calc(100svh - 278px)))}
+ #harbor .vNav{width:min(100%,580px)}
+}
+@media(max-width:365px),(max-height:735px){
+ #harbor.isChallenge .vWrap{gap:12px}
+ #harbor .v-challenge{padding:8px 9px 10px;border-radius:22px}
+ .chHead{gap:5px;padding:1px 2px 9px}
+ .chBadge{width:33px;border-radius:12px}.chBadge svg{width:26px;height:26px}
+ .chLog{font-size:12px;padding:6px 8px;min-height:34px}
+ .chLevel{font-size:11px;margin-top:1px}
+ .chStats{font-size:13px;margin:3px 1px}
+ #chSay{font-size:12px;height:3.1em;margin:4px 0}
+ .chGame .mBtns button{min-height:38px;font-size:14px}
+ .chGame .mBtns img{width:26px;height:26px}
+ .chGame .mActions{margin-top:8px}.chGame .mActions button{min-height:35px;font-size:13px}
+ #chBoard{width:min(100%,max(230px,calc(100svh - 349px)))}
+ #harbor .vNavBtn{font-size:11px}
+ .chWon h2{font-size:21px}.chStars{font-size:23px;margin-top:7px}
+}
+@media(min-width:670px) and (orientation:landscape) and (max-height:510px){
+ #harbor.isChallenge .vWrap{padding:6px 0;gap:10px}
+ #harbor.isChallenge .vTop{display:none}
+ #harbor.isChallenge .v-challenge{padding:6px 14px}
+ #harbor.isChallenge .chHead{padding:0 0 5px}
+ #chBoard{width:min(100%,max(210px,calc(100svh - 152px)))}
+ #harbor.isChallenge .vNav{width:min(100%,550px);padding:3px}
+ #harbor.isChallenge .vNavBtn{min-height:37px;flex-direction:row;padding:2px;gap:5px}
+ #harbor.isChallenge .chGame{gap:10px}
+ #harbor.isChallenge .chWon .chArt{width:min(100%,max(200px,calc(100svh - 152px)))}
+}
+@media(prefers-reduced-motion:no-preference){.chWon .chArt{animation:vArrive .3s ease-out}.chProgress i{transition:width .15s ease}}
+@media(max-width:779px) and (orientation:portrait){#harbor.isChallenge .vNav{width:100%}}
+@media(min-width:670px) and (orientation:landscape){#harbor.isChallenge .vNav{align-self:center}}
+.chHead>div:nth-child(2){min-width:0}
+.chHead h2{white-space:normal}
+.chHead h2 span{white-space:nowrap}
+.chLevel{word-break:keep-all}
+.chBadge,.chLog{flex-shrink:0}
+.chRecord svg{flex-shrink:0}
+.chRecord span{white-space:nowrap}
+#harbor.isChallenge .chGame .mBtns{margin-top:0}
+@media(max-height:735px) and (orientation:portrait){
+ #chBoard{width:min(100%,max(230px,calc(100svh - 386px - env(safe-area-inset-top) - env(safe-area-inset-bottom))))}
+ #harbor.isChallenge .vNav{padding:4px}
+ #harbor.isChallenge .vNavBtn{min-height:42px;gap:2px;padding-block:3px}
+ #harbor.isChallenge .vNavBtn svg{width:21px;height:21px}
+}
+@media(max-height:605px) and (orientation:portrait){
+ #harbor.isChallenge .vTop{display:none}
+ #harbor.isChallenge .vWrap{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+ #chBoard{width:min(100%,max(225px,calc(100svh - 329px - env(safe-area-inset-top) - env(safe-area-inset-bottom))))}
+}
 
 </style>
 </head>
@@ -2525,7 +2646,7 @@ function restartAsk(){
 function helpDesk(){
  const title=isFree()?'自由创作':isBlank()?'白板起拼':'跟图填豆';
  const copy=isFree()?'<p>三块画板各自保存。选色后点按或滑动，想换色可以直接覆盖。点「出图」可预览作品、回看过程或保存图片。</p><p>自由创作不评对错，不计入闯关奖励。点图册选图会进入白板起拼，画稿保留。</p>':isBlank()?'<p>从空板开始，按上、中、下三段拼完整幅图。点部位切换参考范围，不限制落豆顺序。点左上角小图可放大图纸、选色。</p><p>「叠图」可以临时显示当前部位的浅色底图。放错可直接换色覆盖或用橡皮擦掉。点「检查」标出错位，若没有错位则给一个空缺提示。</p><p>拼全图案且没有多余的豆时，自动得到明信片。跟图和白板各自保存，首通奖励共享。</p>':'<p>空圈是需要填豆的位置。对照左上角的图纸选色，点按或滑过空圈。点图纸可放大、取色。点「找色」用双圈标出当前颜色的位置，换色后提示关闭。</p><p>想亲手放下每颗豆，可切到「白板起拼」。要自己设计图案，选「自由创作」。</p>';
- show(title,'<div class="explain">'+copy+'<p>点「放大」切到局部，按下方方位切换。「撤销」按整笔退回。方向键定位，空格落豆，Z 撤销。</p><p>离线版进度保存在本机。岛屿拼豆 · 无限航线 v1.1</p></div><div class="actions"><button id="again" class="dialogbtn">'+(isFree()?'清空画板':'重拼本图')+'</button><button id="ok" class="cta">继续拼</button></div>');
+ show(title,'<div class="explain">'+copy+'<p>点「放大」切到局部，按下方方位切换。「撤销」按整笔退回。方向键定位，空格落豆，Z 撤销。</p><p>离线版进度保存在本机。岛屿拼豆 · 无限航线 v1.2</p></div><div class="actions"><button id="again" class="dialogbtn">'+(isFree()?'清空画板':'重拼本图')+'</button><button id="ok" class="cta">继续拼</button></div>');
  $('#ok').onclick=closeDialog;$('#again').onclick=restartAsk
 }
 function designPrint(state,colors,size){
@@ -2974,7 +3095,7 @@ function showMini(){
 $('#zoomPiece').onclick=showMini;
 $('#pMeter').onclick=showMini;
 function tileHelp(){
- show('海岛拼块','<div class="explain"><p>每关放大作品的一小块。把下方的拼块放进空槽，拼满后就能看到完整明信片。点左上角小图查看局部位置。</p><p>按住拼块拖上去，或点选后再点空槽。带白色小圆点的那颗豆会对准你点的格子。方向固定，不需要旋转。</p><p>带小锁的豆子不能动。其他拼块点一下可取回，也能直接拖动。走不通时，点「提示」看看该挪哪一块。</p><p>点「换玩法」可切换拼豆和解谜玩法，进度分开保存，首通只发一次奖励。「挑战」内另有 12 道推理谜画。</p><p>键盘可用数字键选块，方向键定位，空格放下，Z 撤销。离线版进度保存在本机。</p><p>岛屿拼豆 · 无限航线 v1.1</p></div><div class="actions"><button id="pReset" class="dialogbtn">重拼本关</button><button id="pOk" class="cta">继续</button></div>');
+ show('海岛拼块','<div class="explain"><p>每关放大作品的一小块。把下方的拼块放进空槽，拼满后就能看到完整明信片。点左上角小图查看局部位置。</p><p>按住拼块拖上去，或点选后再点空槽。带白色小圆点的那颗豆会对准你点的格子。方向固定，不需要旋转。</p><p>带小锁的豆子不能动。其他拼块点一下可取回，也能直接拖动。走不通时，点「提示」看看该挪哪一块。</p><p>点「换玩法」可切换拼豆和解谜玩法，进度分开保存，首通只发一次奖励。「挑战」内另有 12 道推理谜画。</p><p>键盘可用数字键选块，方向键定位，空格放下，Z 撤销。离线版进度保存在本机。</p><p>岛屿拼豆 · 无限航线 v1.2</p></div><div class="actions"><button id="pReset" class="dialogbtn">重拼本关</button><button id="pOk" class="cta">继续</button></div>');
  $('#pOk').onclick=closeDialog;
  $('#pReset').onclick=()=>{
    if(!progressArt(level)||finishedArt(level))return replay(level);
@@ -3360,7 +3481,7 @@ function restartScene(i){
  saveScenes();load(i);closeDialog()
 }
 function sceneHelp(){
- show('看图复原','<div class="explain"><p>每块都能放进任意缺口。观察相邻的颜色、条纹和对称关系，让图案自然接上。</p><p>点下方拼块，再点缺口。也可以拖动。点两块已放好的拼块就能交换，连点同一块可取回。</p><p>点放大镜看局部，点提示读一条图案线索。放满后点「检查画面」，拼错的地方会保留，随时可以改。</p><p>键盘可用数字键选块、Tab 选位置、回车放置、Z 撤销。进度保存在当前浏览器。</p><p>岛屿拼豆 · 无限航线 v1.1</p></div><div class="actions"><button class="dialogbtn" id="resetPic">重拼本关</button><button class="cta" id="goPic">继续拼</button></div>');
+ show('看图复原','<div class="explain"><p>每块都能放进任意缺口。观察相邻的颜色、条纹和对称关系，让图案自然接上。</p><p>点下方拼块，再点缺口。也可以拖动。点两块已放好的拼块就能交换，连点同一块可取回。</p><p>点放大镜看局部，点提示读一条图案线索。放满后点「检查画面」，拼错的地方会保留，随时可以改。</p><p>键盘可用数字键选块、Tab 选位置、回车放置、Z 撤销。进度保存在当前浏览器。</p><p>岛屿拼豆 · 无限航线 v1.2</p></div><div class="actions"><button class="dialogbtn" id="resetPic">重拼本关</button><button class="cta" id="goPic">继续拼</button></div>');
  $('#goPic').onclick=closeDialog;$('#resetPic').onclick=()=>{
   if(!progressArt(level)||scene.solved)return restartScene(level);
   show('重拼这幅图？','<p>只清空这幅图的复原进度，其他玩法和已有奖励会保留。</p><div class="actions"><button id="stayPic" class="dialogbtn">取消</button><button id="redoPic" class="cta">确定重拼</button></div>');
@@ -3720,7 +3841,7 @@ function seeSample(){
  $('#original').getContext('2d').drawImage(cardLayer,0,0);$('#backFlow').onclick=closeDialog
 }
 function flowHelp(){
- show('移行拼图','<div class="explain"><p>向左或向右滑动一行，向上或向下滑动一列。每次移动一格，越过边缘的拼块会从另一端回来。也可以点棋盘四周的方向键。</p><p>目标是还原左上角的图，点它可放大。先找太阳、海岸和图案轮廓。短暂打乱已拼好的部分，有时能让另一行归位。</p><p>每滑一次记一步。撤销不加步，也不减去已走的步数。点「重试」可用相同开局重新挑战，点「换一局」可切换六种开局。</p><p>点击星星查看得星条件。离线版进度保存在本机。</p><p>岛屿拼豆 · 无限航线 v1.1</p></div><div class="actions"><button class="dialogbtn" id="showScores">星级纪录</button><button class="cta" id="resume">继续</button></div>');
+ show('移行拼图','<div class="explain"><p>向左或向右滑动一行，向上或向下滑动一列。每次移动一格，越过边缘的拼块会从另一端回来。也可以点棋盘四周的方向键。</p><p>目标是还原左上角的图，点它可放大。先找太阳、海岸和图案轮廓。短暂打乱已拼好的部分，有时能让另一行归位。</p><p>每滑一次记一步。撤销不加步，也不减去已走的步数。点「重试」可用相同开局重新挑战，点「换一局」可切换六种开局。</p><p>点击星星查看得星条件。离线版进度保存在本机。</p><p>岛屿拼豆 · 无限航线 v1.2</p></div><div class="actions"><button class="dialogbtn" id="showScores">星级纪录</button><button class="cta" id="resume">继续</button></div>');
  $('#resume').onclick=closeDialog;$('#showScores').onclick=showScores
 }
 function showScores(){
@@ -3775,8 +3896,7 @@ document.addEventListener('keydown',e=>{
 load(level);
 if(migrate&&rank()>0)msg('已继承 '+rank()+' 张海岛作品，称号和奖励已补发到背包',4600);
 document.getElementById('launch').remove();
-if(location.hash==='#challenge')openLogic(logicAt);
-window.addEventListener('hashchange',()=>{if(document.body.classList.contains('show8'))$('#return8').click();if(location.hash==='#challenge')openLogic(logicAt);else if(['#flow','#blocks','#paint','#restore','#blank','#creative'].includes(location.hash))switchPlay(location.hash.slice(1))});
+window.addEventListener('hashchange',()=>{if(document.body.classList.contains('show8'))$('#return8').click();if(location.hash==='#challenge'){try{history.replaceState(null,'',location.href.split('#')[0])}catch{}document.getElementById('v-challenge')?.click()}else if(['#flow','#blocks','#paint','#restore','#blank','#creative'].includes(location.hash))switchPlay(location.hash.slice(1))});
 
 if(!persist||!blocksDisk||!sceneDisk||!tideDisk||!deskDisk)msg('无法存档，离开前请保存作品。',5800);
 
@@ -5094,7 +5214,7 @@ function profile9(message=''){
  '<section class="sync9"><h4>账号与存档</h4>'+account+'</section>'+
  '<p class="explain9">'+(inClub9?backupText9:'游客进度只保存在当前浏览器。')+'</p>'+
  (inClub9?btn9('remove','删除云档案','minor9 danger9'):'')+
- '<small class="version9">岛屿拼豆 v1.1 · 每日小图按北京时间更新</small>');
+ '<small class="version9">岛屿拼豆 v1.2 · 每日小图按北京时间更新</small>');
  face9(byId8('face9'),u.avatar);
  str8(byId8('nickname9'),u.nickname);
  dailyCard9(byId8('dailyEntry9'));
@@ -5911,6 +6031,434 @@ function mosaicReference11(t){
  q('limit8').onclick=()=>{filter=!filter;paint()};q('ok8').onclick=closeDialog;paint()
 }
 
+// Row and column clues are derived from the pictured cells. No clues are
+// discarded, and a board is accepted only if propagation proves every cell.
+const riddleInk={
+ R:'#f86862',O:'#f59834',Y:'#ffce59',W:'#fffaea',P:'#ffabb1',T:'#23b5ae',
+ B:'#42a0d1',D:'#204565',G:'#66b967',L:'#9b7bda',A:'#ab633e',M:'#80d9d7'
+};
+const riddleCards=[
+ ['珊瑚心','.R.R./RPPRR/RRRRR/.RRR./..R..'],
+ ['日落帆船','...R../..YR../.YYRW./YYYRWW/.AAAA./..DD..'],
+ ['青柠树','..G.../.GGG../GGLGG./GGGGG./..A.../.AAA..'],
+ ['潮汐钻石','..YY../.YWYY./YYOOYY/.YOOY./..YY../..Y...'],
+ ['小丑鱼','...OO../.OOOWO./OODOWOO/.OOOWOO/...OO../..O....'],
+ ['星光蘑菇','..RRR../.RRWRR./RWRRRWR/RRRRRRR/..YWY../..YWY../..YYY..'],
+ ['橘猫船长','.O...O./.OO.OO./.OOOOO./.ODODO./.WWRWW./..OOO../...Y...'],
+ ['浪花','...BBB./..BMMBB/.BMMMM./.MM..M./BBB..../BMMMMMB/MMMBBB.'],
+ ['风筝','...Y.../..YRR../.YYYRR./..BBR../...B.../..L..../...P...'],
+ ['海上灯塔','....R.../...RRR../..RRRRR./...WYW../...DRD../...WWW../..RRRRR./.DDDDDDD'],
+ ['月牙湾','...YYY../..YYY.../.YYY..../.YYY..../.YYY...Y/..YYYYYY/...YYYY./....YY..'],
+ ['椰子树','..GG.GG./.GGGGGGG/GG.GGG.G/G..AA..G/....A.../....A.../...AA.../..YYYYY.'],
+ ['小水母','...LL.../..LLLL../.LPLPLL./.LDLLDL./LLLLLLLL/.L.L..L./.P..P.P./..P.P..P'],
+ ['企鹅来信','...DD.../..DDDD../..DWWD../.DWOOWD./.DWWWWD./DDWWWWDD/..WWWW../.OO..OO.'],
+ ['桃子汽水','...GG.../....G.../.PPP.PP./PRPPPPPR/PRPPPPPR/.PPPPPR./..RRRR../...RR...'],
+ ['海港小屋','....R.../...RRR../..RRRRR./.RRRRRRR/..WWWWW./..WWDDW./..WYDDW./..WWDDW.'],
+ ['雨后彩虹','...RR.../..ROOR../.ROYYOR./ROYGGYOR/OYG..GYO/YG....GY/G......G/........'],
+ ['启航船锚','....Y..../...Y.Y.../....D..../..DDDDD../....D..../D...D...D/DD..D..DD/.DDDDDDD./...DDD...'],
+ ['捕梦蝴蝶','L......L./LL.DD.LL./LPLDDLLL./.LLDDLL../..LYYL.../.LLDDLL../LTLDDLTL./LL.DD.LL./...DD....'],
+ ['招潮蟹','RR.....RR/R.R...R.R/RRR...RRR/.RD...DR./..RRRRR../.RRORORR./RRRRRRRRR/.R.R.R.R./R.R...R.R'],
+ ['北极鲸','......BB./....BBBBB/B..BBBWDB/BBBBBBBBB/.BBWWWWB./..WWWWW../....B..../...BB..../.........'],
+ ['花园小伞','....P..../..PPPPR../.PRPPRRR./PPPPPRRRR/P.P.P.P.R/....D..../....D..../..D.D..../...D.....'],
+ ['灯笼鱼','....YYY../...Y..Y../..B...Y../.BBBDD.BB/BBBBWWBBB/BBWDDBB.B/.BBBBB.../...BB..../....B....'],
+ ['红瓦城堡','R...R...R/RR.RRR.RR/DD.DDD.DD/WWWWWWWWW/WDDWWWDDW/WWWWWWWWW/WWWDDDWWW/WWWDDDWWW/DDD...DDD'],
+ ['水晶雪花','....T..../.T..T..T./..T.T.T../...MWM.../TTTWWWTTT/...MWM.../..T.T.T../.T..T..T./....T....'],
+ ['晴天向日葵','...YY..../..YYYY.../.YYOOYY../.YOOOOY../..YYYY.../...GG..G./.GGGGGG../...GG..../...GG....'],
+ ['海螺小屋','...PPP.../..PPRPP../.PPRRRPP./.PRPWWRP./.PRPRWRP./.PPRRRP../..PPPPP../...POOOO./..OOYYYYY'],
+ ['樱桃冰沙','.....R.../....R..../...PPP.../..PWWPP../.PPPPPPP./.YYYYYYY./..OOOOO../...AAA.../....A....']
+].map(([name,pattern])=>({name,rows:pattern.split('/')}));
+const riddleDifficulty=i=>i===1?5:i<=3?6:i<=6?7:i<=10?8:i<=15?9:[8,9,9,10,8,10,9,10][(i-16)%8];
+function riddleLines(art){
+ const n=art.n,mask=art.dots;
+ return Array.from({length:2*n},(_,j)=>{
+  const cells=Array.from({length:n},(_,k)=>j<n?j*n+k:k*n+j-n);
+  const groups=cells.map(i=>mask[i]==='.'?'0':'1').join('').match(/1+/g);
+  const nums=groups?groups.map(a=>a.length):[0];
+  return {nums,id:j,name:'第 '+(j%n+1)+(j<n?' 行':' 列'),opts:possibilities(n,nums),cells}
+ })
+}
+function riddleProof(art){
+ const result=lAnalysis(riddleLines(art),'0'.repeat(art.n**2));
+ return result.solution===art.dots.replace(/[^.]/g,'1').replaceAll('.','2')
+}
+const riddleKey=art=>art.dots.replace(/[^.]/g,'1');
+function riddleSignature(art){
+ const rows=riddleKey(art).match(new RegExp('.{'+art.n+'}','g'));
+ const mirror=rows.map(line=>[...line].reverse().join(''));
+ return [rows.join(''),mirror.join(''),rows.reverse().join(''),mirror.reverse().join('')].sort()[0]
+}
+function riddleRng(seed,i){
+ let v=mix(seed,i,8391)>>>0;
+ return n=>{v=(v+0x6D2B79F5)>>>0;let a=v;a=Math.imul(a^a>>>15,a|1);a^=a+Math.imul(a^a>>>7,a|61);return ((a^a>>>14)>>>0)%n}
+}
+function riddleCardArt(t,n,r,plain){
+ let rows=t.rows.slice(),width=rows[0].length;
+ if(!plain&&r(2))rows=rows.map(a=>[...a].reverse().join(''));
+ while(width<n){
+  const ix=r(width);
+  rows=rows.map(a=>a.slice(0,ix)+a[ix]+a.slice(ix));width++
+ }
+ while(rows.length<n){const iy=r(rows.length);rows.splice(iy,0,rows[iy])}
+ if(!plain){
+  // Sparkles, foam, or a companion star in the negative space.
+  const accents=1+r(3);
+  for(let j=0;j<accents;j++){
+   const x=r(n),y=r(n);
+   if(rows[y][x]==='.'&&[rows[y]?.[x-1],rows[y]?.[x+1],rows[y-1]?.[x],rows[y+1]?.[x]].filter(k=>k&&k!=='.').length<2)
+    rows[y]=rows[y].slice(0,x)+'YWMT'[r(4)]+rows[y].slice(x+1)
+  }
+ }
+ return {n,dots:rows.join(''),name:t.name}
+}
+// Symmetry, shell ridges, wings and changing island profiles supply new masks
+// even after the illustrated motif deck has been seen.
+function riddlePattern(n,r,family){
+ const schemes=['TPYDG','LPMYD','BMTWY','ROYWG','DTPMW','GPYRO'];
+ const tones=schemes[r(schemes.length)],dots=Array(n*n).fill('.');
+ const set=(x,y,v)=>{if(x>=0&&x<n&&y>=0&&y<n)dots[y*n+x]=tones[v%5]};
+ const c=(n-1)/2,sign=r(2),half=Math.ceil(n/2);
+ let name;
+ if(family===0){
+  name=['彩贝','扇贝','珍珠贝'][r(3)];
+  for(let x=0;x<half;x++){
+   const top=Math.max(0,Math.round(Math.abs(c-x)*.8)-r(3)),bottom=n-1-Math.floor((c-x)*.7)-r(2);
+   for(let y=top;y<=bottom;y++){const b=y===bottom?3:((x+y)%4===0?2:x%2);set(x,y,b);set(n-1-x,y,b)}
+  }
+ }else if(family===1){
+  name=['花窗','星芒','海盐结晶'][r(3)];
+  for(let y=0;y<half;y++)for(let x=0;x<half;x++){
+   const d=Math.hypot(x-c,y-c);
+   if(d>c+.7||d>1&&r(100)<(d>c-1?45:24))continue;
+   for(const u of [x,n-1-x])for(const v of [y,n-1-y])set(u,v,Math.floor(d)%4);
+  }
+ }else if(family===2){
+  name=['小海蛾','流光蝶','斑点蝶'][r(3)];
+  for(let y=0;y<n;y++){
+   const edge=y===0||y===n-1||Math.abs(y-c)<.6;
+   const from=edge?Math.max(0,half-2-r(2)):r(2);
+   for(let x=from;x<half;x++){
+    if(x<half-1&&r(9)===0)continue;
+    const b=x===half-1?3:y%2===x%2?0:1;
+    set(x,y,b);set(n-1-x,y,b)
+   }
+  }
+ }else if(family===3){
+  name=['珊瑚林','海底花园','潮间带'][r(3)];
+  for(let x=1;x<n-1;x+=2){
+   const y0=r(half);
+   for(let y=y0;y<n-1;y++){
+    set(x,y,y<y0+2?0:1);
+    if(r(3)===0)set(x+(r(2)?1:-1),y,2)
+   }
+  }
+  for(let x=0;x<n;x++)set(x,n-1,3)
+ }else{
+  name=['夕照群山','雨后小岛','晨光山岬'][r(3)];
+  const peak=1+r(n-2);
+  for(let x=0;x<n;x++){
+   const y0=Math.min(n-2,1+r(3)+Math.floor(Math.abs(x-peak)*.63));
+   for(let y=y0;y<n;y++)set(x,y,y===n-1?0:(y===y0&&y<4?2:4))
+  }
+  set(sign?n-2:1,0,2)
+ }
+ return {n,dots:dots.join(''),name}
+}
+function riddleGenerate(seed,level,history=[]){
+ const r=riddleRng(seed,level),n=riddleDifficulty(level);
+ const excluded=new Set(history.map(riddleSignature)),prev=new Set(history.slice(-4).map(a=>a.name));
+ const choices=riddleCards.filter(t=>t.rows.length<=n&&t.rows[0].length<=n&&t.rows.length>=Math.max(5,n-3));
+ const curated=level<=riddleCards.length?riddleCards[level-1]:null;
+ let best=null,bestScore=-Infinity;
+ for(let j=0;j<42;j++){
+  const intro=j===0&&curated&&curated.rows.length<=n&&curated.rows[0].length<=n;
+  const candidate=intro?riddleCardArt(curated,n,r,true):level<5||r(10)<6?riddleCardArt(choices[r(choices.length)],n,r,false):riddlePattern(n,r,r(5));
+  if(candidate.dots.length!==n*n||excluded.has(riddleSignature(candidate))||prev.has(candidate.name))continue;
+  const lines=riddleLines(candidate);
+  if(lines.some(l=>l.nums.length>4)||!riddleProof(candidate))continue;
+  if(intro||level<=5)return candidate;
+  const many=lines.filter(l=>l.nums.length>1).length,free=lines.filter(l=>l.opts.length===1).length;
+  const count=candidate.dots.replaceAll('.','').length;
+  const score=2*many-2*free-Math.abs(count/(n*n)-.51)*12;
+  if(score>bestScore){bestScore=score;best=candidate}
+  if(score>=n*.9||j>=9&&best)break
+ }
+ if(best)return best;
+ // Monotone staircases have a forced full line at each elimination step.
+ // The number of non-rectangular candidates exceeds the same-size history possible at every stage.
+ const start=r(1<<(n-1));
+ for(let k=0;k<(1<<(n-1));k++){
+  const v=(k+start)%(1<<(n-1)),rows=[];let len=n;
+  for(let y=0;y<n;y++){
+   if(y&&v&(1<<(y-1)))len--;
+   rows.push('TBGY'[y%4].repeat(len)+'.'.repeat(n-len))
+  }
+  if(len===n)continue;
+  const a={n,dots:rows.join(''),name:'潮汐阶梯'};
+  if(!excluded.has(riddleSignature(a))&&riddleProof(a))return a
+ }
+ throw Error('No valid puzzle')
+}
+
+// The challenge has its own journal. Browsing a route, a classic mystery or a
+// large chart must never advance (or reset) this independent sequence.
+const challenge12=(()=>{
+ const key='sail.1.riddles.v1',limit=48;
+ let current=null,blocked=false,unavailable=false,concurrent=false,busy=false,finishDrag=null;
+ const trophy='<svg aria-hidden="true" viewBox="0 0 32 32"><path fill="#ffac45" d="M8 7H3v3c0 5 3 7 8 7m13-10h5v3c0 5-3 7-8 7M14 19h4v7h-4z"/><path fill="#ffda67" d="M7 4h18v5c0 7-4 12-9 12S7 16 7 9Z"/><path fill="#ed8052" d="M9 25h14v4H9z"/><path fill="#fcfff5" stroke="none" d="m16 6 1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z"/></svg>';
+ const grade=i=>i<4?'入门':i<8?'进阶':i<13?'巧思':'高手';
+ const award=n=>n>=100?'星海领航员 '+(1+Math.floor((n-100)/25))+' 阶':n>=50?'潮汐大师':n>=25?'谜画达人':n>=12?'海岛推理家':n>=5?'寻迹水手':n?'解谜新星':'解谜学徒';
+ const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+ const count=()=>current.level-1+Number(current.best>0);
+ const fresh=(art)=>({art,marks:'0'.repeat(art.n**2),past:[],brush:'1',help:false,miss:false,best:0,finished:false});
+ const initial=()=>({v:1,level:1,seed:s.seed,rev:0,recent:[],stars:0,...fresh(riddleGenerate(s.seed,1))});
+ const validArt=a=>a&&Number.isInteger(a.n)&&a.n>=5&&a.n<=10&&typeof a.dots==='string'&&a.dots.length===a.n*a.n&&
+   [...a.dots].every(x=>x==='.'||Object.hasOwn(riddleInk,x))&&typeof a.name==='string'&&a.name.length<30;
+ function valid(d){
+  if(!d||d.v!==1||!Number.isSafeInteger(d.rev)||d.rev<0||!Number.isSafeInteger(d.level)||d.level<1||
+     !Number.isSafeInteger(d.seed)||!Number.isSafeInteger(d.stars)||d.stars<0||!validArt(d.art)||
+     ![0,1,2,3].includes(d.best)||!['1','2'].includes(d.brush)||!Array.isArray(d.past)||d.past.length>90||
+     !Array.isArray(d.recent)||d.recent.length>limit||!d.recent.every(a=>validArt(a)&&Number.isSafeInteger(a.level)&&[1,2,3].includes(a.best)))return false;
+  const ok=m=>typeof m==='string'&&m.length===d.art.n**2&&/^[012]+$/.test(m);
+  return ok(d.marks)&&d.past.every(ok)&&riddleProof(d.art)&&(!d.finished||(d.best&&lSolved(riddleLines(d.art),d.marks)))
+ }
+ function loadGame(){
+  if(current)return current;
+  try{const raw=vault9.getItem(key);
+   if(raw!==null){const d=JSON.parse(raw);if(valid(d))current=d;else blocked=true}
+  }catch{blocked=true}
+  if(!current)current=initial();return current
+ }
+ function warning(){
+  if(!q('chSave'))return;
+  const note=blocked?'原存档无法读取，已保留。当前仅试玩。':concurrent?'其他页面已更新挑战，请刷新后继续。':unavailable?'无法保存，关闭页面可能丢失进度。':'';
+  q('chSave').textContent=note;q('chSave').hidden=!note
+ }
+ function storeGame(){
+  if(blocked||concurrent){warning();return}
+  try{
+   const raw=vault9.getItem(key),rev=raw===null?0:JSON.parse(raw).rev;
+   if(current.rev!==rev){concurrent=true;warning();return}
+   const next=current.rev+1;
+   vault9.setItem(key,JSON.stringify({...current,rev:next}));current.rev=next;unavailable=false
+  }catch{unavailable=true}
+  warning()
+ }
+ function painted(a,size=460){
+  const cv=cv8(size),c=cv.getContext('2d'),step=size/(a.n+.6);cv.className='chArt';
+  const bg=c.createLinearGradient(0,0,size,size);bg.addColorStop(0,'#e2f9f2');bg.addColorStop(1,'#c7edf1');c.fillStyle=bg;c.fillRect(0,0,size,size);
+  for(let i=0;i<a.dots.length;i++){
+   const x=step*(.8+i%a.n),y=step*(.8+Math.floor(i/a.n)),v=a.dots[i];
+   if(v==='.')circle(c,x,y,step*.063,'#85c5cc99');else bead(c,x,y,1.04*step,riddleInk[v])
+  }
+  cv.setAttribute('aria-label',a.name+' · 拼豆成品');cv.setAttribute('role','img');return cv
+ }
+ function advance(){
+  if(!current?.best||busy||concurrent)return;
+  busy=true;
+  try{
+   const g=current,next=g.level+1;
+   const recent=g.recent.concat({...g.art,level:g.level,best:g.best}).slice(-limit);
+   const a=riddleGenerate(g.seed,next,recent);
+   current={...g,level:next,recent,...fresh(a)};
+   storeGame();screen()
+  }finally{busy=false}
+ }
+ function restart(){
+  const g=current;
+  current={...g,...fresh(g.art),best:g.best};storeGame();screen()
+ }
+ function quitDrag(){if(finishDrag)finishDrag();finishDrag=null}
+ function rules(){
+  const row=a=>'<span class="chDemo">'+[...a].map(v=>v==='0'?'<i></i>':'<img alt="'+(v==='1'?'橙豆':'排除')+'" src="'+lImage(+v)+'">').join('')+'</span>';
+  show('无限挑战 · 海岛谜画','<section class="chHelp"><p>左边读行，上面读列。数字表示每段相连的橙豆有几颗。先找能直接确定的格子，再交叉推理。</p>'+
+   '<div><b>5</b>'+row('11111')+'</div><p>一行有 5 格，线索为 5 时整行放满。</p><div><b>2　1</b>'+row('11210')+'</div>'+
+   '<p>先连放 2 颗，再放 1 颗，两段至少隔一格。0 表示整行或整列留空。</p>'+
+   '<p>横滑或竖滑可连续落豆。同色再点一次就能擦掉。蓝豆只标记排除格，可以不放。青色线索表示当前相符，红色表示有冲突。</p>'+
+   '<p>通关得 1 星，没用提示再得 1 星，没有出现红色冲突再得 1 星。重玩只计最佳成绩。每关都能靠行列线索解出。</p>'+
+   '<p>独立保存本机进度。挑战册保留最近 48 幅，累计关数和星数持续保留。100 关后每 25 关提升一阶。</p></section><div class="actions"><button id="chBack" class="cta">知道了</button></div>');
+  q('chBack').onclick=closeDialog
+ }
+ function journal(){
+  const g=loadGame(),n=count(),gallery=g.best?[{...g.art,best:g.best,level:g.level},...g.recent.slice().reverse()]:g.recent.slice().reverse();
+  show('挑战册','<section class="chJournal"><div class="chRecord">'+trophy+'<b></b><span></span></div><p class="chMilestone"></p><div class="chGrid"></div><div class="actions"><button id="chClassic" class="dialogbtn">经典 12 题</button><button id="chResume" class="cta">继续挑战</button></div></section>');
+  const el=body.querySelector('.chJournal');
+  el.querySelector('b').textContent=award(n);
+  el.querySelector('.chRecord span').textContent=n+' 关　★ '+g.stars;
+  const milestone=[1,5,12,25,50,100].find(j=>j>n)??(Math.floor(n/25)+1)*25;
+  el.querySelector('p').textContent=!n?'解开谜画，收集彩色拼豆图章。':'再解开 '+(milestone-n)+' 关获得「'+award(milestone)+'」';
+  const grid=el.querySelector('.chGrid');
+  for(const a of gallery.slice(0,48)){
+   const b=button('chStamp','',()=>{
+    show(a.name,'<div class="chDetail"></div><div class="actions"><button class="dialogbtn" id="chAlbum">挑战册</button><button class="cta" id="chBack">返回游戏</button></div>');
+    body.querySelector('.chDetail').append(painted(a),element('p','','第 '+a.level+' 关　'+stars(a.best)));
+    q('chAlbum').onclick=journal;q('chBack').onclick=closeDialog
+   });
+   b.append(painted(a,220),element('b','',a.name),element('small','','第 '+a.level+' 关 · '+a.best+'★'));
+   grid.append(b)
+  }
+  q('chClassic').onclick=()=>{home('route');lMenu()};
+  q('chResume').onclick=()=>{closeDialog();if(s.screen!=='challenge')home('challenge')}
+ }
+ function banner(box){
+  const g=loadGame();
+  const link=button('chLink','',journal);
+  link.innerHTML=trophy+'<b>挑战册</b><span>已解开 '+count()+' 关　★ '+g.stars+'　›</span>';box.append(link)
+ }
+ function win(){
+  const g=current;if(g.finished)return;
+  const rating=3-Number(g.help)-Number(g.miss);
+  g.stars+=Math.max(0,rating-g.best);g.best=Math.max(rating,g.best);
+  g.finished=true;g.past=[];storeGame();
+  [0,2,3,4].forEach((v,j)=>ring(v,.1*j,true));screen()
+ }
+ function header(box){
+  const g=current;
+  const head=element('div','chHead');
+  head.innerHTML='<div class="chBadge">'+trophy+'</div><div><h2>无限挑战 <span>第 '+fmt(g.level)+' 关</span></h2><div class="chLevel" aria-label="'+grade(g.level)+'，'+g.art.n+' 乘 '+g.art.n+'，累计 '+g.stars+' 星">'+grade(g.level)+' · '+g.art.n+'×'+g.art.n+' · ★ '+g.stars+'</div></div>';
+  const log=button('chLog','挑战册 ›',journal);log.id='chJournal';head.append(log);box.append(head);
+  const status=element('p','');status.id='chSave';status.setAttribute('role','alert');box.append(status);warning()
+ }
+ function won(box){
+  const g=current,now=3-Number(g.help)-Number(g.miss);
+  const card=element('div','chWon');card.id='chWin';
+  const pic=painted(g.art,720),info=element('div','chWinText');
+  const score=element('div','chStars',stars(now));score.setAttribute('aria-label','本次 '+now+' 星');
+  info.append(score,element('h2','',g.art.name),element('p','chExplain',(g.help?'使用了提示':'独立解出')+' · '+(g.miss?'出现过冲突':'全程无冲突')+' · 最佳 '+g.best+' 星'));
+  const label=award(count());info.append(element('p','chRank',label+'　·　已解开 '+count()+' 幅谜画'));
+  const next=button('vPrimary','下一关　→',advance);next.id='chNext';
+  const retry=button('chRetry','再拼一次',restart);retry.id='chReplay';
+  info.append(next,retry);card.append(pic,info);box.append(card)
+ }
+ function play(box){
+  const g=current,a=g.art,n=a.n,lines=riddleLines(a),size=Math.max(...lines.map(l=>l.nums.length)),side=[1.1,1.12,1.49,2.13,2.9][size]||3.5;
+  const goal=a.dots.replaceAll('.','').length;
+  const u=element('section','logic chGame');u.id='chGame';
+  u.innerHTML='<div class="puzzle" id="chBoard" aria-label="谜画棋盘"><div class="corner">橙豆</div></div>'+
+   '<section class="chControls"><div class="chStats"><span id="chCount"></span><button id="chRule">玩法 ？</button></div><div class="chProgress"><i></i></div>'+
+   '<div id="chSay" role="status"></div><div class="mBtns"><button data-chink="1"><img alt="" src="'+lImage(1)+'">放橙豆</button><button data-chink="2"><img alt="" src="'+lImage(2)+'">标排除</button></div>'+
+   '<div class="mActions"><button id="chUndo">'+icon('back')+'撤销</button><button id="chReset">重开</button><button id="chHint">'+icon('bulb')+'提示</button></div></section>';
+  box.append(u);
+  const mat=q('chBoard'),say=q('chSay'),imgs=['',lImage(1),lImage(2)],holes=[];
+  const layout=side+'fr repeat('+n+',minmax(0,1fr))';
+  mat.style.setProperty('--extent',n+side);mat.style.gridTemplateColumns=mat.style.gridTemplateRows=layout;
+  const label=l=>{
+   const tag=element('div','clue'+(l.id>=n?' col':''));
+   for(const v of l.nums)tag.append(element('span','',v));
+   tag.setAttribute('aria-label',l.name+' 线索 '+l.nums.join('，'));mat.append(tag);l.el=tag
+  };
+  lines.slice(n).forEach(label);
+  let stroke=null;
+  for(let i=0;i<n*n;i++){
+   if(i%n===0)label(lines[i/n]);
+   const cell=button('hole','',e=>{if(!e.detail&&!e.pointerType&&!stroke){begin(i);finish()}});
+   cell.dataset.index=i;holes.push(cell);mat.append(cell)
+  }
+  function message(txt,cl=''){say.textContent=txt;say.className=cl}
+  function refresh(){
+   let bad=null,met=0;
+   holes.forEach((cell,i)=>{
+    cell.classList.remove('glint');
+    const v=g.marks[i];if(cell.dataset.v===v)return;
+    cell.dataset.v=v;cell.innerHTML=v==='0'?'':'<img alt="" src="'+imgs[v]+'">';
+    cell.setAttribute('aria-label','第 '+(Math.floor(i/n)+1)+' 行 '+(i%n+1)+' 列 '+['空格','橙豆','排除'][v])
+   });
+   for(const l of lines){
+    const ok=lMatch(l,g.marks),fit=ok.includes(l.cells.map(i=>g.marks[i]==='1'?'1':'2').join(''));
+    if(!ok.length)bad??=l;
+    if(fit)met++;
+    l.el.classList.toggle('met',fit);l.el.classList.toggle('bad',!ok.length);l.el.classList.remove('lamp')
+   }
+   const placed=g.marks.split('1').length-1;
+   q('chCount').textContent='橙豆 '+placed+' / '+goal+'　·　线索 '+met+' / '+(2*n);
+   u.querySelector('.chProgress i').style.width=(100*met/(2*n))+'%';
+   q('chUndo').disabled=!g.past.length;q('chReset').disabled=!g.help&&!g.miss&&!g.past.length&&!/[12]/.test(g.marks);
+   for(const b of u.querySelectorAll('[data-chink]'))pair8(b,b.dataset.chink===g.brush);
+   if(bad)message(bad.name+' 与线索冲突，可擦除或撤销。','warn');
+   else if(g.brush==='2')message('蓝豆只用来标出留空格，不必全部标完。');
+   else if(g.level===1&&!placed)message('左边看行，上面看列。数字表示连续橙豆的颗数。');
+   else if(g.level<=3)message('多段橙豆之间至少留一格，可滑动连续放豆。');
+   else message('青色线索已满足。再完成 '+(2*n-met)+' 条即可揭晓谜画。');
+   return bad
+  }
+  function place(i){
+   if(!stroke||stroke.touched.has(i)||i<0||i>=n*n)return;
+   stroke.touched.add(i);
+   if(stroke.v==='0'&&g.marks[i]!==g.brush||g.marks[i]===stroke.v)return;
+   g.marks=g.marks.slice(0,i)+stroke.v+g.marks.slice(i+1)
+  }
+  function begin(i,id=-1){
+   if(g.finished||concurrent||!u.isConnected)return;
+   stroke={id,start:i,last:i,axis:null,touched:new Set(),before:g.marks,v:g.marks[i]===g.brush?'0':g.brush};
+   place(i);refresh()
+  }
+  function finish(){
+   if(!stroke)return;
+   const old=stroke.before;stroke=null;
+   if(old===g.marks)return;
+   g.past.push(old);if(g.past.length>90)g.past.shift();
+   if(refresh())g.miss=true;
+   if(lSolved(lines,g.marks)){win();return}
+   storeGame();ring(g.brush==='1'?0:2)
+  }
+  finishDrag=finish;
+  mat.onpointerdown=e=>{
+   const b=e.target.closest('.hole');if(!b||stroke||!e.isPrimary||e.button!==0)return;
+   e.preventDefault();mat.setPointerCapture(e.pointerId);begin(+b.dataset.index,e.pointerId)
+  };
+  function dragTo(e){
+   if(!stroke||e.pointerId!==stroke.id)return;
+   const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('.hole');
+   if(!b||!mat.contains(b))return;
+   const i=+b.dataset.index,from=stroke.start,x=i%n,y=Math.floor(i/n),u=from%n,v=Math.floor(from/n);
+   if(!stroke.axis){if(i===from)return;stroke.axis=Math.abs(x-u)>=Math.abs(y-v)?'row':'col'}
+   const row=stroke.axis==='row',to=row?v*n+x:y*n+u;
+   if(to===stroke.last)return;
+   const inc=(row?1:n)*Math.sign(to-stroke.last);
+   for(let j=stroke.last+inc;j!==to+inc;j+=inc)place(j);
+   stroke.last=to;refresh()
+  }
+  mat.onpointermove=dragTo;mat.onpointerup=e=>{if(stroke?.id===e.pointerId){dragTo(e);finish()}};
+  mat.onpointercancel=mat.onlostpointercapture=e=>{if(stroke?.id===e.pointerId)finish()};
+  mat.oncontextmenu=e=>e.preventDefault();
+  for(const b of u.querySelectorAll('[data-chink]'))b.onclick=()=>{
+   if(stroke||concurrent)return;
+   g.brush=b.dataset.chink;
+   // Keep the logical step visible when switching to the exclusion marker.
+   if(say.classList.contains('tip')){
+    for(const tool of u.querySelectorAll('[data-chink]'))pair8(tool,tool.dataset.chink===g.brush)
+   }else refresh();
+   storeGame()
+  };
+  q('chRule').onclick=rules;
+  q('chUndo').onclick=()=>{if(!stroke&&g.past.length){g.marks=g.past.pop();refresh();storeGame();ring(0)}};
+  q('chReset').onclick=()=>{
+   if(stroke)return;
+   show('重新挑战本关？','<p>只清空这一关的落豆和提示记录，保留最佳星数。</p><div class="actions"><button class="dialogbtn" id="chNo">继续拼</button><button class="cta" id="chYes">重开本关</button></div>');
+   q('chNo').onclick=closeDialog;q('chYes').onclick=()=>{closeDialog();restart()}
+  };
+  q('chHint').onclick=()=>{
+   if(stroke)return;
+   refresh();const {fail,move}=lAnalysis(lines,g.marks);
+   if(fail){message('按当前摆法推理，'+fail.name+' 会冲突。试试撤销最近几步。','warn');return}
+   if(!move){message('请先检查行列是否有冲突。');return}
+   const {line,i,k,v,count}=move;
+   g.help=true;q('chReset').disabled=false;storeGame();
+   line.el.classList.add('lamp');holes[i].classList.add('glint');
+   message(line.name+'只有 '+count+' 种摆法，'+(line.id<n?'从左':'从上')+'第 '+(k+1)+' 格'+(v==='1'?'一定有橙豆。':'要留空，可标排除。'),'tip')
+  };
+  refresh()
+ }
+ function screen(){
+  finishDrag=null;
+  const box=q('vContent');if(!box||s.screen!=='challenge')return;
+  const g=loadGame();if(!g.rev&&!blocked)storeGame();box.replaceChildren();dom.scrollTop=0;
+  header(box);if(g.finished)won(box);else play(box)
+ }
+ window.addEventListener('pagehide',()=>{if(finishDrag)finishDrag()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&finishDrag)finishDrag()});
+ return {screen,rules,banner,quitDrag,trophy}
+})();
+
 // Local guest voyage. Legacy paper saves stay separate from the voyage data.
 const q=id=>document.getElementById(id);
 const prefix='sail.1.',head=prefix+'state',chunk=64;
@@ -5988,6 +6536,7 @@ function play(k,post=false){
  start8(t,z[k]?r.method:'bare');
 }
 function leave(){
+ challenge12.quitDrag();
  if(active8&&target?.voyage){
    finish8();clearTimeout(settle8);
    active8=false;openId='';now8=target=null;
@@ -6156,6 +6705,7 @@ function postOffice(box){
  const wrap=element('div','vChoices vMail');for(const k of cast)wrap.append(card(tile(k,true),true));box.append(wrap)
 }
 function book(box){
+ challenge12.banner(box);
  const n=currentDone(),count=n*2+Number(!!s.place&&!s.friend);
  heading(box,'我的岛册',n+' 座岛 · '+count+' 幅 · '+s.stars+' 金星');
  row11(box,'book');
@@ -6176,7 +6726,12 @@ function book(box){
  box.append(button('vPrimary','回到当前航线',()=>home('route')))
 }
 function guidebook(){
- show('无限航线','<section class="vHelp"><p><b>每座岛拼两幅</b>。先选一处风景，再选一个伙伴。完成后合影留在岛册，伙伴带你去下一座岛。</p><p>想快点拼就选小图。第二座岛起还有会变换形状的花、蝴蝶、城堡和风筝。熟悉的主题会再出现。</p><p>新图从白板开始，可自由换色或擦掉。点「图纸」查看目标，点「提示」显示无色孔位，再点可收起。不用提示和检查拼完可获得金星。</p><p>大图分成 27 × 27 的小区。点「分区」看进度或切换位置，点「放大」精拼 9 × 9。集齐各区自动合成整幅作品。</p><p>同一步的两幅图都可以试，拼完其中一幅就定下路线。第二座岛起可以接委托，达成条件后合影会加盖专属邮戳。没完成也能出航。</p><p>邮局可以随时单独拼角色，集齐四封来信可看合照。</p><p>进度保存在当前浏览器。清除浏览器数据可能丢失记录。</p><a href="./classic.html" class="textbtn">打开旧版和原有存档</a></section><div class="actions"><button class="cta" id="vOkay">知道了</button></div>');
+ show('无限航线','<section class="vHelp"><p><b>每座岛拼两幅</b>。先选一处风景，再选一个伙伴。完成后合影留在岛册，伙伴带你去下一座岛。</p><p>想快点拼就选小图。第二座岛起还有会变换形状的花、蝴蝶、城堡和风筝。熟悉的主题会再出现。</p><p>新图从白板开始，可自由换色或擦掉。点「图纸」查看目标，点「提示」显示无色孔位，再点可收起。不用提示和检查拼完可获得金星。</p><p>大图分成 27 × 27 的小区。点「分区」看进度或切换位置，点「放大」精拼 9 × 9。集齐各区自动合成整幅作品。</p><p>同一步的两幅图都可以试，拼完其中一幅就定下路线。第二座岛起可以接委托，达成条件后合影会加盖专属邮戳。没完成也能出航。</p><p>点「挑战」进入无限谜画。用行列数字推理，解开后收集图章，点「下一关」继续。挑战和航线分开存档。</p><p>邮局可以随时单独拼角色，集齐四封来信可看合照。</p><p>进度保存在当前浏览器。清除浏览器数据可能丢失记录。</p><a href="./classic.html" class="textbtn">打开旧版和原有存档</a></section><div class="actions"><button class="cta" id="vOkay">知道了</button></div>');
+ if(location.protocol==='file:'){
+  const classic=body.querySelector('.vHelp a');
+  classic.href='https://qiusip-spec.github.io/island-beads/classic.html';
+  classic.textContent='访问线上经典版（需联网）'
+ }
  q('vOkay').onclick=closeDialog
 }
 function classics(){
@@ -6192,16 +6747,19 @@ function home(page='route',save=true){
  if(save)commit();
  dom.hidden=false;document.body.classList.add('inHarbor');dom.scrollTop=0;
  const box=q('vContent');box.replaceChildren();box.className='vSheet v-'+page;
- for(const key of ['route','book','post'])q('v-'+key).setAttribute('aria-pressed',String(page===key));
- if(page==='post')postOffice(box);else if(page==='book')book(box);else {route(box);row11(box,'route')}
+ for(const key of ['route','challenge','book','post'])q('v-'+key).setAttribute('aria-pressed',String(page===key));
+ dom.classList.toggle('isChallenge',page==='challenge');
+ q('vHelp').setAttribute('aria-label',page==='challenge'?'挑战玩法':'航线玩法');
+ if(page==='challenge')challenge12.screen();else if(page==='post')postOffice(box);else if(page==='book')book(box);else {route(box);row11(box,'route')}
  if(failed||damaged||conflict)alertSave();
 }
 function mount(){
  dom.innerHTML='<div class="vWrap"><div class="vTop"><div class="vBrand"></div><button id="vSound" aria-label="声音" class="raised"></button><button id="vHelp" class="raised" aria-label="航线玩法">'+icon('info')+'</button></div><div id="vMsg" role="alert" hidden></div><section id="vContent" aria-live="polite"></section><div class="vNav" aria-label="航线导航"></div></div>';
  dom.querySelector('.vBrand').append(document.querySelector('header .logo').cloneNode(true),element('span','vEdition','无限航线'));
  const volume=()=>{q('vSound').innerHTML=q('music').innerHTML;q('vSound').setAttribute('aria-pressed',String(sound))};
- volume();q('vSound').onclick=()=>{q('music').click();volume()};q('vHelp').onclick=guidebook;
- for(const [k,title] of [['route','航线'],['book','岛册'],['post','邮局'],['classic','经典图册']]){
+ volume();q('vSound').onclick=()=>{q('music').click();volume()};q('vHelp').onclick=()=>s.screen==='challenge'?challenge12.rules():guidebook();
+ glyphs.challenge=challenge12.trophy;
+ for(const [k,title] of [['route','航线'],['challenge','挑战'],['book','岛册'],['post','邮局'],['classic','经典图册']]){
    const b=button('vNavBtn','',()=>{showPage=0;k==='classic'?classics():home(k)});
    b.id='v-'+k;b.innerHTML=glyphs[k]+'<span>'+title+'</span>';dom.querySelector('.vNav').append(b)
  }
@@ -6209,8 +6767,14 @@ function mount(){
  q('back8').onclick=()=>target?.mosaic?regionPanel11(target):target?.voyage?home(target.post?'post':'route'):hub8(!target.daily&&isPic(target)?1:0);
  q('return8').onclick=()=>target?.voyage?home('route'):back8();
  q('open').onclick=()=>active8&&target?.voyage?home('book'):hub8(active8&&!target.daily&&isPic(target)?1:0);
+ q('mystery').onclick=()=>home('challenge');
  const a=s.playing;
  const url=new URL(location.href),large=url.searchParams.get('puzzle');
+ if(url.hash==='#challenge'||url.searchParams.get('challenge')==='1'){
+   url.searchParams.delete('challenge');url.hash='';
+   try{history.replaceState(null,'',url.href)}catch{}
+   home('challenge');return true
+ }
  if(large&&Object.hasOwn(originals11,large)){
   url.searchParams.delete('puzzle');try{history.replaceState(null,'',url.href)}catch{}
   home('route',false);openSeries11(large);return true
@@ -6225,7 +6789,7 @@ function mount(){
  }
  if(s.screen==='classic'&&last8&&!dialog.open)return false;
  if(a&&!a.mosaic&&(a.post?cast.includes(a.key):choose(s).includes(a.key))){play(a.key,!!a.post);return true}
- home(['book','post'].includes(s.screen)?s.screen:'route',false);return true
+ home(['challenge','book','post'].includes(s.screen)?s.screen:'route',false);return true
 }
 return {mount,home,record,persist,win,complete,onBoard,play,grid,choose,zoomRegion11,regionPanel11,mosaicReference11,dotMap11,openSeries11,get state(){return s}}
 
