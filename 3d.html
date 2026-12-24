@@ -2,7 +2,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#72dafa">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; frame-src 'self' about:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>岛屿拼豆 · 3D 积木工坊 v4.0</title>
+<title>岛屿拼豆 · 3D 积木工坊 v4.1</title>
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{font:16px/1.4 "Avenir Next","PingFang SC","Microsoft Yahei","Noto Sans CJK SC",system-ui,sans-serif;color:#183c59;background:#8fe4f6;--navy:#193e5d;--teal:#078e91;--cream:#fffaf0;--soft:#e1f1f1;--dark:#436077}
 html,body{margin:0;width:100%;min-height:100%;overscroll-behavior:none}
@@ -303,6 +303,35 @@ dialog.wide{width:min(94vw,640px)}
 #logGrid button:not(.collected) canvas{filter:saturate(.76)}
 #nextArt{width:100%;height:min(40dvh,280px);background:linear-gradient(#b3edf7,#fff6ce);border-radius:18px}
 @media(max-width:480px){#logGrid{grid-template-columns:repeat(3,minmax(0,1fr))}#logGrid button{font-size:13px}#logGrid small{font-size:11px}#stampLine{font-size:13px;margin-top:5px}}
+
+#routes,.planTabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:17px}
+#routes button,.planTabs button{font-size:15px;min-height:39px;border-radius:14px;color:#166362;background:#d7f2eb;font-weight:850;box-shadow:0 2px 0 #b2dbd4}
+#routes [aria-pressed=true],.planTabs [aria-pressed=true]{background:#00877f;color:white;box-shadow:0 3px 0 #006a6d}
+#tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px 4px;margin-top:13px}
+#tiers button{min-height:39px;gap:6px;font-size:15px;font-weight:850;color:#486274}
+#tiers i{display:inline-flex;width:19px;height:19px;align-items:center;justify-content:center;border-radius:50%;font-size:12px;font-style:normal;background:#fdf9eb;color:#44617b}
+#tiers button[aria-pressed=true] i{background:#ffce61;color:#674016}
+#tiers button:nth-child(n+4):not([aria-pressed=true]) i{background:#f8d999;color:#814c17}
+#rule{font-weight:700;font-size:14px;margin:12px auto 16px}
+#stockName{font-variant-numeric:tabular-nums;white-space:nowrap}
+.planTabs{margin:0 0 9px}
+#planInfo{font-weight:700}
+@media(max-width:820px),(max-height:780px){
+ #routes{margin-top:10px}#routes button,.planTabs button{min-height:34px;font-size:14px}
+ #tiers{margin-top:9px;gap:4px 3px}#tiers button{min-height:34px;font-size:14px}
+ #rule{font-size:13px;margin:8px auto 11px}
+}
+@media(max-height:705px),(max-width:360px){
+ #routes{margin-top:7px}#tiers{margin-top:7px}
+ #routes button,#tiers button{min-height:30px;font-size:13px}
+ #rule{margin:6px auto 8px;font-size:12px}
+ #tiers button i{font-size:11px;width:16px;height:16px}
+ #stockName{font-size:12px}
+}
+@media(max-height:620px) and (max-width:630px){
+ #app{min-height:600px}#sail{padding-top:19px}.stage{padding-bottom:38px}
+}
+@media(max-height:610px) and (min-width:631px){#app{min-height:558px}#sail{padding:23px 15px 16px}#sail .pair{margin-top:12px}#sail .launch{min-height:48px}#sail .feature{min-height:40px}}
 </style></head>
 <body>
 <div class="horizon" aria-hidden="true">
@@ -378,7 +407,7 @@ dialog.wide{width:min(94vw,640px)}
    <path d="M46 51v3m9-8v3" stroke="#fffad1" stroke-width="4" stroke-linecap="round"/>
   </svg><b><em>3D</em> 积木工坊</b>
  </div>
- <nav><a id="mainLink" class="round label" href="./" aria-label="回到岛屿拼豆主版"><i data-i="home"></i><span>回主版</span></a><button id="classic" class="round label" aria-label="经典五款"><i data-i="classic"></i><span>经典五款</span></button><button class="round help" aria-label="玩法帮助"><i data-i="help"></i></button></nav>
+ <nav><a id="mainLink" class="round label" href="./index.html" aria-label="回到岛屿拼豆主版"><i data-i="home"></i><span>回主版</span></a><button id="classic" class="round label" aria-label="经典五款"><i data-i="classic"></i><span>经典五款</span></button><button class="round help" aria-label="玩法帮助"><i data-i="help"></i></button></nav>
 </header>
 <main id="home">
  <section class="stage">
@@ -391,6 +420,7 @@ dialog.wide{width:min(94vw,640px)}
  <section id="sail" class="paper">
   <div class="station"><i data-i="sail"></i>无限航线<span></span><b id="serial"></b></div>
   <div class="intro"><div><h1 id="name"></h1><div id="numbers"></div></div><button id="swap" class="pill"><i data-i="shuffle"></i>换一款</button></div>
+  <div id="routes" role="group" aria-label="选择航线"><button id="ocean">海岛 · 16 款</button><button id="buildings">建筑 · 8 款</button></div>
   <div id="tiers" role="group" aria-label="选择难度"></div>
   <div class="rule" id="rule"></div>
   <div id="trail" hidden><div><div></div></div><small></small></div>
@@ -456,6 +486,259 @@ dialog.wide{width:min(94vw,640px)}
 'use strict';
 const CLASSIC_HTML="\u003c!doctype html>\n\u003chtml lang=\"zh-CN\">\u003chead>\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">\n\u003cmeta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'\">\n\u003ctitle>岛屿拼豆 · 3D 立体工坊 v3.1.1\u003c/title>\u003cmeta name=\"theme-color\" content=\"#f8f4e6\">\n\u003cstyle>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}\n:root{font:16px/1.45 -apple-system,\"PingFang SC\",\"Microsoft YaHei\",system-ui,sans-serif;color:#164057;background:#f8f4e6}\nbody{margin:0;min-height:100svh;background:radial-gradient(#decfa966 1.2px,transparent 1.5px) 0 0/18px 18px;display:grid;place-items:center}\nmain{width:min(100%,520px);padding:max(env(safe-area-inset-top),10px) 14px max(env(safe-area-inset-bottom),12px);user-select:none}\nbutton{background:#fffdf1;border:none;font:inherit;font-weight:800;color:inherit;cursor:pointer;touch-action:manipulation;border-radius:15px;box-shadow:0 3px 0 #bdc9b9;min-height:42px;padding:4px 10px;display:flex;gap:5px;align-items:center;justify-content:center}\nbutton:disabled{opacity:.45;cursor:default}button:not(:disabled):active{transform:translateY(2px);box-shadow:none}\nheader,.info,.pair,.row,.toolsRow,.brand,.match,.title{display:flex;align-items:center;justify-content:space-between}\nheader{height:49px;padding:0 4px 11px}.brand{gap:8px;font-size:20px;font-weight:950;letter-spacing:.5px}.brand svg{width:35px}#help{border-radius:50%;font-size:22px;min-height:38px;width:38px;background:#fffdfa;box-shadow:0 3px #d8c8aa}\n.scene{isolation:isolate;position:relative;overflow:hidden;border:4px solid white;border-radius:32px;background:#aff2e5;box-shadow:0 5px 0 #d9cfb5,0 12px 18px #0c565012}\n.sea{position:absolute;inset:0;width:100%;height:100%;z-index:-1}\n.title{justify-content:center;gap:9px;padding:15px 0 0}.title span{background:#164057;color:#fff8d3;border-radius:9px;padding:4px 8px;font-size:13px;font-weight:800;letter-spacing:.8px}h1{font-size:24px;letter-spacing:.5px;margin:0;font-weight:900}\n.stage{position:relative;height:clamp(239px,calc(100svh - 458px),457px)}\ncanvas{display:block;width:100%}#toy{height:100%;touch-action:none;cursor:grab}#toy:active{cursor:grabbing}\n#tools{position:absolute;right:8px;top:4%;display:grid;gap:6px}#tools button{width:36px;min-height:36px;border-radius:50%;font-size:20px;background:#fffdf0d9;box-shadow:0 2px #19505b33}\nbutton svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}\n.toolsRow{justify-content:center;gap:8px;padding:0 8px 14px}.toolsRow button{font-size:14px;background:#fffcf1ef;min-height:37px;border-radius:20px;box-shadow:0 3px #27757542}\nbutton[aria-pressed=true]{background:#175c65;color:#fffcda}\n#console{background:#fffdf7;border:2px solid white;border-radius:26px;box-shadow:0 4px #e5d8be,0 9px 18px #604e240d;padding:14px 13px 17px;margin-top:14px}\n.info{gap:3px;padding:0 2px;margin-bottom:10px}.info b{font-size:16px;font-weight:900}.info span,.info small{font-size:13px;color:#43677a;font-weight:680}\n#shelf,#rack{display:grid;gap:6px;grid-template-columns:repeat(5,minmax(0,1fr))}\n#shelf button,#rack button{position:relative;flex-flow:column;background:#f1f4ed;gap:4px;box-shadow:0 2px #dde2d1;border:2px solid transparent;padding:3px 2px 6px;border-radius:15px;font-size:12px}\n#shelf button[aria-pressed=true],#rack button.mark{background:#fff3d6;color:#944324;border-color:#ff925b;box-shadow:0 2px #ec7245}\n#shelf button.done:after{content:'✓';position:absolute;right:-3px;top:-4px;color:white;border-radius:50%;background:#148575;width:16px;height:16px;font-size:11px}\n#shelf canvas{aspect-ratio:1/1.1}#rack{grid-template-columns:repeat(3,1fr)}#rack canvas{height:clamp(50px,8svh,84px)}#rack button{font-size:13px}\n.pair,.row{gap:10px;margin-top:15px}.pair button,.row button{flex:1;min-width:0}.pair button{font-size:17px;min-height:51px}.row button,.light{background:#e2f4ee;box-shadow:0 4px #b4dad2;color:#136461}\n.cta{background:#fb7645;box-shadow:0 4px #c84c26;color:#fff;text-shadow:0 1px #b33911;font-weight:850}\nfooter{text-align:center;color:#657065;font-size:12px;margin-top:14px}\n#message{font-size:14px;text-align:center;color:#167169;font-weight:750;background:#e4f6eb;border-radius:13px;margin:0 0 10px;padding:7px}\n#message:empty,#flat,#build,#fill,#finish,[data-mode=flat] .stage,[data-mode=flat] .toolsRow, main:not([data-mode=show]) #gallery,[hidden]{display:none!important}\n[data-mode=parts] #build,[data-mode=flat] #fill,[data-mode=won] #finish,[data-mode=flat] #flat{display:block!important}\n#steps{display:flex;gap:5px;margin-bottom:12px}#steps i{height:7px;border-radius:4px;flex:auto;background:#e3e8db}#steps i.yes{background:#169e91}\n#flat{width:min(100% - 18px, max(268px,100svh - 429px));margin:12px auto 14px;padding:6px;background:#fffaeb;border-radius:16px;box-shadow:0 3px 1px #32716940,inset 0 1px 5px #886b3c4f}#board{touch-action:none;aspect-ratio:1}\n#sample{width:32%;background:#fff4d7;padding:2px;border:1px solid #f4e6c5;flex-shrink:0;align-self:center}\n.match{gap:9px}#colors{display:flex;flex:1;flex-wrap:wrap;gap:4px;justify-content:center}#colors button{width:43px;min-height:43px;border:2px solid transparent;border-radius:42%;padding:2px;box-shadow:none;background:#f4efe4}\n#colors button[aria-pressed=true]{border-color:#177267;background:#c2f0e3}#colors button:disabled{opacity:.25}\n#result{text-align:center}#result b{display:block;font-size:21px;margin-bottom:3px}\ndialog{width:min(90%,390px);border:3px solid white;border-radius:24px;color:inherit;background:#fffdf4;padding:21px 18px 24px;box-shadow:0 9px 0 #dfc996}\ndialog::backdrop{background:#0b3a4c87;backdrop-filter:blur(5px)}h2{margin:0 0 12px;font-size:21px}dialog p{font-size:15px}dialog img{display:block;width:100%;max-height:55svh;object-fit:contain;border-radius:18px}\n@media(max-width:370px),(max-height:710px){main{padding:7px 9px}header{height:43px}.brand{font-size:18px}.title{padding-top:7px}h1{font-size:21px}#console{padding:10px 8px 13px;margin-top:10px}.toolsRow button{font-size:12px;padding:3px 7px}.toolsRow{padding-bottom:10px}#shelf,#rack{gap:4px}#shelf button{font-size:11px}.info b{font-size:14px}.info span,.info small{font-size:12px}.pair button{min-height:44px;font-size:15px}#colors button{width:38px;min-height:38px}.stage{height:clamp(200px,calc(100svh - 375px),325px)}}\n@media(min-width:875px) and (min-height:555px){main{display:grid;width:min(1130px,96%);grid-template-columns:1.25fr 1fr;gap:15px 27px;align-items:center}header{grid-column:1/3}.scene{grid-row:2/4}.stage{height:min(63svh,510px)}#console{margin:0;align-self:end;padding:24px 18px}footer{align-self:start;margin:0}.title{padding-top:24px}.brand{font-size:23px}.info{margin-bottom:15px}.info b{font-size:18px}#shelf button{font-size:13px}.pair,.row{margin-top:24px}#flat{width:min(92%,67svh)}#rack canvas{height:92px}#colors button{width:47px;min-height:47px}}\n#print,.paper .stage,.paper .toolsRow,.trial .exit,.trial .toolsRow{display:none}\n.paper #print{display:block;margin:0 auto;width:min(100%,max(239px,100svh - 458px),457px);padding:12px}\n.trial .pair button{width:100%}\n#message:not(:empty){position:fixed;left:50%;top:8%;width:max-content;max-width:90vw;z-index:5;transform:translateX(-50%);box-shadow:0 4px 15px #15585833;pointer-events:none}\n@media(max-height:710px){.paper #print{width:min(100%,max(200px,100svh - 375px),325px)}}\nheader{gap:10px}.goMain{display:inline-flex;align-items:center;justify-content:center;min-height:38px;margin-left:auto;padding:0 12px;color:#146660;background:#e1f3eb;border-radius:21px;text-decoration:none;font-weight:800;font-size:14px;box-shadow:0 2px #bcded1;white-space:nowrap}\n.goMain:active{transform:translateY(2px);box-shadow:none}\n@media(max-width:370px){header{gap:6px}.brand{font-size:17px;gap:5px}.brand svg{width:30px}.goMain{font-size:13px;padding:0 9px}}\n@media(max-height:710px){main{padding-top:max(7px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}}\n\u003c/style>\u003c/head>\n\u003cbody>\n\u003cmain id=\"work\" data-mode=\"show\">\n\u003cheader>\u003cdiv class=\"brand\">\u003csvg viewBox=\"0 0 46 46\" aria-hidden=\"true\">\u003cpath fill=\"#ff814e\" d=\"m3 14 20-11 20 11v20L23 45 3 34Z\"/>\u003cpath fill=\"#ffb840\" d=\"m3 14 20-11 20 11-20 11Z\"/>\u003cpath fill=\"#d25837\" d=\"m23 25 20-11v20L23 45Z\"/>\u003cellipse cx=\"23\" cy=\"12\" rx=\"10\" ry=\"6\" fill=\"#ffdf74\"/>\u003cellipse cx=\"23\" cy=\"12\" rx=\"5\" ry=\"3\" fill=\"#d55d3c\"/>\u003cpath d=\"M9 26v2m7 2v2\" stroke=\"#fff7ce\" stroke-linecap=\"round\" stroke-width=\"3\"/>\u003c/svg>立体拼豆工坊\u003c/div>\u003ca class=\"goMain\" href=\"./\" aria-label=\"回到岛屿拼豆主版\">回主版\u003c/a>\u003cbutton id=\"help\" aria-label=\"玩法帮助\">?\u003c/button>\u003c/header>\n\u003csection class=\"scene\">\n\u003csvg class=\"sea\" viewBox=\"0 0 410 430\" preserveAspectRatio=\"none\" aria-hidden=\"true\">\n \u003cdefs>\u003clinearGradient id=\"a\" x1=\"0\" x2=\"0\" y1=\"0\" y2=\"1\">\u003cstop stop-color=\"#98e1eb\"/>\u003cstop offset=\".72\" stop-color=\"#f9f8cd\"/>\u003c/linearGradient>\n \u003clinearGradient id=\"b\" x1=\"0\" x2=\"0\" y1=\"0\" y2=\"1\">\u003cstop stop-color=\"#4dc5c3\"/>\u003cstop offset=\"1\" stop-color=\"#bce9d6\"/>\u003c/linearGradient>\u003c/defs>\n \u003cpath fill=\"url(#a)\" d=\"M0 0h410v430H0z\"/>\n \u003ccircle fill=\"#fff8be\" stroke=\"#fff6c569\" stroke-width=\"12\" r=\"32\" cx=\"334\" cy=\"107\"/>\n \u003cpath fill=\"#fffef1\" d=\"M0 127Q9 110 32 114C31 89 70 83 77 112Q101 107 103 127Z M310 145Q318 128 337 132Q350 105 373 128Q402 116 410 131V145Z\"/>\n \u003cpath fill=\"#9cd8bd\" d=\"M0 246q35-10 56-1 26 13 63 26l174 1q20-11 47-15 31-27 70-22v62H0\"/>\n \u003cpath fill=\"#79c4ae\" d=\"M0 257Q30 234 70 264L98 281H294Q356 243 410 260V301H0\"/>\n \u003cpath fill=\"url(#b)\" d=\"M0 280Q50 276 88 280T211 278Q340 274 410 280V430H0Z\"/>\n \u003cg stroke=\"#ffffeb\" stroke-width=\"3.5\" stroke-linecap=\"round\" fill=\"none\" opacity=\".81\">\n \u003cpath d=\"M60 183q6-9 12-1 5-9 11-7m212 25q4-6 8-1 5-5 10 0M18 295h54m10 0h16m220 15h32m14 0h20M0 334h44m9 0h10m283 25h37m-365 24h31M5 374h14\"/>\n \u003c/g>\n\u003c/svg>\n\u003cdiv class=\"title\">\u003cspan id=\"seq\">\u003c/span>\u003ch1 id=\"name\">\u003c/h1>\u003c/div>\n\u003cdiv class=\"stage\">\n\u003ccanvas id=\"toy\" tabindex=\"0\" aria-label=\"立体预览，拖动旋转，双指缩放\">\u003c/canvas>\n\u003cdiv id=\"tools\">\n\u003cbutton id=\"zoomIn\" aria-label=\"放大\">＋\u003c/button>\u003cbutton id=\"zoomOut\" aria-label=\"缩小\">−\u003c/button>\n\u003cbutton id=\"home\" aria-label=\"视角复位\">\u003csvg viewBox=\"0 0 24 24\">\u003cpath d=\"M5 5v6h6M5 10a8 8 0 1 1 0 5\"/>\u003c/svg>\u003c/button>\n\u003c/div>\u003c/div>\n\u003cdiv id=\"flat\">\u003ccanvas id=\"board\" width=\"980\" height=\"980\" tabindex=\"0\" aria-label=\"按下方参考图在白板放置选中的豆\">\u003c/canvas>\u003c/div>\n\u003ccanvas id=\"print\" width=\"980\" height=\"980\">\u003c/canvas>\n\u003cdiv class=\"toolsRow\">\u003cbutton id=\"spin\">\u003csvg viewBox=\"0 0 24 24\">\u003cpath d=\"M9 6Q2 7 2 12t10 6q10 0 10-6t-6-6m-3-3 3 3-3 4\"/>\u003c/svg>\u003cspan>旋转\u003c/span>\u003c/button>\u003cbutton id=\"explode\">\u003csvg viewBox=\"0 0 24 24\">\u003cpath d=\"m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5\"/>\u003c/svg>\u003cspan>拆开看\u003c/span>\u003c/button>\u003cbutton id=\"save\">\u003csvg viewBox=\"0 0 24 24\">\u003cpath d=\"M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5\"/>\u003c/svg>存图\u003c/button>\u003c/div>\n\u003c/section>\n\u003csection id=\"console\">\n\u003cdiv id=\"message\" role=\"status\" aria-live=\"polite\">\u003c/div>\n\u003cdiv id=\"gallery\">\n\u003cdiv class=\"info\">\u003cb id=\"shelfTitle\">海风收藏架\u003c/b>\u003csmall id=\"count\">\u003c/small>\u003c/div>\n\u003cdiv id=\"shelf\">\u003c/div>\n\u003cdiv class=\"pair\">\u003cbutton id=\"startFlat\" class=\"light\">白板拼豆\u003c/button>\u003cbutton id=\"startParts\" class=\"cta\">动手组装\u003c/button>\u003c/div>\n\u003c/div>\n\u003cdiv id=\"build\">\n\u003cdiv class=\"info\">\u003cb id=\"task\">\u003c/b>\u003cspan id=\"step\">\u003c/span>\u003c/div>\n\u003cdiv id=\"steps\">\u003c/div>\n\u003cdiv id=\"rack\">\u003c/div>\n\u003cdiv class=\"row\">\u003cbutton class=\"exit\">返回\u003c/button>\u003cbutton class=\"undo\">撤销\u003c/button>\u003cbutton class=\"hint\">提示\u003c/button>\u003c/div>\n\u003c/div>\n\u003cdiv id=\"fill\">\n\u003cdiv class=\"info\">\u003cb id=\"target\">照着参考图，点按或滑动放豆\u003c/b>\u003cspan id=\"placed\">\u003c/span>\u003c/div>\n\u003cdiv class=\"match\">\u003cbutton id=\"sample\" aria-label=\"放大参考图\">\u003ccanvas id=\"reference\" width=\"500\" height=\"500\">\u003c/canvas>\u003c/button>\u003cdiv id=\"colors\">\u003c/div>\u003c/div>\n\u003cdiv class=\"row\">\u003cbutton class=\"exit\">返回\u003c/button>\u003cbutton class=\"undo\">撤销\u003c/button>\u003cbutton class=\"hint\">提示\u003c/button>\u003c/div>\n\u003c/div>\n\u003cdiv id=\"finish\">\u003cdiv id=\"result\">\u003c/div>\u003cdiv class=\"pair\">\u003cbutton class=\"exit light\">回收藏架\u003c/button>\u003cbutton class=\"cta\" id=\"next\">再做一件\u003c/button>\u003c/div>\u003c/div>\n\u003c/section>\n\u003cfooter id=\"memory\">3D 工坊独立存档 · 进度保存在此浏览器\u003c/footer>\n\u003c/main>\n\u003cdialog id=\"pop\">\u003ch2 id=\"popTitle\">\u003c/h2>\u003cdiv id=\"popBody\">\u003c/div>\u003cdiv class=\"pair\">\u003cbutton id=\"cancel\" class=\"light\">返回\u003c/button>\u003cbutton id=\"confirm\" class=\"cta\">确定\u003c/button>\u003c/div>\u003c/dialog>\n\u003cscript>'use strict';\n// Coordinates are one stud apart. Y points up, Z towards the front.\nconst paint={salt:'#fff6db',ice:'#c8ebed',ink:'#21415b',blue:'#398ccb',sky:'#82deed',\n red:'#ef543b',rust:'#cf4235',lemon:'#ffcd40',honey:'#ff9038',sand:'#e3a666',\n mint:'#41c8b1',teal:'#188a8a',pink:'#ff9391',milk:'#fffefa',leaf:'#98ce5c',brown:'#8d4b3c'};\nfunction toy(name,caption,angle,names,build){\n const map=new Map();\n const dot=(x,y,z,color,p)=>{if(!paint[color])throw new Error(color);map.set([x,y,z].join(),{x,y,z,color,p})};\n const fill=(a,b,c,d,e,f,color,p)=>{for(let x=a;x\u003c=b;x++)for(let y=c;y\u003c=d;y++)for(let z=e;z\u003c=f;z++)dot(x,y,z,color,p)};\n const ring=(r,y,s,col,p)=>{for(let i=-r;i\u003c=r;i++)for(let j=-r;j\u003c=r;j++)if(Math.abs(i)+Math.abs(j)\u003c=s)dot(i,y,j,col,p)};\n build(dot,fill,ring);\n const blocks=[...map.values()],pieces=names.map((title,i)=>({title,blocks:blocks.filter(t=>t.p===i)}));\n if(pieces.some(t=>!t.blocks.length))throw new Error(name);\n const height=Math.max(...blocks.map(t=>t.y))+1;\n const width=Math.max(...blocks.map(t=>Math.max(Math.abs(t.x),Math.abs(t.z))))*2+1;\n const n=Math.max(height,width),front=Array(n*n).fill(null);\n for(const b of blocks){\n  const k=(height-1-b.y+Math.floor((n-height)/2))*n+b.x+Math.floor(n/2);\n  if(!front[k]||b.z>front[k].z)front[k]=b\n }\n const colors=[...new Set(front.filter(Boolean).map(b=>b.color))];\n return {name,caption,angle,pieces,blocks,height,width,front,n,colors,count:front.filter(Boolean).length}\n}\nconst models=[\n toy('灯塔守望','把一束光，送给晚归的小船。',.62,['礁石','塔门','红腰带','瞭望台','灯室','塔尖'],(d,f,r)=>{\n   r(3,0,4,'teal',0);r(2,1,3,'ink',0);\n   for(let y=2;y\u003c=4;y++)r(2,y,3,'salt',1);\n   f(0,0,2,3,2,2,'ink',1);d(0,4,2,'red',1);\n   for(let y=5;y\u003c=6;y++)r(2,y,3,'red',2);\n   r(2,7,3,'salt',3);r(2,8,4,'ink',3);\n   for(let y=9;y\u003c=10;y++){r(1,y,2,'lemon',4);for(const x of [-1,1])for(const z of [-1,1])d(x,y,z,'ink',4)}\n   r(2,11,3,'red',5);r(1,12,2,'red',5);d(0,13,0,'lemon',5)\n }),\n toy('海盐小屋','今天的风，刚好能吹开蓝窗。',.64,['地台','后墙','左窗','右窗','门廊','屋顶'],(d,f,r)=>{\n   f(-4,4,0,0,-3,3,'mint',0);f(-3,3,1,4,-2,-2,'salt',1);\n   for(let y=5;y\u003c=7;y++)f(y-7,7-y,y,y,-2,-2,'salt',1);\n   for(const [x,p] of [[-3,2],[3,3]]){f(x,x,1,4,-1,1,'salt',p);f(x,x,2,3,x\u003c0?0:-1,x\u003c0?0:1,'blue',p);d(x,3,0,'sky',p);if(x\u003c0)d(x,1,0,'leaf',p)}\n   f(-3,3,1,4,2,2,'salt',4);\n   f(-1,0,1,3,2,2,'teal',4);d(0,2,2,'lemon',4);f(2,2,2,3,2,2,'blue',4);d(2,3,2,'sky',4);\n   for(let y=5;y\u003c=7;y++)f(y-7,7-y,y,y,2,2,'salt',4);\n   d(0,6,2,'teal',4);d(-3,1,3,'leaf',4);d(-3,2,3,'lemon',4);\n   for(let i=-4;i\u003c=4;i++){\n    const y=8-Math.abs(i);f(i,i,y,y,-3,3,Math.abs(i)===4?'rust':'red',5);\n    if(Math.abs(i)\u003c4)for(const j of [-3,-1,1,3])d(i,y-1,j,'rust',5)\n   }\n   f(2,2,7,8,-1,-1,'ink',5)\n }),\n toy('小蓝鲸','在浪花里，藏一颗小小的心。',-.55,['白肚皮','身体','侧鳍','尾巴','喷水'],(d,f)=>{\n   for(let y=0;y\u003c=5;y++){\n    const rx=[2,3,4,4,3,2][y],rz=[2,3,3,3,3,2][y];\n    for(let x=-rx;x\u003c=rx;x++)for(let z=-rz;z\u003c=rz;z++)if(Math.abs(x)+Math.abs(z)\u003c=rx+rz-2)\n      d(x,y,z,y\u003c2?'salt':y===5?'sky':'blue',y\u003c2?0:1)\n   }\n   for(const i of [-1,1]){d(i*2,3,3,'ink',1);d(i*2,2,3,'pink',1);d(i*4,2,1,'blue',2);d(i*5,1,1,'sky',2);d(i*4,1,1,'blue',2)}\n   d(0,2,3,'ink',1);f(-1,1,2,3,-4,-3,'blue',3);f(-2,2,4,4,-5,-4,'blue',3);\n   for(const x of [-2,2])d(x,5,-5,'sky',3);\n   d(0,6,0,'sky',4);f(-1,1,7,7,0,0,'sky',4);d(-2,7,0,'salt',4);d(2,7,0,'sky',4);d(2,8,0,'salt',4)\n }),\n toy('橘子帆船','顺风出发，去下一座海岛。',.5,['船底','船舷','桅杆','白帆','橘帆','小旗'],(d,f)=>{\n  f(-3,3,0,0,-1,1,'teal',0);f(-4,4,1,1,-1,1,'mint',0);\n  f(-5,5,2,2,-1,1,'red',1);f(-4,4,2,2,-2,2,'red',1);\n  f(0,0,3,10,0,0,'ink',2);\n  for(let y=4;y\u003c=9;y++){\n   const n=4-Math.floor((y-4)*.67);\n   f(-n,-1,y,y,0,0,'salt',3);if(y\u003c9)f(1,Math.min(n,3),y,y,0,0,y===5?'honey':'lemon',4)\n  }\n  f(1,2,10,10,0,0,'red',5);d(1,9,0,'red',5)\n }),\n toy('橘猫船长','晒足了太阳，才肯陪你出海。',.45,['白爪','背心','弯尾','猫脸','猫耳'],(d,f,r)=>{\n  f(-2,2,0,0,-1,1,'salt',0);for(const x of [-2,2])d(x,0,2,'salt',0);\n  for(let y=1;y\u003c=3;y++)r(2,y,3,y===3?'red':'honey',1);\n  f(-1,1,1,2,2,2,'salt',1);d(0,3,2,'lemon',1);\n  f(3,4,1,1,-1,-1,'honey',2);f(4,4,2,3,-1,-1,'honey',2);d(4,4,-1,'salt',2);\n  for(let y=4;y\u003c=8;y++)r(3,y,y===4||y===8?4:5,'honey',3);\n  f(-1,1,4,5,3,3,'salt',3);d(0,5,3,'pink',3);\n  for(const x of [-2,2]){d(x,6,3,'ink',3);d(x,5,3,'pink',3);d(x,7,3,'honey',3);\n   f(x-1,x+1,9,9,-1,1,'honey',4);d(x,9,1,'pink',4);d(x,10,0,'honey',4)\n  }\n  for(const x of [-1,0,1])d(x,8,1,'sand',3);\n })\n];\n\n// A small orthographic renderer for mobile Canvas. Sort opaque cells by depth,\n// cull shared faces, then use the three projected basis vectors for each tile.\nconst textures=new Map(),pi=Math.PI;\nfunction tile(color,side){\n const key=color+side;if(textures.has(key))return textures.get(key);\n const pic=document.createElement('canvas');pic.width=pic.height=96;\n const c=pic.getContext('2d'),top=side===0,flat=side===3;\n function box(x,y,w,h,r,fill){c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}\n function disc(x,y,r,fill){c.fillStyle=fill;c.beginPath();c.arc(x,y,r,0,2*pi);c.fill()}\n function grad(y,h,a,b){let g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,a);g.addColorStop(1,b);return g}\n const ink='#132842',base=paint[color]||color;\n if(flat){\n  disc(48,51,44,ink);disc(48,51,44,base);disc(48,51,44,'#13284252');disc(48,46,43,base);\n  disc(48,46,42,grad(6,75,'#ffffff63','#fff0'));\n }else{\n  box(0,0,96,96,8,base);box(0,0,96,96,8,'#112a4938');box(1,1,94,90,8,base);\n  box(2,1,92,89,8,grad(0,90,top?'#fff5':'#fff2','#ffffff00'));\n  box(6,2,81,4,2,'#ffffff5a');\n  if(side===2)box(0,0,96,96,8,'#1d2e5044');\n  if(side===1)box(1,1,94,94,8,'#2426440c');\n }\n if(top||flat){\n  if(!flat){disc(48,52,34,'#10274346');disc(48,48,33,base);disc(48,45,32,grad(13,64,'#ffffffaa','#ffffff00'))}\n  disc(48,flat?48:46,18,'#ffffff79');disc(48,flat?46:44,17,base);\n  disc(48,flat?46:44,17,grad(25,34,'#172342c9','#101e3340'))\n }else{\n  disc(48,46,17,'#ffffff3a');disc(48,44,16,base);\n  disc(48,44,16,grad(28,32,'#191b3b46',side===2?'#17284233':'#101b3208'))\n }\n textures.set(key,pic);return pic\n}\nfunction plinth(c,x,y,r,s,k){\n const h=r*Math.max(s,.14),thick=9*k;\n function oval(d,rx,ry,fill){\n  c.beginPath();c.ellipse(x,y+d,rx,ry,0,0,pi*2);c.fillStyle=fill;c.fill()\n }\n // Draw a soft elliptical falloff explicitly. Browser shadow blur on very\n // low-alpha pixels can vary when switching between screen resolutions.\n c.save();c.translate(x,y+thick+6*k);c.scale(r+24*k,h+21*k);\n const shadow=c.createRadialGradient(0,0,0,0,0,1);\n shadow.addColorStop(0,'#2969896e');shadow.addColorStop(.56,'#29698952');\n shadow.addColorStop(.81,'#29698920');shadow.addColorStop(1,'#29698900');\n c.fillStyle=shadow;c.fillRect(-1,-1,2,2);c.restore();\n oval(thick,r,h,'#3b929c');\n const g=c.createLinearGradient(x-r,0,x+r,0);\n for(const [f,col] of [[0,'#68bdba'],[.17,'#b0eee0'],[.67,'#75d0c6'],[1,'#49a29e']])g.addColorStop(f,col);\n for(let j=thick;j>0;j-=Math.max(1,k))oval(j,r,h,g);\n oval(2*k,r,h,'#aad5c9');oval(0,r,h,'#ffffef');oval(0,r*.92,h*.92,'#bde6d6');oval(0,r*.909,h*.909,'#f9f7dc');\n c.save();c.translate(x,y);c.scale(1,h/r);\n let sh=c.createRadialGradient(0,0,0,0,0,r*.79);sh.addColorStop(0,'#26525b77');sh.addColorStop(.72,'#2d60572a');sh.addColorStop(1,'#24454500');\n c.fillStyle=sh;c.fillRect(-r,-r,r*2,r*2);c.restore()\n}\nfunction draw(canvas,m,yaw,pitch,{zoom=1,spread=0,part=-1,stage=-1,raise=0,flat=0,small=false}={}){\n const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;\n c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,w,h);c.imageSmoothingQuality='medium';\n const cp=Math.cos(pitch),sp=Math.sin(pitch),cs=Math.cos(yaw),sn=Math.sin(yaw);\n const X=[cs,sn*sp],Z=[-sn*(1-flat),cs*sp*(1-flat)],Y=[0,-cp];\n const pool=part\u003c0?m.blocks:m.pieces[part].blocks;\n const seen=new Map(),order=[];\n let x0=0,z0=0,y0=0,H=m.height;\n if(part>=0){\n  const a=pool.map(b=>b.x),b=pool.map(b=>b.y),d=pool.map(b=>b.z);\n  x0=(Math.max(...a)+Math.min(...a))/2;z0=(Math.max(...d)+Math.min(...d))/2;\n  y0=Math.min(...b);H=Math.max(...b)-y0+1\n }\n const podium=!small&&part\u003c0;\n const space=spread*1.45;\n for(const b of pool){\n  if(stage>=0&&b.p>stage)continue;\n  const y=b.y-y0+space*b.p+(stage>0&&b.p===stage-1?raise:0);\n  const x=b.x-x0,z=(b.z-z0)*(1-flat);\n  const ghost=b.p===stage;\n  seen.set([x,b.y,b.z-z0].join(),{p:b.p,ghost});\n  const depth=sn*x+cs*z;\n  order.push({b,x,y,z,ghost,a:cs*x-sn*z,v:-cp*y+sp*depth,depth:depth*cp+y*sp})\n }\n const R=m.width*.59,edge=Math.max(R,Math.hypot(m.width,m.width)*.37);\n let scale=Math.min(w*.89/(edge*2),h*.86/((H+space*(m.pieces.length-1))*cp+sp*(R+edge)+.7)),\n ox=w*.5,oy=h*.49+scale*((H-1+space*(m.pieces.length-1))*cp/2);\n if(!podium){\n  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;\n  for(const a of order){left=Math.min(left,a.a);right=Math.max(right,a.a);top=Math.min(top,a.v);bottom=Math.max(bottom,a.v)}\n  const extra=Math.abs(sn)+Math.abs(cs);\n  scale=Math.min((w*.91)/(right-left+extra),(h*.91)/(bottom-top+sp*extra+cp));\n  ox-=scale*(left+right)/2;oy=h*.5-scale*(top+bottom)/2\n }else{\n  scale*=zoom;oy=h*.48+scale*((H-1+space*(m.pieces.length-1))*cp/2-.25);\n  plinth(c,ox,oy+cp*.53*scale,R*scale,sp,Math.min(w,h)/360)\n }\n const sx=sn\u003c0?-1:1,sz=cs\u003c0?-1:1;\n const faces=[[1,0,sx,0,0,Z,Y,Math.abs(sn)],[2,1,0,0,sz,X,Y,Math.abs(cs)],[0,2,0,1,0,X,Z,sp]];\n order.sort((a,b)=>a.depth-b.depth);\n const size=scale/96*1.004;\n for(const {b,x,y,z,ghost,a,v} of order){\n  const cx=ox+a*scale,cy=oy+v*scale;\n  c.globalAlpha=ghost?.32:1;\n  for(const [id,_,dx,dy,dz,u,t,vis] of faces){\n   if(vis\u003c.008)continue;\n   const adj=seen.get([x+dx,b.y+dy,b.z-z0+dz].join());\n   if(adj&&(ghost||!adj.ghost)&&(!space&&!raise||b.p===adj.p))continue;\n   const U=u[0]*size,V=u[1]*size,S=(dy?t[0]:-t[0])*size,T=(dy?t[1]:-t[1])*size;\n   const px=cx+.5*scale*(X[0]*dx+Z[0]*dz),py=cy+.5*scale*(X[1]*dx+Y[1]*dy+Z[1]*dz);\n   c.setTransform(U,V,S,T,px-48*(U+S),py-48*(V+T));\n   if(flat>.2&&dz){c.globalAlpha=Math.min(1,(1-flat)/.5);}\n   c.drawImage(tile(ghost?'#1aa7a2':b.color,id===0?0:id===1?2:1),0,0);\n   if(flat>.2&&dz){c.globalAlpha=1-c.globalAlpha;c.drawImage(tile(b.color,3),0,0);c.globalAlpha=1}\n   if(ghost){c.strokeStyle='#105360';c.lineWidth=5;c.strokeRect(2,2,92,92)}\n  }\n }\n c.setTransform(1,0,0,1,0,0);c.globalAlpha=1\n}\nfunction chart(canvas,m,set,hint,color,ref=false){\n const c=canvas.getContext('2d'),n=m.n,w=canvas.width,u=w/n;\n c.clearRect(0,0,w,w);\n for(let k=0;k\u003cm.front.length;k++){\n  const b=m.front[k],x=k%n*u,y=Math.floor(k/n)*u;\n  if(b&&(ref||set.has(k)))c.drawImage(tile(b.color,3),x,y,u,u);\n  else if(!ref){\n   c.beginPath();c.arc(x+u*.5,y+u*.5,u*.105,0,2*pi);c.fillStyle='#bdbaa7';c.fill();\n   if(b&&hint&&b.color===color){c.strokeStyle='#037d78';c.lineWidth=u*.075;c.beginPath();c.arc(x+u*.5,y+u*.5,u*.4,0,2*pi);c.stroke()}\n  }\n }\n}\n\nconst $=id=>document.getElementById(id), all=sel=>Array.from(document.querySelectorAll(sel));\nconst toyView=$('toy'),work=$('work'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;\nconst trial=['flat','solid'].find(t=>t===new URLSearchParams(location.search).get('trial'))||'';\nconst storageKey='ib.toy.v1.'+(trial||'workshop');\nlet initial='',blocked=false,store={current:0,items:{}};\nfunction safe(a){\n if(!a||!models[a.current]||!a.items||typeof a.items!=='object')return false;\n return Object.entries(a.items).every(([i,g])=>{\n  const m=models[i];return m&&Array.isArray(g.cells)&&new Set(g.cells).size===g.cells.length&&g.cells.every(k=>Number.isInteger(k)&&m.front[k])&&Number.isInteger(g.step)&&g.step>=0&&g.step\u003c=m.pieces.length\n })\n}\ntry{\n initial=localStorage.getItem(storageKey)||'';\n if(initial){const old=JSON.parse(initial);if(!safe(old))throw Error('record');store=old}\n}catch{blocked=true}\nfunction saveLocal(){\n try{\n  if(blocked||(localStorage.getItem(storageKey)||'')!==initial)throw Error('stale');\n  const value=JSON.stringify(store);localStorage.setItem(storageKey,value);initial=value\n }catch{blocked=true;$('memory').textContent='当前仅临时试玩，旧记录已保留。'}\n}\nlet m,g,idx,mode,source='parts',yaw,pitch,zoom,spin=false,spread=0,want=0,stamp=0,fall=0,birth=0;\nlet chosen,hint=false,held=-1,alertTimer,raf=0,prev=0,cur=0;\nconst tags=['灯塔','小屋','蓝鲸','帆船','橘猫'];\nconst label={salt:'奶白',ice:'冰蓝',ink:'藏青',blue:'海蓝',sky:'天蓝',red:'珊瑚红',rust:'深红',lemon:'金黄',honey:'橙黄',sand:'沙色',mint:'薄荷',teal:'松绿',pink:'粉色',milk:'雪白',leaf:'嫩绿',brown:'棕色'};\nfunction make(tag,txt,parent,fn){\n const el=document.createElement(tag);if(txt)el.textContent=txt;if(fn)el.onclick=fn;\n parent.append(el);return el\n}\nfunction thumb(parent,w,h){const cv=make('canvas','',parent);cv.width=w;cv.height=h;return cv}\nfunction msg(s){clearTimeout(alertTimer);$('message').textContent=s;if(s)alertTimer=setTimeout(()=>msg(''),2600)}\nfunction popup(name,content,fn=null,okay='确定'){\n $('popTitle').textContent=name;$('popBody').replaceChildren();\n if(typeof content==='string'){for(const line of content.split('|'))make('p',line,$('popBody'))}\n else $('popBody').append(content);\n $('cancel').hidden=!fn;$('confirm').textContent=okay;\n $('confirm').onclick=()=>{$('pop').close();if(fn)fn()};$('pop').showModal()\n}\n$('cancel').onclick=()=>$('pop').close();\nfunction photo(url,alt){const img=new Image();img.alt=alt;img.src=url;return img}\nfunction help(){\n popup('怎么玩',mode==='parts'?'半透明的青绿色区域是下一步要安装的位置。观察轮廓与朝向，从下面挑一组部件。|拖动模型查看背面，点「提示」可查看部件名称。选错可以重来，已装好的部件会保留。':mode==='flat'?'参考图可以点开大图。先选色，再在白板上点按或滑动。错色不会落下。|点击提示，只圈出当前颜色还需要放的位置。完成所有正面拼豆后查看作品。':'挑一件喜欢的作品。拖动、捏合或按方向键看细节，用「拆开看」查看内层。|白板拼豆从空板开始，按照参考图放豆。动手组装要辨认下一块部件，拼起一个立体模型。|两种玩法分别存到本机。工坊进度和主版的海岛、奖励各自独立。')\n}\n$('help').onclick=help;\nfunction reset(){yaw=m.angle;pitch=.38;zoom=1;spin=false;spread=want=fall=birth=0;sync()}\nfunction sync(){\n for(const [id,on,text] of [['spin',spin,spin?'暂停':'旋转'],['explode',!!want,want?'合起来':'拆开看']]){\n  $(id).setAttribute('aria-pressed',String(on));$(id).querySelector('span').textContent=text\n }\n $('zoomIn').disabled=zoom>=1.65;$('zoomOut').disabled=zoom\u003c=.7;\n redraw()\n}\nfunction redraw(){if(!raf)raf=requestAnimationFrame(frame)}\nfunction frame(time){\n raf=0;const dt=Math.min(48,time-prev);prev=time;\n if(mode==='flat'||work.classList.contains('paper'))return;\n const rect=toyView.getBoundingClientRect(),d=Math.min(2.5,devicePixelRatio);\n const w=Math.round(rect.width*d),h=Math.round(rect.height*d);\n if(!w||!h)return;\n if(w!==toyView.width||h!==toyView.height){toyView.width=w;toyView.height=h}\n if(spin)yaw+=dt*.0009;\n const blend=reduce?1:Math.min(dt/75,1);\n spread+=(want-spread)*blend;if(Math.abs(want-spread)\u003c.005)spread=want;\n let a=yaw,p=pitch,flat=0;\n if(birth){\n  const t=Math.min(1,Math.max(0,(time-birth)/1150)),k=t*t*(3-2*t);\n  a=yaw*k;p=pitch*k;flat=source==='flat'?1-k:0;\n  if(t===1)birth=0\n }\n const raise=fall?Math.max(0,1-(time-fall)/320)**2*1.35:0;if(!raise)fall=0;\n draw(toyView,m,a,p,{zoom,spread,stage:mode==='parts'?g.step:-1,raise,flat});\n if(spin||spread!==want||fall||birth)redraw()\n}\nnew ResizeObserver(redraw).observe(toyView);\nfunction scale(v){zoom=Math.max(.7,Math.min(1.65,v));sync()}\n$('zoomIn').onclick=()=>scale(zoom+.12);$('zoomOut').onclick=()=>scale(zoom-.12);\n$('home').onclick=reset;$('spin').onclick=()=>{spin=!spin;sync()};$('explode').onclick=()=>{want=1-want;sync()};\nlet fingers=new Map(),dist=0;\nfunction gap(){const [a,b]=[...fingers.values()];return !b?0:Math.hypot(a.x-b.x,a.y-b.y)}\ntoyView.onpointerdown=e=>{\n toyView.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});dist=gap();spin=false;birth=0;sync()\n};\nfunction turn(dx,dy){\n yaw+=dx;pitch=Math.min(1.2,Math.max(.03,pitch+dy));redraw()\n}\ntoyView.onpointermove=e=>{\n const last=fingers.get(e.pointerId);if(!last)return;\n fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});\n if(fingers.size===1)turn(-(e.clientX-last.x)*.013,(e.clientY-last.y)*.0075);\n else{const b=gap();if(dist>8)scale(zoom*b/dist);dist=b}\n};\ntoyView.onlostpointercapture=toyView.onpointercancel=toyView.onpointerup=e=>{fingers.delete(e.pointerId);dist=gap()};\ntoyView.onkeydown=e=>{\n const move={ArrowLeft:[.16,0],ArrowRight:[-.16,0],ArrowUp:[0,.09],ArrowDown:[0,-.09]}[e.key];\n if(move){e.preventDefault();turn(...move)}\n};\ntoyView.onwheel=e=>{if(e.ctrlKey)return;e.preventDefault();scale(zoom*Math.exp(-.0018*e.deltaY))};\n$('save').onclick=()=>{\n const out=document.createElement('canvas');out.width=1200;out.height=1440;\n const c=out.getContext('2d'),bg=c.createLinearGradient(0,0,0,1440);bg.addColorStop(0,'#99e2ed');bg.addColorStop(.64,'#fff7d1');bg.addColorStop(1,'#8ddac9');\n c.fillStyle=bg;c.fillRect(0,0,1200,1440);\n const img=document.createElement('canvas');img.width=img.height=1150;draw(img,m,yaw,pitch,{spread:want});\n c.drawImage(img,25,60);c.fillStyle='#174457';c.textAlign='center';c.font='bold 72px system-ui';c.fillText(m.name,600,1288);\n c.font='36px system-ui';c.fillText('岛屿拼豆   ·   立体工坊    /    0'+(idx+1),600,1370);\n const url=out.toDataURL();popup('长按图片也可以保存',photo(url,m.name),()=>{const a=document.createElement('a');a.href=url;a.download='island-toy-0'+(idx+1)+'.png';a.click()},'保存 PNG')\n};\nfunction select(i){\n idx=store.current=i;m=models[i];g=store.items[i]??={cells:[],step:0};\n $('name').textContent=m.name;$('seq').textContent='NO. 0'+(i+1);reset();saveLocal()\n}\nfunction show(v){\n mode=v;work.dataset.mode=v;msg('');hint=false;held=-1;fingers.clear();\n work.classList.toggle('paper',v==='won'&&trial==='flat');\n if(v==='won')window.scrollTo(0,0);\n $('explode').hidden=$('save').hidden=v==='parts';\n reset();\n if(v==='show')gallery();\n if(v==='parts')build();\n if(v==='flat')board();\n if(v==='won')result()\n}\nfunction gallery(){\n const shelf=$('shelf');shelf.replaceChildren();\n let count=0;\n for(const [i,model] of models.entries()){\n  const b=make('button','',shelf,()=>{select(i);show('show')});\n  b.dataset.model=i;b.setAttribute('aria-label',model.name);b.setAttribute('aria-pressed',String(idx===i));\n  const st=store.items[i];if(st&&(st.done||st.step===model.pieces.length||st.cells.length===model.count)){b.className='done';count++}\n  draw(thumb(b,180,198),model,model.angle,.32,{small:true});make('span',tags[i],b)\n }\n $('count').textContent='已完成 '+count+' / 5';$('startFlat').textContent=g.cells.length===m.count?'重拼白板':g.cells.length?'继续拼豆':'白板拼豆';\n $('startParts').textContent=g.step===m.pieces.length?'再次组装':g.step?'继续组装':'动手组装'\n}\nfunction start(k){\n source=k;const flat=k==='flat',done=flat?g.cells.length===m.count:g.step===m.pieces.length;\n const fresh=()=>{if(flat)g.cells=[];else g.step=0;saveLocal();show(k)};\n if(done&&!trial)popup('再做一件？','这会重新开始「'+m.name+'」的'+(flat?'白板拼豆':'部件组装')+'。另一种玩法的记录会保留。',fresh,'重新开始');\n else if(done&&trial)show('won');else show(k)\n}\n$('startParts').onclick=()=>start('parts');$('startFlat').onclick=()=>start('flat');\nfor(const b of all('.exit'))b.onclick=()=>show('show');\nfunction build(){\n $('task').textContent=hint?'找一找 · '+m.pieces[g.step].title:'哪一块能装进半透明区域？';\n $('step').textContent=(g.step+1)+' / '+m.pieces.length;\n $('steps').replaceChildren();$('rack').replaceChildren();\n for(const [i] of m.pieces.entries())make('i','',$('steps')).className=i\u003cg.step?'yes':'';\n const n=m.pieces.length,list=[g.step,(g.step+1)%n,(g.step+2)%n],shift=(idx*5+Math.floor(g.step*5/3)+1)%3;\n for(let j=0;j\u003c3;j++){\n  const i=list[(j+shift)%3],p=m.pieces[i];\n  const b=make('button','',$('rack'),()=>{\n   if(i!==g.step){msg('还差一点，转个角度看看形状和朝向。');return}\n   g.step++;hint=false;msg('');if(g.step===n)g.done=true;saveLocal();\n   if(g.step===n){show('won');return}\n   if(!reduce)fall=performance.now();build();redraw()\n  });\n  b.dataset.part=i;if(hint&&i===g.step)b.className='mark';\n  draw(thumb(b,240,175),m,m.angle,.4,{part:i,small:true});make('span',p.title,b)\n }\n $('build').querySelector('.undo').disabled=!g.step;\n $('build').querySelector('.hint').setAttribute('aria-pressed',String(hint));\n redraw()\n}\nfunction reference(){\n chart($('reference'),m,null,false,null,true)\n}\n$('sample').onclick=()=>popup('参考图 · '+m.name,photo($('reference').toDataURL(),m.name));\nfunction board(){\n reference();cur=0;chosen=m.colors.find(c=>m.front.some((b,k)=>b?.color===c&&!g.cells.includes(k)));\n updateFlat()\n}\nfunction updateFlat(){\n const set=new Set(g.cells);\n $('placed').textContent=set.size+' / '+m.count;\n const rest=m.colors.filter(c=>m.front.some((b,k)=>b?.color===c&&!set.has(k)));\n if(!rest.includes(chosen)){chosen=rest[0];held=-1}\n $('colors').replaceChildren();\n for(const color of m.colors){\n  const b=make('button','',$('colors'),()=>{chosen=color;msg('');updateFlat()});\n  b.dataset.color=color;b.disabled=!rest.includes(color);b.setAttribute('aria-label',label[color]);b.setAttribute('aria-pressed',String(chosen===color));b.title=label[color];\n  thumb(b,96,96).getContext('2d').drawImage(tile(color,3),0,0)\n }\n $('target').textContent=label[chosen]+' · '+(hint?'圈内放豆':'点按或滑动放豆');\n $('fill').querySelector('.undo').disabled=!set.size;\n $('fill').querySelector('.hint').setAttribute('aria-pressed',String(hint));\n chart($('board'),m,set,hint,chosen)\n}\nfunction place(k,press){\n if(mode!=='flat'||g.cells.includes(k))return;\n if(m.front[k]?.color!==chosen){\n  if(press){$('target').textContent='试试别处，或点下方提示';$('board').animate([{opacity:.73},{opacity:1}],180)}\n  return\n }\n g.cells.push(k);if(g.cells.length===m.count)g.done=true;saveLocal();if(g.cells.length===m.count){show('won');return}updateFlat()\n}\nconst white=$('board');\nfunction tileAt(e){\n const r=white.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*m.n),y=Math.floor((e.clientY-r.top)/r.height*m.n);\n return x\u003c0||y\u003c0||x>=m.n||y>=m.n?-1:x+y*m.n\n}\nwhite.onpointerdown=e=>{if(held!==-1)return;held=e.pointerId;white.setPointerCapture(held);place(tileAt(e),true)};\nwhite.onpointermove=e=>{if(held===e.pointerId)place(tileAt(e),false)};\nwhite.onlostpointercapture=white.onpointerup=white.onpointercancel=e=>{if(held===e.pointerId)held=-1};\nwhite.onkeydown=e=>{\n const n=m.n,inc={ArrowLeft:-1,ArrowRight:1,ArrowUp:-n,ArrowDown:n}[e.key];\n if(e.key===' '||e.key==='Enter'){e.preventDefault();place(cur,true)}\n else if(inc){\n  e.preventDefault();cur=Math.max(0,Math.min(n*n-1,cur+inc));updateFlat();const u=white.width/n,c=white.getContext('2d');\n  c.strokeStyle='#006784';c.lineWidth=4;c.strokeRect(cur%n*u,Math.floor(cur/n)*u,u,u)\n }\n};\nfor(const b of all('.hint'))b.onclick=()=>{hint=!hint;mode==='parts'?build():updateFlat()};\nfor(const b of all('.undo'))b.onclick=()=>{\n if(mode==='flat'&&g.cells.length){chosen=m.front[g.cells.pop()].color;updateFlat()}\n else if(mode==='parts'&&g.step){fall=0;g.step--;hint=false;build()}\n saveLocal();msg('')\n};\nfunction result(){\n $('result').replaceChildren();make('b',m.name+' · 完成啦',$('result'));make('span',m.caption,$('result'));\n if(trial==='flat')chart($('print'),m,new Set(g.cells),false,null);\n else if(!reduce)birth=performance.now();\n $('next').textContent=trial?(idx===models.length-1?'重新体验':'再做一件'):pending()\u003c0?'完成整套':'再做一件';\n redraw()\n}\nfunction pending(){\n for(let j=1;j\u003cmodels.length;j++){\n  const i=(idx+j)%models.length,a=store.items[i],b=models[i];\n  if(!a||(source==='parts'?a.step\u003cb.pieces.length:a.cells.length\u003cb.count))return i\n }\n return -1\n}\n$('next').onclick=()=>{\n if(trial&&idx===models.length-1){store.items={};select(0);start('flat');return}\n const i=trial?idx+1:pending();\n if(i\u003c0){show('show');msg('五件作品集齐啦！可以选一件换个方式拼。');return}\n select(i);start(source)\n};\nif(trial){\n work.classList.add('trial');$('memory').textContent='独立试玩 · 仅保留本机进度';\n select(store.current);start('flat')\n}else{select(store.current);show('show')}\n\u003c/script>\n\u003c/body>\u003c/html>\n";
 'use strict';
+// Hand-authored voxel grammars. No meshes, branding, instructions or textures fetched at runtime.
+const Buildings=(()=>{
+ const names=['潮汐双塔桥','丹霞宝塔','麦田风车','星河铁塔','白鹭山城','月白穹宫','樱溪茶亭','海港钟站'];
+ const line=['双塔之间架起空中廊桥','从宽檐逐级收成塔尖','让四片风叶向外伸展','把四座桥脚向中心收拢','沿石台搭出错落的屋檐','小尖塔围出中央穹顶','让木桥从溪边通向小亭','用对称侧翼托起钟楼'];
+ function make(no,mode,id,rand){
+  const cycle=Math.floor((no-1)/8);
+  const easy=mode===0, mid=mode>=2, high=mode>=3, deluxe=mode>=4, top=mode===5;
+  const grow=cycle?rand(2):0;
+  const a=new Map(),pick=xs=>xs[rand(xs.length)];
+  const I='ivory',J='ice',N='ink',S='sand',R='red',O='orange',A='aqua',U='blue',Y='yellow',K='black',L='leaf',G='green',P='rose',T='brown',V='violet',C='sky';
+  const roof=cycle?pick([A,U,R,V,N]):[A,R,R,N,N,A,A,G][id],trim=cycle?pick([S,Y,O,I]):Y;
+  const dot=(x,y,z,c)=>a.set(x+'|'+y+'|'+z,{x,y,z,c});
+  function box(x,y,z,w,d,c){for(let i=x;i<x+w;i++)for(let j=z;j<z+d;j++)dot(i,y,j,c)}
+  function post(x,y,z,h,c,w=1,d=1){for(let i=0;i<h;i++)box(x,y+i,z,w,d,c)}
+  function plate(x,y,z,rx,rz,c){box(x-rx,y,z-rz,2*rx+1,2*rz+1,c)}
+  function ring(x,y,z,rx,rz,c){
+   for(let i of [-1,1]){box(x-rx,y,z+rz*i,rx*2+1,1,c);box(x+rx*i,y,z-rz,1,rz*2+1,c)}
+  }
+  function disc(x,y,z,r,c){
+   for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++)if(i*i+j*j<=(r+.22)**2)dot(x+i,y,z+j,c)
+  }
+  function garden(x,z,blossom=false){
+   const h=high?3:2;post(x,1,z,h,T);box(x-1,h+1,z,3,1,blossom?P:G);box(x,h+2,z-1,1,3,blossom?P:L);
+   if(high){box(x-1,h+2,z,3,1,blossom?P:G);dot(x,h+3,z,blossom?I:L)}
+  }
+  function pennant(x,y,z){
+   post(x,y,z,2,N);box(x,y+2,z,2,1,trim);if(top)dot(x,y+3,z,R)
+  }
+  function tiles(x,y,z,rx,rz,c){
+   plate(x,y,z,rx,rz,c);
+   if(high&&rx>1)for(const sign of [-1,1])for(const t of [-1,1])dot(x+sign*rx,y+1,z+rz*t,c);
+   if(rx>0&&rz>0)plate(x,y+1,z,rx-1,rz-1,c)
+  }
+  function island(rx,rz,c){
+   for(let j=-rz;j<=rz;j++){
+    const inset=Math.abs(j)===rz?1:0;
+    box(-rx+inset,0,j,rx*2+1-inset*2,1,c)
+   }
+  }
+  switch(id){
+   case 0:{
+    const x=easy?3:mid?5:4,deep=high?2:1,h=easy?3:4+Math.floor(mode/2)+grow;
+    const dy=mid?3:2,topY=dy+h+1;
+    for(const b of [-1,1]){
+     const cx=b*x;
+     plate(cx,0,0,high?2:1,deep,N);
+     for(let y=1;y<dy;y++)plate(cx,y,0,1,deep,J);
+     for(let y=dy+1;y<=topY;y++){
+      const cap=y===topY||y===dy+1;
+      if(cap)plate(cx,y,0,1,deep,cap&&y===topY?roof:I);
+      else{
+       for(const dx of [-1,1])box(cx+dx,y,-deep,1,2*deep+1,I);
+       if(!easy)box(cx,y,-deep,1,deep*2,y===dy+2||y===topY-1?N:U);
+       if(high&&y===dy+3)dot(cx,y,deep-1,trim)
+      }
+     }
+     if(high)plate(cx,topY+1,0,2,deep,roof);
+     plate(cx,topY+1+Number(high),0,1,1,roof);dot(cx,topY+2+Number(high),0,roof);
+     if(deluxe)pennant(cx,topY+3+Number(high),0);
+     else dot(cx,topY+3+Number(high),0,trim);
+     if(mid){
+      for(let y=1;y<=2;y++)box(cx-b*y-(b>0?1:0),dy-y,0,2,1,N)
+     }
+     for(let t=1;t<=x-2;t++){
+      const y=dy+x-1-t;
+      if(!easy){box(cx-b*(t+1)-(b>0?1:0),y,1,2,1,roof)}
+     }
+     if(deluxe){
+      const xx=cx+b*2;post(xx,1,0,dy,N);
+      for(const zz of [-1,1])dot(xx,dy+1,zz,trim)
+     }
+    }
+    const span=x+1+Number(deluxe);
+    box(-span,dy,-1,2*span+1,3,roof);
+    if(mid)box(-span,dy,0,2*span+1,1,S);
+    if(!easy){
+     box(-x,topY-1,0,2*x+1,1,roof);box(-x,topY,0,2*x+1,1,roof);
+     if(high){for(let v=-x+2;v<x-1;v+=2)dot(v,topY,0,trim)}
+    }
+    if(top)for(let t=-1;t<=1;t++)dot(t,dy+1,0,t===0?I:R);
+    break
+   }
+   case 1:{
+    const stages=[2,3,3,4,4,5][mode],base=easy?2:mid?4:3;
+    island(base,base-1,J);
+    let h=1;
+    for(let i=0;i<stages;i++){
+     const r=Math.max(1,base-Math.floor(i*.68)-1),d=Math.max(1,r-1);
+     const story=(i===0&&mid?3:2)+(i===0?grow:0);
+     for(let k=0;k<story;k++){
+      ring(0,h,0,r,d,roof);box(1-r,h,d,2*r-1,1,k===0?N:I);
+      if(mid)dot(0,h,d,k===0?T:trim);
+      if(deluxe)for(let u=-r;u<=r;u+=2)dot(u,h,-d,I);
+      h++
+     }
+     ring(0,h,0,r,d,trim);
+     box(-r,h,0,r*2+1,1,roof);h++;
+     tiles(0,h,0,r+1,d+1,N);h+=2
+    }
+    post(0,h,0,easy?2:3,trim);if(mid)dot(0,h+1,0,R);
+    break
+   }
+   case 2:{
+    const wing=easy?2:high?4:3,h=wing+1+grow;
+    const span=wing+1,cy=wing+1,z=3;
+    island(span,3,L);
+    for(let y=1;y<=h;y++){
+     const rr=y===1&&!easy?2:1;
+     plate(0,y,0,rr,rr,y===3?S:I);
+     if(y<=2)dot(0,y,rr,T);
+     if(y===h-1)dot(1,y,1,N)
+    }
+    tiles(0,h+1,0,2,2,roof);dot(0,h+3,0,roof);
+    box(0,cy,0,1,4,T);
+    for(let sx of [-1,1])for(let sy of [-1,1])for(let i=1;i<=wing;i++){
+     const x=sx*i,y=cy+sy*i;
+     const n=mid&&i===wing?3:2;
+     box(sx<0?x-n+2:x-1,y,z,n,1,sy*sx===1?trim:roof)
+    }
+    box(-1,cy,z,3,1,T);
+    if(!easy)dot(0,cy,z,trim);
+    if(mid)garden(wing+1,-1);
+    if(deluxe){for(const xx of [-4,-3,-2])dot(xx,1,2,O);post(-4,1,-1,2,T);plate(-4,3,-1,1,0,G)}
+    if(top)pennant(0,h+4,0);
+    break
+   }
+   case 3:{
+    const r=easy?2:mid?4:3;
+    let y=0;
+    for(let k=r;k>=2;k--){
+     const h=easy?2:2+Number(high||k===r)+Number(grow&&k===r);
+     for(const sx of [-1,1])for(const sz of [-1,1]){
+      const x=sx*k,z=sz*k;
+      for(let t=0;t<h;t++){
+       const clr=!y&&!t?J:roof;
+       const x0=Math.min(x,x-sx),z0=Math.min(z,z-sz);
+       if(t===0||t===h-1)box(x0,y+t,z0,2,2,clr);
+       else {box(x0,y+t,z,2,1,clr);box(x,y+t,z0,1,2,clr)}
+      }
+     }
+     y+=h;
+     if(k===r&&mid){ring(0,y,0,r-1,r-1,roof);if(deluxe)ring(0,y,0,r,r,trim);y++}
+    }
+    plate(0,y++,0,2,2,roof);ring(0,y,0,2,2,trim);plate(0,y++,0,1,1,roof);
+    const m=easy?1:3+grow;
+    for(let t=0;t<m;t++){for(const x of [-1,1])box(x,y+t,-1,1,3,roof);if(top)dot(0,y+t,t%2?-1:1,trim)}
+    y+=m;plate(0,y++,0,1,1,roof);post(0,y,0,mid?4:2,roof);dot(0,y+(mid?4:2),0,trim);
+    break
+   }
+   case 4:{
+    const r=easy?2:mid?4:3,a=easy?1:2;
+    island(r+1,r,J);
+    for(let side of [-1,1]){
+     const x=side*r;
+     if(!easy){plate(x,1,1,1,1,N);plate(x,2,1,1,1,I);dot(x,2,2,N);tiles(x,3,1,1,1,roof)}
+    }
+    let y=1;
+    for(let t=0;t<(easy?2:mid?3:2);t++){
+     const w=Math.max(1,a+Number(mid)-t),d=Math.max(1,w-1);
+     const height=2+Number(t===0&&high)+Number(t===0&&grow);
+     for(let k=0;k<height;k++){
+      ring(0,y,0,w,d,I);box(-w,y,0,w*2+1,1,I);
+      if(k===0)for(let x=-w+1;x<w;x+=2)dot(x,y,d,t?N:T);
+      if(deluxe)for(let x=-w+1;x<w;x+=2)dot(x,y,-d,N);
+      y++
+     }
+     tiles(0,y,0,w+1,d+1,roof);y+=2
+    }
+    if(!easy)for(let x of [-1,1])dot(x,y,0,trim);
+    if(high)box(-2,1,3,5,1,S);
+    if(top)pennant(0,y,0);
+    break
+   }
+   case 5:{
+    const r=easy?2:mid?4:3,d=easy?1:mid?3:2;
+    island(r+1,r+1,S);plate(0,1,0,r,r,I);
+    const h=easy?2:3+Number(high)+grow;
+    for(const sx of [-1,1])for(const sz of [-1,1]){
+     const x=sx*r,z=sz*r;
+     post(x,2,z,h+1,I);dot(x,h+3,z,roof);if(mid)dot(x,h+4,z,trim)
+    }
+    for(let k=0;k<h;k++){
+     ring(0,k+2,0,d,d,I);
+     box(-d,k+2,0,2*d+1,1,I);
+     dot(0,k+2,d,k===h-1?trim:N);
+     if(mid&&k===1)for(const sign of [-1,1])dot(sign*(d-1),k+2,d,U)
+    }
+    let y=h+2;plate(0,y++,0,d,d,I);
+    if(mid)for(const sx of [-1,1])for(const sz of [-1,1]){
+     dot(sx*d,y,sz*d,roof);if(high)dot(sx*d,y+1,sz*d,trim)
+    }
+    disc(0,y++,0,Math.max(1,d-1),roof);
+    if(mid)disc(0,y++,0,d,roof);
+    for(let j=Math.max(1,d-1);j>=1;j--)disc(0,y++,0,j,roof);
+    post(0,y,0,deluxe?3:2,trim);
+    if(high)box(-1,1,r+1,3,1,A);
+    break
+   }
+   case 6:{
+    const r=easy?3:mid?5:4,rx=mid?2:1,cx=-r+rx+1,cz=-1;
+    island(r,3,L);box(-r+1,0,1,r*2-1,2,A);
+    plate(cx,1,cz,rx,1,T);
+    for(const x of [cx-rx,cx+rx])for(const z of [-2,0])post(x,2,z,2+Number(high)+grow,R);
+    const y=4+Number(high)+grow;
+    box(cx-rx-1,y,cz-1,2*rx+3,3,roof);box(cx-rx-1,y+1,cz-2,2*rx+3,5,roof);box(cx-rx,y+2,cz,2*rx+1,1,roof);
+    if(deluxe){box(cx-1,2,-2,3,1,I);box(cx-1,3,-2,3,1,S);dot(cx,3,-2,R)}
+    const bx=easy?1:2;
+    for(let t of [0,3])box(bx-1,1,t,2,1,T);
+    box(bx-1,2,0,2,4,R);
+    if(!easy)for(let z of [0,3]){dot(bx-1,3,z,trim);dot(bx,3,z,trim)}
+    garden(r-1,-2,true);
+    if(mid)garden(-r+1,2);
+    if(high)for(let x of [-1,0,r-1])dot(x,1,1,P);
+    if(top)post(-1,1,3,2,N);
+    break
+   }
+   case 7:{
+    const r=easy?3:mid?6:5,h=easy?2:3+Number(high)+grow;
+    island(r,2,J);
+    for(let y=1;y<=h;y++){
+     box(-r,y,-1,r*2+1,3,y===2?S:R);
+     for(let i=-r+1;i<=r-1;i+=2)dot(i,y,1,y===h?I:U)
+    }
+    box(-r,h+1,-1,2*r+1,3,roof);
+    for(const x of [-r+1,r-1]){
+     plate(x,h+2,0,1,1,roof);dot(x,h+3,0,trim);
+     if(deluxe)dot(x,h+4,0,N)
+    }
+    for(let y=1;y<=h+4;y++){
+     plate(0,y,1,1,1,y<h+1?T:R);
+     if(y<=2)dot(0,y,2,N);
+     if(y>=h+2){box(-1,y,2,3,1,I);if(y===h+3)box(0,y,2,2,1,N);if(y===h+4)dot(0,y,2,N)}
+    }
+    tiles(0,h+5,1,1,1,roof);dot(0,h+7,1,trim);
+    if(high)for(const x of [-r+1,r-1])post(x,1,2,h,T);
+    if(top)box(-r+1,1,-2,r*2-1,1,N);
+    break
+   }
+  }
+  const blocks=[...a.values()];
+  if(cycle&&rand(2))for(const p of blocks)p.x=-p.x;
+  const minX=Math.min(...blocks.map(p=>p.x)),minZ=Math.min(...blocks.map(p=>p.z));
+  const w=1+Math.max(...blocks.map(p=>p.x))-minX,d=1+Math.max(...blocks.map(p=>p.z))-minZ,h=1+Math.max(...blocks.map(p=>p.y));
+  const layers=Array.from({length:h},()=>Array(w*d).fill(''));
+  for(const p of blocks)layers[p.y][p.x-minX+w*(p.z-minZ)]=p.c;
+  return {id,w,d,h,layers,title:names[id],no,mode,route:1,tagline:line[id]}
+ }
+ return {make,names,line}
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=Buildings;
+
+;
+'use strict';
 /* Layers are arrays of cells. The list of bricks is one solution, never the winning condition. */
 const B=(()=>{
 const colors={
@@ -465,9 +748,9 @@ const colors={
  violet:['葡萄紫','#956ce6'],blue:['钴蓝','#316de0'],ice:['雾蓝','#c1deee'],black:['炭黑','#1f263c']
 };
 const names=Object.keys(colors);
-const specs={'11':[1,1],'21':[2,1],'31':[3,1],'41':[4,1],'22':[2,2],'32':[3,2],'42':[4,2],L:[2,2],T:[3,2],Z:[3,2]};
+const specs={'11':[1,1],'21':[2,1],'31':[3,1],'41':[4,1],'22':[2,2],'32':[3,2],'42':[4,2],L:[2,2],T:[3,2],Z:[3,2],B6:[6,1],B8:[8,1],B10:[10,1]};
 const shapes=Object.keys(specs);
-const label=k=>k==='L'||k==='T'||k==='Z'?k+' 形':k[0]+'×'+k[1];
+const label=k=>k==='L'||k==='T'||k==='Z'?k+' 形':specs[k].join('×');
 const dirs={};
 for(const k of shapes){
  let [w,d]=specs[k],a=[];
@@ -498,12 +781,16 @@ const palettes=[
  ['orange','ivory','ink','aqua','red'],['rose','ivory','violet','yellow','sky'],['green','ivory','ink','orange','yellow'],
  ['violet','ice','ink','yellow','rose'],['red','sand','ink','ivory','green']
 ];
+const city=typeof module!=='undefined'&&module.exports?require('./architecture'):Buildings;
+const MAX_SIDE=16,MAX_HEIGHT=32;
 const familyNames=['海风灯塔','远洋小艇','橘猫船长','云朵小屋','星际火箭','蓝湾鲸鱼','港口吊车','发条小熊','潮汐城堡','海岛快车','珊瑚花园','晴空双翼','沙滩螃蟹','巡岛机器人','森野蘑菇','彩虹拱桥'];
 const pairNames=['小岛灯塔','乘风号','渔港小猫','山顶木屋','逐星号','泡泡鲸','码头吊车','果酱小熊','云上堡垒','海盐列车','礁石花园','极光飞机','横行将军','星光卫士','森林伞屋','海湾栈桥'];
 // A shuffled itinerary of builders. Each builder varies its geometry, proportions and palette.
-function family(no){
- const cycle=Math.floor((no-1)/familyNames.length),slot=(no-1)%familyNames.length;
- const seq=familyNames.map((_,i)=>i);
+const catalog=(route=0)=>route?city.names:familyNames;
+function family(no,route=0){
+ const size=catalog(route).length;
+ const cycle=Math.floor((no-1)/size),slot=(no-1)%size;
+ const seq=catalog(route).map((_,i)=>i);
  if(cycle){
   const rr=rng(Math.imul(cycle,173583)+95);
   const odd=shuffle(seq.filter(i=>i%2),rr),even=shuffle(seq.filter(i=>!(i%2)),rr);
@@ -511,13 +798,13 @@ function family(no){
  }
  return seq[slot]
 }
-function nextFamily(start,id){
- for(let n=start;n<start+32;n++)if(family(n)===id)return n;
+function nextFamily(start,id,route=0){
+ for(let n=start;n<start+2*catalog(route).length;n++)if(family(n,route)===id)return n;
  throw Error('Model outside current voyage')
 }
-function emptyBook(){return familyNames.map(()=>({n:0,best:0}))}
+function emptyBook(route=0){return catalog(route).map(()=>({n:0,best:0}))}
 function stamp(book,no,stars){
- const item=book[family(no)];item.n++;item.best=Math.max(stars,item.best)
+ const item=book[family(no,book.length===8?1:0)];item.n++;item.best=Math.max(stars,item.best)
 }
 function progress(book){
  const sets=Math.min(...book.map(b=>b.n));
@@ -527,7 +814,7 @@ function rawModel(no,mode){
  const cycle=Math.floor((no-1)/familyNames.length),id=family(no),rand=rng(Math.imul(no,7919)^Math.imul(cycle,37039)^((no/4294967296)>>>0)^0xbead311);
  const pick=a=>a[rand(a.length)], set=palettes[no===1?0:rand(palettes.length)];
  const [A,W,K,Y,Q]=set, S='sand',I='ivory',R='red',N='ink',B='brown',G='green',L='leaf',D='black',O='orange',F='yellow',U='aqua',P='rose',J='ice';
- const easy=mode===0,hard=mode===2,extra=hard?1:0,flip=no===1?false:!!rand(2);
+ const easy=mode===0,hard=mode>=2,extra=hard?1:0,flip=no===1?false:!!rand(2);
  const blocks=new Map();
  function dot(x,y,z,c){if(!colors[c])throw Error('unknown color '+c);blocks.set([x,y,z].join(','),{x,y,z,c})}
  function box(x,y,z,w,d,c){for(let i=x;i<x+w;i++)for(let j=z;j<z+d;j++)dot(i,y,j,c)}
@@ -700,7 +987,7 @@ function rawModel(no,mode){
  }
  }
  // Later voyages add a generated stretch of shore, not just a palette swap.
- if(cycle&&mode!==0){
+ if((cycle||mode>=3)&&mode!==0){
   const front=Math.max(...[...blocks.values()].map(b=>b.z))+1;
   const xs=[...blocks.values()].map(b=>b.x),lo=Math.min(...xs),hi=Math.max(...xs);
   const style=pick([U,L,S,'sky']),edge=pick([J,'blue',G,I]);
@@ -712,6 +999,13 @@ function rawModel(no,mode){
    if(rand(2))dot(x,0,front+1,edge)
   }
   for(const x of [lo,hi])if(rand(3)){dot(x,1,front,rand(2)?hue:I);if(rand(4)===0)dot(x,2,front,G)}
+ }
+ if(mode>=4){
+  const entries=[...blocks.values()],back=Math.min(...entries.map(p=>p.z))-1,x=Math.min(...entries.map(p=>p.x));
+  const n=Math.max(...entries.map(p=>p.x))-x;
+  box(x,0,back,n+1,1,'aqua');
+  for(const j of [x,x+n]){post(j,back,1+rand(2));if(mode===5){dot(j,0,back-1,'aqua');dot(j,1,back-1,'ivory')}}
+  function post(i,z,n){stack(i,1,z,n,B);dot(i,n+1,z,Y)}
  }
  const list=[...blocks.values()];if(flip)list.forEach(b=>b.x=-b.x);
  const lo=Math.min(...list.map(b=>b.x)),zo=Math.min(...list.map(b=>b.z));
@@ -730,21 +1024,29 @@ function places(w,d,k){
  }
  beds.set(id,pool);return pool
 }
+function anchors(m,k){return m.mode>=3&&area(k)>=4?2:1}
+function linked(m,y,at){
+ return !m.links?.[y]?.some(([i,j])=>at.includes(i)!==at.includes(j))
+}
+function pair(m,y){
+ return m.mode===5?[y-y%2,Math.min(y-y%2+1,m.h-1)]:[y,y]
+}
 function options(m,y,keys){
  const under=m.layers[y-1],row=m.layers[y],byCell=row.map(()=>[]);
  for(const k of keys)for(const a of places(m.w,m.d,k)){
-  let c=row[a.at[0]];if(!c||a.at.some(i=>row[i]!==c)||under&&!a.at.some(i=>under[i]))continue;
+  let c=row[a.at[0]];if(!c||a.at.some(i=>row[i]!==c)||under&&a.at.filter(i=>under[i]).length<anchors(m,k)||!linked(m,y,a.at))continue;
   const q={...a,c};for(const i of a.at)byCell[i].push(q)
  }
  return byCell
 }
 const clean=(p,y)=>({k:p.k,c:p.c,r:p.r,x:p.x,z:p.z,y});
-function generate(no,mode=1){
- if(!Number.isSafeInteger(no)||no<1||![0,1,2].includes(mode))throw Error('invalid voyage');
- const m=rawModel(no,mode),rand=rng((Math.imul(no,989779)^Math.imul(mode+1,29363))+(no/4294967296|0));
+function generate(no,mode=1,route=0){
+ if(!Number.isSafeInteger(no)||no<1||![0,1,2,3,4,5].includes(mode)||![0,1].includes(route))throw Error('invalid voyage');
+ const m=route===1?city.make(no,mode,family(no,1),rng(Math.imul(no,13171)^0x715ee)):rawModel(no,mode),rand=rng((Math.imul(no,989779)^Math.imul(mode+1,29363))+(no/4294967296|0));
  const {layers,w,d,h}=m;
  const pieces=m.pieces=[],stock=m.stock=[];
- const keys=shapes.filter(k=>mode===2||k!=='T'&&k!=='Z'&&(k!=='L'||mode===1));
+ if(mode>=4)m.links=Array.from({length:h},()=>[]);
+ const keys=shapes.filter(k=>(route||!k.startsWith('B'))&&(mode>=2||k!=='T'&&k!=='Z'&&(k!=='L'||mode===1)));
  // Work downwards. Any unsupported overhang gets a supporting post in the
  // next unprocessed layer. Thus every solution can be assembled from below.
  for(let y=h-1;y>=0;y--){
@@ -758,7 +1060,7 @@ function generate(no,mode=1){
    for(const p of byCell[i]){
     if(p.at.some(i=>used[i]))continue;
     const n=p.at.length,span=below?p.at.filter(i=>!below[i]).length:0;
-    const bias=mode===2&&['L','T','Z'].includes(p.k)?3:0;
+    const bias=mode>=2&&['L','T','Z'].includes(p.k)?3:0;
     const v=n+span*8+rand(mode===0?2:mode===1?4:5)*.75+bias;
     if(v>score){score=v;best=p}
    }
@@ -779,7 +1081,37 @@ function generate(no,mode=1){
    const c=picked[rand(picked.length)].c,avail=keys.filter(k=>!pile.some(p=>key(p)===k+':'+c)&&places(w,d,k).length&&area(k)<=row.filter(v=>v===c).length+1);
    if(avail.length)pile.push({k:avail[rand(avail.length)],c,qty:1})
   }
+  // A golden clasp always spans adjacent studs inside one known valid piece.
+  if(mode>=4){
+   const edges=[];
+   for(const p of picked){
+    const at=idx(p,w);
+    const candidates=[];
+    for(const i of at)for(const step of [1,w])if(at.includes(i+step)&&(step===w||i%w<w-1))candidates.push([i,i+step]);
+    if(candidates.length)edges.push(candidates[rand(candidates.length)])
+   }
+   m.links[y]=shuffle(edges,rand).slice(0,Math.min(edges.length,Math.ceil(picked.length/(mode===5?5:7))))
+  }
+  // Add spare parts that can actually fit the colored layer and its structural rules.
+  if(mode>=3&&picked.length>1){
+   const alternatives=new Map();
+   for(const choices of byCell)for(const p of choices){
+    if(!pile.some(v=>key(p)===key(v))&&linked(m,y,p.at))alternatives.set(key(p),{c:p.c,k:p.k,qty:1})
+   }
+   pile.push(...shuffle([...alternatives.values()],rand).slice(0,mode===3?2:3))
+  }
   pieces[y]=picked;stock[y]=shuffle(pile,rand)
+ }
+ if(mode===5){
+  for(let y=0;y<h-1;y+=2){
+   const both=new Map();
+   for(const q of [...stock[y],...stock[y+1]]){
+    const old=both.get(key(q));
+    if(old)old.qty+=q.qty;else both.set(key(q),{...q})
+   }
+   const merged=shuffle([...both.values()],rand);
+   stock[y]=stock[y+1]=merged
+  }
  }
  m.total=pieces.flat().length;return m
 }
@@ -816,15 +1148,25 @@ function layer(m,arr){
  return m.h
 }
 function supply(m,arr,y){
- return m.stock[y].map(q=>({...q,qty:q.qty-arr.filter(b=>b.y===y&&key(b)===key(q)).length}))
+ const [low,hi]=pair(m,y),used=new Map();
+ for(const p of arr)if(p.y>=low&&p.y<=hi)used.set(key(p),(used.get(key(p))||0)+1);
+ return m.stock[y].map(q=>({...q,qty:q.qty-(used.get(key(q))||0)}))
 }
 function offPlan(m,p){return idx(p,m.w).some(i=>m.layers[p.y][i]!==p.c)}
 function legal(m,arr,y,p){
- if(!m)return physical(p,arr,10,10)||(p.y>=16?'已到 16 层上限':'');
+ if(!m)return physical(p,arr,MAX_SIDE,MAX_SIDE)||(p.y>=MAX_HEIGHT?'已到 32 层上限':'');
  if(p.y!==y||y>=m.h)return '先完成当前层';
  if(arr.filter(q=>q.y===y).length>=m.pieces[y].length)return '本层块数已用完，请先拆下一块';
  if(!supply(m,arr,y).some(q=>q.qty>0&&key(q)===key(p)))return '这款积木已用完';
- return physical(p,arr,m.w,m.d)
+ const err=physical(p,arr,m.w,m.d);
+ if(err)return err;
+ const at=idx(p,m.w);
+ if(y&&anchors(m,p.k)>1){
+  const under=footprint(arr,m.w,m.d,y-1);
+  if(at.filter(i=>under[i]).length<2)return '大积木至少要扣住下方两个凸点'
+ }
+ if(!linked(m,y,at))return '金扣两端必须由同一块积木盖住';
+ return '' 
 }
 function supportsAfter(arr,w){
  const a=new Set();for(const p of arr)for(const i of idx(p,w))a.add(p.y*w*32+i);
@@ -833,46 +1175,71 @@ function supportsAfter(arr,w){
 // Exact-cover hint search. Try the original solution if it still fits,
 // otherwise re-tile around the player's own choices, bounded for mobile.
 function solve(m,y,arr,limit=6000){
- const used=arr.filter(p=>p.y===y);
- if(used.some(p=>offPlan(m,p)))return null;
- const same=(p,q)=>key(p)===key(q)&&p.r===q.r&&p.x===q.x&&p.z===q.z;
- if(used.every(p=>m.pieces[y].some(q=>same(p,q))))return m.pieces[y].filter(q=>!used.some(p=>same(p,q)));
+ const [,end]=pair(m,y);
+ const used=arr.filter(p=>p.y>=y&&p.y<=end);
+ if(used.some(p=>offPlan(m,p)||!linked(m,p.y,idx(p,m.w))))return null;
+ const same=(p,q)=>p.y===q.y&&key(p)===key(q)&&p.r===q.r&&p.x===q.x&&p.z===q.z;
  const avail=supply(m,arr,y).filter(q=>q.qty>0);
  const left=new Map(avail.map(p=>[key(p),p.qty]));
- const choices=options(m,y,new Set(avail.map(q=>q.k)));
- const occ=footprint(used,m.w,m.d,y);
- const missing=m.layers[y].map((c,i)=>c&&!occ[i]?i:-1).filter(i=>i>=0);
- const path=[];
+ const canonical=m.pieces.slice(y,end+1).flat(),rest=canonical.filter(q=>!used.some(p=>same(p,q)));
+ if(used.every(p=>canonical.some(q=>same(p,q)))){
+  const temp=new Map(left);
+  if(rest.every(p=>{
+   const k=key(p),n=temp.get(k)||0;temp.set(k,n-1);return n>0
+  }))return rest.filter(p=>p.y===y)
+ }
+ // Resolve both floors in one search. The lower footprint, once correct,
+ // determines support above independently of the chosen seam pattern.
+ const paths=[],floors=[];
+ for(let level=y;level<=end;level++){
+  const occ=footprint(used,m.w,m.d,level);
+  const incomplete=m.layers[level].map((c,i)=>c&&!occ[i]?i:-1).filter(i=>i>=0);
+  const opts=options(m,level,new Set(avail.map(q=>q.k)));
+  for(let i of incomplete)opts[i].sort((a,b)=>b.at.length-a.at.length);
+  floors.push({level,occ,incomplete,opts,room:m.pieces[level].length-used.filter(p=>p.y===level).length})
+ }
  function search(){
   if(--limit<0)return false;
-  let next=null;
-  for(let i of missing)if(!occ[i]){
-   let ok=[];
-   for(const q of choices[i]){
-    if(left.get(key(q))>0&&q.at.every(i=>!occ[i]))ok.push(q);
-    if(next&&ok.length>=next.length)break
+  let next=null,target=null;
+  for(const floor of floors){
+   const {opts,occ,incomplete,room}=floor;
+   for(const i of incomplete)if(!occ[i]){
+    if(!room)return false;
+    const choices=[];
+    for(const q of opts[i]){
+     if(left.get(key(q))>0&&q.at.every(n=>!occ[n]))choices.push(q);
+     if(next&&choices.length>=next.length)break
+    }
+    if(!choices.length)return false;
+    if(!next||choices.length<next.length){next=choices;target=floor}
    }
-   if(!ok.length)return false;
-   if(!next||next.length>ok.length)next=ok
   }
   if(!next)return true;
-  if(path.length+used.length>=m.pieces[y].length)return false;
-  for(const p of next.sort((a,b)=>b.at.length-a.at.length)){
-   const k=key(p);left.set(k,left.get(k)-1);path.push(clean(p,y));p.at.forEach(i=>occ[i]=1);
+  for(const p of next){
+   const k=key(p);left.set(k,left.get(k)-1);
+   paths.push(clean(p,target.level));target.room--;p.at.forEach(i=>target.occ[i]=p.c);
    if(search())return true;
-   path.pop();p.at.forEach(i=>occ[i]='');left.set(k,left.get(k)+1)
+   paths.pop();target.room++;p.at.forEach(i=>target.occ[i]='');left.set(k,left.get(k)+1);
+   if(limit<0)return false
   }
   return false
  }
- const ok=search();return ok?path:limit<0?undefined:null
+ return search()?paths.filter(p=>p.y===y):limit<0?undefined:null
+}
+// Do not close a shared lower floor if the remaining stock provably cannot finish its partner.
+function reserve(m,arr,y,candidate){
+ if(m.mode!==5||pair(m,y)[1]===y||offPlan(m,candidate))return '';
+ const test=arr.concat(candidate),row=footprint(test,m.w,m.d,y);
+ if(!m.layers[y].every((c,i)=>c===row[i]))return '';
+ return solve(m,y+1,test,3200)===null?'上层会缺件，请换一组拼法':''
 }
 function checkDraft(m,arr,free=false){
- if(!Array.isArray(arr)||arr.length>(free?1600:m.total))return false;
- const w=free?10:m.w,d=free?10:m.d;
+ if(!Array.isArray(arr)||arr.length>(free?MAX_SIDE*MAX_SIDE*MAX_HEIGHT:m.total))return false;
+ const w=free?MAX_SIDE:m.w,d=free?MAX_SIDE:m.d;
  if(free){
   const grid=new Set();
   for(const p of arr){
-   if(!fits(p,w,d)||p.y>=16)return false;
+   if(!fits(p,w,d)||p.y>=MAX_HEIGHT)return false;
    for(const i of idx(p,w)){
     const n=p.y*w*d+i;if(grid.has(n))return false;
     grid.add(n)
@@ -891,7 +1258,7 @@ function checkDraft(m,arr,free=false){
  }
  return true
 }
-return {colors,names,dirs,shapes,label,form,cells,idx,area,key,generate,layer,footprint,visibleHeight,physical,legal,supply,offPlan,solve,checkDraft,onTop,supportsAfter,clean,fits,familyNames,family,nextFamily,emptyBook,stamp,progress}
+return {colors,names,dirs,shapes,label,form,cells,idx,area,key,generate,layer,footprint,visibleHeight,physical,legal,supply,offPlan,solve,checkDraft,onTop,supportsAfter,clean,fits,familyNames,family,nextFamily,emptyBook,stamp,progress,anchors,linked,catalog,pair,reserve,MAX_HEIGHT,MAX_SIDE}
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=B;
 
@@ -1162,6 +1529,16 @@ const View=(()=>{
    ellipse(g,x+.5,z+.51,.258,.258,tone(col,-.19));ellipse(g,x+.5,z+.45,.252,.252,tone(col,.29));
    g.globalAlpha=1
   }
+  for(const [i,j] of m.links?.[y]||[]){
+   const x=i%w+.5,z=Math.floor(i/w)+.5,u=j%w+.5,v=Math.floor(j/w)+.5;
+   g.globalAlpha=emphasis&&sel?.c!==m.layers[y][i]?0.18:1;
+   g.lineCap='round';g.beginPath();g.moveTo(x,z);g.lineTo(u,v);
+   g.lineWidth=.34;g.strokeStyle='#794016';g.stroke();
+   g.lineWidth=.18;g.strokeStyle='#ffda42';g.stroke();
+   for(const [a,b] of [[x,z],[u,v]]){
+    ellipse(g,a,b,.245,.245,'#763f16');ellipse(g,a,b,.17,.17,'#ffdf48');ellipse(g,a,b,.075,.075,'#fffce2')
+   }
+  }
   g.restore();
   if(m.mode===0)for(const p of m.pieces[y])outline(g,c,p,0,'#183d61',null);
   marker(g,c,0)
@@ -1302,29 +1679,34 @@ const icon=n=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+artIcons[n]+'</svg>
 ;
 const $=id=>document.getElementById(id),one=sel=>document.querySelector(sel);
 const clamp=Art.clamp;
-const tiers=['轻松','挑战','大师'];
-const rules=['图纸标出接缝，按层认识积木','只给每层的配色，拼法由你决定','混入备用件，限块数完成每层'];
+const tiers=['轻松','挑战','大师','宗师','传奇','巅峰'];
+const rules=['图纸标出接缝，按层认识积木','看颜色轮廓，自己决定积木怎么分','限定每层块数，识别多余零件','大块至少扣住下方两个凸点','满足双支撑，用同一块积木连住金扣','两层共用一盒积木，给上层预留零件'];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const press=(el,b)=>el.setAttribute('aria-pressed',b?'true':'false');
 const click=(id,f)=>$(id).onclick=f;
 const txt=(id,t)=>$(id).textContent=t;
 const newRun=no=>({no,arr:[],hinted:false,wrong:false});
-const KEY='ib.bricks.v4';
-function defaults(){return {version:1,diff:1,runs:tiers.map(()=>newRun(1)),solved:0,stars:0,book:B.emptyBook(),album:[],free:[],creations:[]}}
+const KEY='ib.bricks.v4.1';
+function defaults(){return {version:2,route:1,diff:1,runs:Array.from({length:12},()=>newRun(1)),archBook:B.emptyBook(1),solved:0,stars:0,book:B.emptyBook(),album:[],free:[],creations:[]}}
 let raw='',sealed=false,save=defaults();
 function readOnly(t){sealed=true;$('disk').hidden=false;txt('disk',t)}
 function isCount(i){return Number.isSafeInteger(i)&&i>=0}
 function validRecord(a,won){
- if(!a||!tiers[a.diff]||!isCount(a.no)||!a.no)return false;
- const m=B.generate(a.no,a.diff);
+ if(!a||![0,1].includes(a.route??0)||!Number.isInteger(a.diff)||!tiers[a.diff]||!isCount(a.no)||!a.no)return false;
+ const m=B.generate(a.no,a.diff,a.route??0);
  return B.checkDraft(m,a.arr)&&(B.layer(m,a.arr)===m.h)===won&&(!won||[1,2,3].includes(a.stars))
 }
 try{
  raw=localStorage.getItem(KEY)||'';
- if(raw){
-  const v=JSON.parse(raw);
-  if(v.version!==1||!Number.isInteger(v.diff)||!tiers[v.diff]||!isCount(v.solved)||!isCount(v.stars)||
-   !Array.isArray(v.runs)||v.runs.length!==3||!v.runs.every((a,diff)=>validRecord({...a,diff},false))||
+ const carry=raw||localStorage.getItem('ib.bricks.v4')||'';
+ if(carry){
+  const v=JSON.parse(carry);
+  if(v.version===1&&Array.isArray(v.runs)&&v.runs.length===3&&[0,1,2].includes(v.diff)){
+   v.route=0;v.version=2;v.archBook=B.emptyBook(1);
+   v.runs.push(...Array.from({length:9},()=>newRun(1)));
+  }
+  if(v.version!==2||![0,1].includes(v.route)||!Number.isInteger(v.diff)||!tiers[v.diff]||!isCount(v.solved)||!isCount(v.stars)||
+   !Array.isArray(v.runs)||v.runs.length!==12||!v.runs.every((a,i)=>validRecord({...a,diff:i%6,route:Math.floor(i/6)},false))||
    !B.checkDraft(null,v.free,true)||!Array.isArray(v.creations)||v.creations.length>6||
    !v.creations.every(c=>B.checkDraft(null,c,true))||
    !Array.isArray(v.album)||v.album.length>24||!v.album.every(a=>validRecord(a,true)))throw Error();
@@ -1333,6 +1715,7 @@ try{
    for(const a of v.album)B.stamp(v.book,a.no,a.stars)
   }
   if(!Array.isArray(v.book)||v.book.length!==16||!v.book.every(b=>isCount(b.n)&&isCount(b.best)&&b.best<=3))throw Error();
+  if(!Array.isArray(v.archBook)||v.archBook.length!==8||!v.archBook.every(b=>isCount(b.n)&&isCount(b.best)&&b.best<=3))throw Error();
   save=v
  }
 }catch{readOnly('无法读取存档，本次仅临时游玩，旧存档保留')}
@@ -1346,7 +1729,8 @@ function persist(){
 }
 window.addEventListener('storage',e=>{if((!e.key||e.key===KEY)&&(e.newValue||'')!==raw)readOnly('存档已在其他窗口修改，请刷新')});
 let s=null,model=null,won=null,hero=[],heroCam,previewDraw=null,noticeTimer,projection=null;
-const run=()=>save.runs[save.diff];
+const slot=()=>save.route*6+save.diff,bookNow=()=>save.route?save.archBook:save.book;
+const run=()=>save.runs[slot()];
 const station=n=>'第 '+String(n).padStart(2,'0')+' 站';
 const brief=p=>B.colors[p.c][0]+' '+B.label(p.k);
 const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
@@ -1369,12 +1753,12 @@ click('close',hidePop);
 $('pop').addEventListener('cancel',()=>previewDraw=null);
 $('pop').onclick=e=>{if(e.target===$('pop')){const r=$('pop').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)hidePop()}};
 for(const el of document.querySelectorAll('[data-i]'))el.innerHTML=icon(el.dataset.i);
-if(location.hostname!=='qiusip-spec.github.io')$('mainLink').href='https://qiusip-spec.github.io/island-beads/';
+
 function help(){
  const free=s?.free;
  modal('工坊指南',free?
- '<h3>从底板开始</h3><p>在 10 × 10 的底板上，任选 16 种颜色、10 种形状，最多搭 16 层。点底板或已有积木，积木会落在覆盖范围的最高处。横跨两座塔，就能搭桥。</p><h3>改造与收藏</h3><p>拆除时，上方每块都要保留支撑。点顶部的「作品」能存入作品架、导出图片。自由草稿只有一份，收藏后可以另起一件。</p>':
- '<h3>读图，尝试不同的拼法</h3><p>小图是这层的俯视图，橙色三角指向同一边。浅蓝格留空。轻松档会画出接缝，另两档由你自己划分积木。点图纸可以放大。</p><h3>把积木扣在一起</h3><p>选一块，点底板试放或从盒子直接拖到板上。拖动半透明积木可以微调，转向后点「安装」，也可以再点一次原处。每块至少扣住下方一个凸点。配色和范围相符就会自动升层。拼错了可以拆除或撤销。</p><h3>每站最多三颗星</h3><p>完成得一颗。没用提示、没装错颜色或位置，各多一颗。试放、看成品和改变同色拼法不扣星。大师档可能有多余零件。</p><h3>一直搭下去</h3><p>每 16 站一轮，后面会重新排列模型、改变配色和部件组合。各难度进度独立。换款会跳站，只有完工才算收藏。去作品架查看系列图鉴，每类作品各完成一次即可集齐一套。</p>');
+ '<h3>从底板开始</h3><p>在 16 × 16 的底板上，任选 16 种颜色、13 种形状，最多搭 32 层。点底板或已有积木，积木会落在覆盖范围的最高处。横跨两座塔，就能搭桥。</p><h3>改造与收藏</h3><p>拆除时，上方每块都要保留支撑。点顶部的「作品」能存入作品架、导出图片。自由草稿只有一份，收藏后可以另起一件。</p>':
+ '<h3>读图，尝试不同的拼法</h3><p>小图是这层的俯视图，橙色三角指向同一边。浅蓝格留空。轻松档会画出接缝，其余五档由你自己划分积木。点图纸可以放大。</p><h3>把积木扣在一起</h3><p>选一块，点底板试放或从盒子直接拖到板上。拖动半透明积木可以微调，转向后点「安装」，也可以再点一次原处。每块至少扣住下方一个凸点。配色和范围相符就会自动升层。拼错了可以拆除或撤销。</p><h3>每站最多三颗星</h3><p>完成得一颗。没用提示、没装错颜色或位置，各多一颗。试放、看成品和改变同色拼法不扣星。大师及以上档位有备用件，每层有块数上限。</p><h3>高阶规则逐档叠加</h3><p>宗师起，覆盖 4 格及以上的积木必须扣住下方至少两个凸点，底板不限。传奇起，图纸上的金扣两端要由同一块积木盖住。巅峰每两层共用一盒积木，点图纸切换查看相邻层，提前留好零件。最后单独一层使用自己的积木盒。撤销可以跨层，缺件时可退回下层重搭。</p><h3>一直搭下去</h3><p>海岛每 16 站、建筑每 8 站一轮，后面会重新排列模型、改变配色和部件组合。两条航线、六个难度进度独立。换款会跳站，只有完工才算收藏。去作品架查看系列图鉴，每类作品各完成一次即可集齐一套。</p>');
  $('content').insertAdjacentHTML('beforeend','<h3>调整视角</h3><p>拖动画面旋转，双指可缩放和平移。用俯视找准落点，十字按钮复位。航线里点「看成品」可以在自己的进度和目标间切换。电脑上可用方向键定位、R 转向、回车安装。</p><p>进度只保存在当前浏览器，清空网站数据会丢失进度。</p><button class="primary" id="got">知道了</button>');
  click('got',hidePop)
 }
@@ -1461,21 +1845,22 @@ function screen(edit,free=false,done=false){
 function dock(record=null){
  s=null;won=record;screen(false,false,!!record);
  const d=save.diff,r=run();
- model=B.generate(r.no,d);
+ model=B.generate(r.no,d,save.route);
  if(record){
-  const m=B.generate(record.no,record.diff);
+  const m=B.generate(record.no,record.diff,record.route??0);
   hero=record.arr;
   $('award').innerHTML=[0,1,2].map(i=>icon('star').replace('<svg ','<svg class="'+(i<record.stars?'':'dim')+'" ')).join('');
   txt('finishLine',m.title+' · '+hero.length+' 块 · '+tiers[d]);
   txt('remarks',record.stars===3?'独立搭建，配色全对！':'下次试试'+[record.hinted?'不看提示':'',record.wrong?'一次对准配色':''].filter(Boolean).join('、')+'，拿满三颗星。');
-  const book=B.progress(save.book);
-  txt('stampLine',record.newSet?'集齐第 '+book.sets+' 套图鉴！':'系列图鉴 · 第 '+(book.sets+1)+' 套 · '+book.have+' / 16');
+  const book=B.progress(bookNow());
+  txt('stampLine',record.newSet?'集齐第 '+book.sets+' 套图鉴！':'系列图鉴 · 第 '+(book.sets+1)+' 套 · '+book.have+' / '+bookNow().length);
   $('advance').innerHTML=icon('play')+'下一站 · '+model.title
  }else{
   hero=model.pieces.flat();
   txt('serial',station(r.no));txt('name',model.title);
-  $('numbers').innerHTML=icon('block')+'<b>'+(d===2?'≤ ':'')+model.total+' 块</b>'+icon('layers')+'<b>'+model.h+' 层</b>';
+  $('numbers').innerHTML=icon('block')+'<b>'+(d>=2?'≤ ':'')+model.total+' 块</b>'+icon('layers')+'<b>'+model.h+' 层</b>';
   [...$('tiers').children].forEach((el,i)=>press(el,i===d));
+  press($('ocean'),save.route===0);press($('buildings'),save.route===1);
   txt('rule',rules[d]);$('trail').hidden=!r.arr.length;
   one('#trail>div div').style.width=r.arr.length/model.total*100+'%';
   one('#trail small').textContent='已搭 '+r.arr.length+' 块';
@@ -1485,9 +1870,14 @@ function dock(record=null){
  }
  heroCam=displayCam();press($('split'),false);one('#split span').textContent='拆开看';drawHero()
 }
+for(const [index,id] of ['ocean','buildings'].entries())click(id,()=>{
+ if(save.route!==index){save.route=index;persist();dock()}
+});
 tiers.forEach((name,i)=>{
  const b=document.createElement('button');
- b.innerHTML='<i>'+[6,10,15].map((h,j)=>'<b style="height:'+h+'px;opacity:'+(i>=j?1:.22)+'"></b>').join('')+'</i>'+name;
+ b.innerHTML='<i aria-hidden="true">'+(i+1)+'</i>'+name;
+ b.setAttribute('aria-label',name+'，第 '+(i+1)+' 档');
+ b.title=rules[i];
  b.onclick=()=>{if(save.diff!==i){save.diff=i;persist();dock()}};
  $('tiers').append(b)
 });
@@ -1505,22 +1895,22 @@ function swap(offset=1){
  modal('选一站出发','<p>向前跳站不会获得星星。每一站都能继续往下搭。</p><div class="list" id="choices"></div><div class="pair"><button class="plain" id="before">前一页</button><button class="plain" id="after">再看六款</button></div>',true);
  $('before').disabled=offset<=1;click('before',()=>swap(offset-6));click('after',()=>swap(offset+6));
  const items=Array.from({length:6},(_,i)=>{
-  const m=B.generate(run().no+i+offset,save.diff);
+  const m=B.generate(run().no+i+offset,save.diff,save.route);
   return {no:m.no,name:m.title,arr:m.pieces.flat(),line:station(m.no)+' · '+m.total+' 块'}
  });
  tiles($('choices'),items,item=>{
-  const change=()=>{save.runs[save.diff]=newRun(item.no);persist();dock()};
+  const change=()=>{save.runs[slot()]=newRun(item.no);persist();dock()};
   if(run().arr.length)ask('换成'+item.name+'？','当前难度未完成的 '+run().arr.length+' 块将被替换。其他难度和收藏不受影响。','换款',change);
   else change()
  })
 }
 click('swap',()=>swap());
 function journal(){
- const r=run(),{sets,have}=B.progress(save.book);
- modal('系列图鉴 · 第 '+(sets+1)+' 套','<p>已集 '+have+' / 16 类 · 完整收集 '+sets+' 套</p><p>每类各完成一次就能集齐一套。重复完成会累计到下一套。点模型可查看最近的同系列关卡，跳站不盖章。</p><button class="plain" id="toShelf">'+icon('back')+'作品架</button><div class="list" id="logGrid"></div>',true);
+ const r=run(),{sets,have}=B.progress(bookNow());
+ modal('系列图鉴 · 第 '+(sets+1)+' 套','<p>已集 '+have+' / '+bookNow().length+' 类 · 完整收集 '+sets+' 套</p><p>每类各完成一次就能集齐一套。重复完成会累计到下一套。点模型可查看最近的同系列关卡，跳站不盖章。</p><button class="plain" id="toShelf">'+icon('back')+'作品架</button><div class="list" id="logGrid"></div>',true);
  click('toShelf',album);
- const items=B.familyNames.map((name,i)=>{
-  const no=B.nextFamily(r.no,i),m=B.generate(no,save.diff),b=save.book[i];
+ const items=B.catalog(save.route).map((name,i)=>{
+  const no=B.nextFamily(r.no,i,save.route),m=B.generate(no,save.diff,save.route),b=bookNow()[i];
   return {name,arr:m.pieces.flat(),no,title:m.title,line:b.n?stars(b.best)+' · '+b.n+' 件':'待收集',filled:b.n>sets}
  });
  tiles($('logGrid'),items,item=>{
@@ -1528,23 +1918,23 @@ function journal(){
   const message='前往'+tiers[save.diff]+'航线'+station(item.no)+'「'+item.title+'」。'+(r.arr.length?'会替换当前未完成的 '+r.arr.length+' 块，其他难度不受影响。':'中间跳过的关卡不会计入图鉴。');
   modal(item.title,'<canvas id="nextArt"></canvas><p>'+message+'</p><div class="pair"><button class="plain" id="keep">回图鉴</button><button class="primary" id="chooseStation">前往搭建</button></div>');
   const cv=$('nextArt');previewDraw=()=>{if(View.fit(cv))Art.display(cv,item.arr,{pad:.92})};previewDraw();
-  click('keep',journal);click('chooseStation',()=>{save.runs[save.diff]=newRun(item.no);persist();edit(false)})
+  click('keep',journal);click('chooseStation',()=>{save.runs[slot()]=newRun(item.no);persist();edit(false)})
  });
  [...$('logGrid').children].forEach((el,i)=>el.classList.toggle('collected',items[i].filled))
 }
 function album(){
- const {sets,have}=B.progress(save.book);
+ const {sets,have}=B.progress(bookNow());
 
  const empty=!save.creations.length&&!save.album.length;
  modal('作品架 · '+save.solved+' 件完工','<p>累计 '+save.stars+' 颗星 · 最近 24 件航线作品与 6 件自由作品</p>'+
-  '<button class="plain" id="journal">'+icon('trophy')+'系列图鉴 · 第 '+(sets+1)+' 套 · '+have+'/16</button>'+
+  '<button class="plain" id="journal">'+icon('trophy')+'系列图鉴 · 第 '+(sets+1)+' 套 · '+have+'/'+bookNow().length+'</button>'+
   (empty?'<p>搭完一站就会自动收藏。在自由搭建里，也可以点「作品」收藏自己的设计。</p>':'')+
   (save.creations.length?'<h3>自由作品</h3><div class="list" id="freeList"></div>':'')+
   (save.album.length?'<h3>无限航线</h3><div class="list" id="wonList"></div>':'')+
   '<button class="primary" style="margin-top:20px" id="leaveAlbum">回工坊</button>',true);
  click('leaveAlbum',hidePop);click('journal',journal);
  if(save.creations.length)tiles($('freeList'),save.creations.map((arr,i)=>({name:'自由作品 '+(save.creations.length-i),line:arr.length+' 块',arr})),v=>preview(v.arr,v.name,'creation'));
- if(save.album.length)tiles($('wonList'),save.album.map(v=>({name:B.generate(v.no,v.diff).title,line:stars(v.stars)+' '+tiers[v.diff]+' '+v.no,arr:v.arr})),v=>preview(v.arr,v.name,'album'))
+ if(save.album.length)tiles($('wonList'),save.album.map(v=>({name:B.generate(v.no,v.diff,v.route??0).title,line:stars(v.stars)+' '+tiers[v.diff]+' '+v.no,arr:v.arr})),v=>preview(v.arr,v.name,'album'))
 }
 click('album',album);
 function imageCard(arr,name,cam){
@@ -1554,7 +1944,7 @@ function imageCard(arr,name,cam){
 }
 function remake(arr,recenter){
  const begin=()=>{
-  const lim=(axis,n)=>Math.floor((10-Math.max(...arr.map(p=>p[axis]+B.form(p.k,p.r)[n]))+Math.min(...arr.map(p=>p[axis])))/2)-Math.min(...arr.map(p=>p[axis]));
+  const lim=(axis,n)=>Math.floor((B.MAX_SIDE-Math.max(...arr.map(p=>p[axis]+B.form(p.k,p.r)[n]))+Math.min(...arr.map(p=>p[axis])))/2)-Math.min(...arr.map(p=>p[axis]));
   const dx=recenter?lim('x','w'):0,dz=recenter?lim('z','d'):0;
   save.free=arr.map(p=>({...p,x:p.x+dx,z:p.z+dz}));persist();edit(true)
  };
@@ -1601,7 +1991,7 @@ function preview(arr,name,mode){
 }
 click('modelPreview',()=>s.free?preview(s.arr,'我的积木岛','free'):preview(s.m.pieces.flat(),s.m.title,'target'));
 click('rework',()=>remake(won.arr,true));
-click('download',()=>imageCard(won.arr,B.generate(won.no,won.diff).title,heroCam));
+click('download',()=>imageCard(won.arr,B.generate(won.no,won.diff,won.route??0).title,heroCam));
 click('advance',()=>edit(false));
 click('creative',()=>edit(true));
 click('play',()=>edit(false));
@@ -1611,9 +2001,23 @@ function plan(){
  if(View.fit($('plan')))View.guide($('plan'),s.m,s.y,s.cam,s.sel)
 }
 click('drawing',()=>{
- let only=false;
- modal('第 '+(s.y+1)+' 层图纸','<canvas id="bigPlan"></canvas><small class="tiny">三角标记与底板同向，淡蓝色方格留空。</small><div class="pair"><button class="plain" id="isolate">只看当前色</button><button class="primary" id="resume">继续搭建</button></div>');
- previewDraw=()=>{if(View.fit($('bigPlan')))View.guide($('bigPlan'),s.m,s.y,s.cam,s.sel,only)};
+ let only=false,y=s.y;
+ const m=s.m,[lo,hi]=B.pair(m,y);
+ modal('分层图纸',(lo===hi?'':'<div class="planTabs"><button id="planLo"></button><button id="planHi"></button></div>')+
+  '<canvas id="bigPlan"></canvas><small class="tiny" id="planInfo"></small><div class="pair"><button class="plain" id="isolate">只看当前色</button><button class="primary" id="resume">继续搭建</button></div>');
+ if(lo!==hi){
+  for(const [id,index] of [['planLo',lo],['planHi',hi]]){
+   txt(id,'第 '+(index+1)+' 层'+(index===s.y?' · 当前':''));
+   click(id,()=>{y=index;previewDraw()})
+  }
+ }
+ previewDraw=()=>{
+  if(lo!==hi){press($('planLo'),lo===y);press($('planHi'),hi===y)}
+  txt('dialogTitle','第 '+(y+1)+' 层 · 最多 '+m.pieces[y].length+' 块');
+  const links=m.links?.[y]?.length||0;
+  txt('planInfo',(lo===hi?'':'两层共用积木盒。')+(links?links+' 组金扣须各用一块连住。':'')+(m.mode>=3&&y?'大块要有两个支点。':'')+'浅蓝格留空。');
+  if(View.fit($('bigPlan')))View.guide($('bigPlan'),m,y,s.cam,s.sel,only)
+ };
  $('isolate').disabled=!s.sel;
  click('isolate',()=>{only=!only;txt('isolate',only?'看全部颜色':'只看当前色');previewDraw()});
  click('resume',hidePop);previewDraw()
@@ -1636,16 +2040,16 @@ function sync(){
 }
 function edit(free){
  screen(true,free);
- const m=free?null:B.generate(run().no,save.diff);
- s={m,free,w:m?.w||10,d:m?.d||10,arr:free?save.free:run().arr,cam:workCam(),y:0,history:[],color:'red',remove:false,sel:null,ghost:null,hint:null,accent:null,anim:null,error:'',anchor:null};
+ const m=free?null:B.generate(run().no,save.diff,save.route);
+ s={m,free,w:m?.w||B.MAX_SIDE,d:m?.d||B.MAX_SIDE,arr:free?save.free:run().arr,cam:workCam(),y:0,history:[],color:'red',remove:false,sel:null,ghost:null,hint:null,accent:null,anim:null,error:'',anchor:null};
  $('drawing').hidden=$('meter').hidden=free;$('palette').hidden=!free;
  txt('modelName',free?'自由搭建':m.title);
  one('#modelPreview span').textContent=free?'作品':'看成品';
  $('modelPreview').setAttribute('aria-label',free?'作品与收藏':'查看成品');
  const resetName=free?'清空':'重拼本层';one('#reset span').textContent=resetName;$('reset').setAttribute('aria-label',resetName);
- if(free)palette();refresh(true);
+ if(free){txt('stockName','积木盒');palette()}refresh(true);
  if(free&&!s.arr.length)say('选颜色和积木，点底板开始搭建');
- else if(!s.arr.length)say('看本层图纸，选积木，点底板试放')
+ else if(!s.arr.length)say(m.mode===5?'点开图纸看两层，金扣要用同一块连住':m.mode===4?'金扣两端必须由同一块积木盖住':'看本层图纸，选积木，点底板试放')
 }
 function palette(){
  $('palette').replaceChildren();
@@ -1689,11 +2093,15 @@ function refresh(begin=false){
   txt('quota',parts+' / '+limit+' 块');
   $('hint').title=run().hinted?'再看一步':'本关首次提示占用一颗星';
   $('hint').innerHTML=icon('bulb')+'提示'+(run().hinted?'':'<small>−★</small>');
-  txt('goal',['照接缝搭','拼出配色','限 '+limit+' 块'][save.diff]);
+  const [lo,hi]=B.pair(m,y),gold=m.links?.[y]?.length||0;
+  txt('stockName',lo===hi?'积木盒':'共用盒 '+(lo+1)+'–'+(hi+1));
+  txt('goal',m.mode<3?['照接缝搭','拼出配色','限 '+limit+' 块'][save.diff]:gold?'连金扣 × '+gold:y?'大块双支撑':'先搭底座');
+  $('drawing').setAttribute('aria-label',lo===hi?'放大本层图纸':'放大两层图纸');
+
   $('bars').innerHTML=m.layers.map((_,j)=>'<i class="'+(j<y?'ok':j===y?'now':'')+'"></i>').join('');
   if(!parts)s.remove=false
  }else{
-  txt('kind','10×10 · '+s.arr.length+'块 · '+B.visibleHeight(s.arr)+'/16层');
+  txt('kind','16×16 · '+s.arr.length+'块 · '+B.visibleHeight(s.arr)+'/32层');
   if(!s.arr.length)s.remove=false
  }
  if(!s.sel)s.remove=true;
@@ -1748,7 +2156,7 @@ function locate(x,z){
  if(!s.sel||s.remove)return;
  const q=s.sel,shape=B.form(q.k,q.r);
  const p={...q,x:clamp(x-Math.floor((shape.w-1)/2),0,Math.max(0,s.w-shape.w)),z:clamp(z-Math.floor((shape.d-1)/2),0,Math.max(0,s.d-shape.d)),y:s.y};
- if(s.free)p.y=B.onTop(p,s.arr,10);
+ if(s.free)p.y=B.onTop(p,s.arr,B.MAX_SIDE);
  s.ghost=p;s.anchor=[x,z];s.error=B.legal(s.m,s.arr,s.y,p);
  if(s.error)say(s.error,'bad');
  else say((s.free?'第 '+(p.y+1)+' 层 · ':'')+'拖积木微调，再点「安装」','good');
@@ -1772,6 +2180,10 @@ function drop(p){
 }
 function place(){
  if(!s?.ghost||s.remove||B.legal(s.m,s.arr,s.y,s.ghost))return;
+ if(!s.free){
+  const warning=B.reserve(s.m,s.arr,s.y,s.ghost);
+  if(warning)return say(warning,'bad')
+ }
  const p=s.ghost,layer=s.y;
  record();s.arr=s.arr.concat(p);
  if(!s.free&&B.offPlan(s.m,p))run().wrong=true;
@@ -1826,18 +2238,18 @@ click('hint',()=>{
   const here=s.arr.filter(p=>p.y===s.y);
   s.accent=here.find(p=>B.offPlan(s.m,p))||here[here.length-1];
   s.remove=!!s.accent;
-  say(list===undefined?'暂未找到拼法，可以撤销再试':'试着拆掉红框积木，换一种拼法','bad')
+  say(!s.accent?'可撤销回下层，给本层留件':list===undefined?'暂未找到拼法，可以撤销再试':'试着拆掉红框积木，换一种拼法','bad')
  }
  tray();draw()
 });
 function finishRun(){
- const r=run(),rec={...r,arr:s.arr.slice(),diff:save.diff,stars:1+Number(!r.hinted)+Number(!r.wrong)};
- const prev=B.progress(save.book).sets;
- B.stamp(save.book,rec.no,rec.stars);
- rec.newSet=B.progress(save.book).sets>prev;
+ const r=run(),rec={...r,arr:s.arr.slice(),diff:save.diff,route:save.route,stars:1+Number(!r.hinted)+Number(!r.wrong)};
+ const prev=B.progress(bookNow()).sets;
+ B.stamp(bookNow(),rec.no,rec.stars);
+ rec.newSet=B.progress(bookNow()).sets>prev;
  save.stars+=rec.stars;save.solved++;
  save.album.unshift(rec);if(save.album.length>24)save.album.pop();
- save.runs[save.diff]=newRun(r.no+1);persist();dock(rec);celebrate()
+ save.runs[slot()]=newRun(r.no+1);persist();dock(rec);celebrate()
 }
 function pointAt(clientX,clientY,removing){
  const cv=$('board'),r=cv.getBoundingClientRect();
