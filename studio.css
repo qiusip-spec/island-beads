@@ -1730,3 +1730,232 @@ body:has(#drawer31:not([hidden])) #sceneHouse[data-remote]{visibility:hidden}
  #harbor.immersive .vWrap{padding-top:4px;gap:9px}
  #harbor .vWrap .vTop,.vWrap .vTop .raised,#harbor .vTop #studioBack{min-height:32px;height:32px}
 }
+
+/* One workspace for hand-placed beads. The shared tokens also cross the
+   scene shadow boundary. Keep non-bead puzzles and 3D on their own layouts. */
+:root{
+ --bench-paper:#fffefa;--bench-sea:#006e62;--bench-ink:#123d4e;--bench-dim:#496674;
+ --bench-line:#d0dfd9;--bench-soft:#e5f3ed;--bench-dark:#075e55;
+ --bench-bg:radial-gradient(ellipse at 3% 95%,#d8efe7,transparent 50%),linear-gradient(140deg,#faf9f3,#f7fbf8 65%,#f6f5ee);
+ --bench-board:#f3f4eb;--bench-edge:inset 0 2px 6px #23473723;
+ --bench-depth:0 4px 0 #dfe2d5,0 15px 30px -10px #14364725;
+ --bench-key:0 2px 0 #174c5010;--bench-font:ui-rounded,'Avenir Next','PingFang SC','Microsoft YaHei','Noto Sans CJK SC',system-ui,sans-serif
+}
+.station.tiles :is(.deskTitle,.benchMenu),body.show8 main .station.handTable:not(.tiles){display:none!important}
+body:not(.inHarbor,.withScenes):is(.show8,:has(.station:not(.tiles))){
+ background:var(--bench-bg);color:var(--bench-ink);font-family:var(--bench-font);--nav:0px
+}
+body:not(.inHarbor,.withScenes):is(.show8,:has(.station:not(.tiles)))>header,
+body:not(.inHarbor,.withScenes):is(.show8,:has(.station:not(.tiles)))>#sea{display:none}
+body.show8:not(.inHarbor,.withScenes)>header:has(#cache8:not([hidden])){display:block;position:static;padding:0;height:auto;width:100%}
+body.show8>header:has(#cache8:not([hidden])) nav{display:none}
+body.show8 header #cache8{width:100%;border-radius:0}
+body:not(.inHarbor,.withScenes):is(.show8,:has(.station:not(.tiles)))>main{
+ display:flex;flex-direction:column;align-items:center;width:100%;padding:8px max(14px,env(safe-area-inset-right)) 13px max(14px,env(safe-area-inset-left));
+ min-height:calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin:0
+}
+body main .handTable:is(#workshop,.station:not(.tiles)){
+ --reserve:385px;--gap:clamp(8px,1.1svh,12px);--face:min(100%,max(247px,calc(100svh - var(--reserve) - env(safe-area-inset-top) - env(safe-area-inset-bottom))));
+ display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:var(--gap);width:min(100%,530px);margin:0 auto;
+ min-height:calc(100svh - 21px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ position:relative;container-type:inline-size;color:var(--bench-ink)
+}
+body main #workshop.handTable.double8,body main .handTable:is(#workshop,.station:not(.tiles)):has(.openSheet){--reserve:425px}
+body main #workshop.handTable.mosaic11{--reserve:328px}
+body main #workshop.handTable.mosaic11.double8{--reserve:376px}
+body main .handTable:is(#workshop,.station:not(.tiles)):has(:is(#lensNav,#area8,#bands8):not([hidden])){--reserve:432px}
+body main .handTable:is(#workshop,.station:not(.tiles)):has(#area8:not([hidden])):has(#bands8:not([hidden])){--reserve:476px}
+body main .station.handTable:not(.tiles) #beadDesk,.handTable :is(.beadPaper,.art8),#beadDesk #paintTray{display:contents}
+body .handTable:is(#workshop,.station:not(.tiles)) :is(.t8nav,.dock){
+ display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;position:static;width:100%;height:auto;max-width:none;
+ margin:0 0 4px;min-height:40px;grid-area:top;order:0
+}
+body .station.handTable:not(.tiles) .dock>button:not(#world8){display:none}
+.handTable .deskTitle,.handTable #mHeader{font-size:16px;line-height:1.22;text-align:center;color:var(--bench-ink);font-weight:800;grid-column:2;grid-row:1;max-width:41cqw}
+#workshop.mosaic11 .deskTitle{display:none}
+#workshop.mosaic11 #mHeader{font-size:15px;letter-spacing:0;color:var(--bench-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#workshop.mosaic11 #mHeader small{font-size:11px;color:var(--bench-dim);letter-spacing:0}
+.handTable .benchMenu{grid-column:3;grid-row:1;display:flex;align-items:center;justify-content:flex-end;gap:7px}
+body .handTable:is(#workshop,.station:not(.tiles)) :is(.benchMenu button,#world8,#return8){
+ height:40px;width:40px;flex:none;min-width:0;border:1px solid var(--bench-line);background:var(--bench-paper);box-shadow:var(--bench-key);border-radius:30px;
+ color:var(--bench-ink);font:750 14px/1.1 var(--bench-font);display:inline-flex;padding:0;gap:6px
+}
+body .handTable:is(#workshop,.station:not(.tiles)) :is(#world8,#return8){width:auto;grid-column:1;grid-row:1;justify-self:start;padding:0 14px}
+body .handTable .benchMenu svg,body .handTable:not(.tiles) .dock :is(#world8,.benchMenu) svg{width:20px;height:20px;display:block}
+.handTable :is(#return8,#undo,#undo8,#erase,#erase8,#layer8,#paperLayer,#zoomDesk,#zoom8,#check8)::before{
+ content:'';flex:none;width:18px;height:18px;background:currentColor;mask:var(--mark) center/contain no-repeat;-webkit-mask:var(--mark) center/contain no-repeat
+}
+.boardMenu{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 0}
+.boardMenu button{padding:13px 6px;line-height:1.3;font-size:14px;min-height:54px;background:var(--bench-soft);border-radius:14px;color:var(--bench-dark);gap:9px}
+.boardMenu svg{width:20px;height:20px}
+.handTable #beadDesk .workHead,.handTable#workshop .heading8{
+ display:flex;align-items:center;gap:8px;margin:0;min-height:70px;height:auto;padding:0;order:1;grid-area:title
+}
+.handTable .paperSize{font:800 12px/1.25 var(--bench-font);color:var(--bench-sea);letter-spacing:.6px}
+.handTable :is(.nameRow,.line8){display:block}
+body .handTable:is(#workshop,.station) :is(#name,#name8){
+ font:850 clamp(21px,5.9cqw,29px)/1.2 var(--bench-font);margin:3px 0 4px;letter-spacing:0;white-space:normal;overflow-wrap:anywhere;
+ color:var(--bench-ink);text-align:left
+}
+.handTable:is(#workshop,.station) :is(#score,#count8){display:block;color:var(--bench-dim);font:700 14px/1.25 var(--bench-font);text-align:left}
+.handTable :is(#meter,#track8){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0}
+.handTable :is(#peek,#info8,#back8){order:2;min-height:42px;height:auto;width:auto;min-width:0;padding:0 13px;border:0;border-radius:14px;
+ color:var(--bench-dark);font:750 14px/1.15 var(--bench-font);background:var(--bench-soft);box-shadow:var(--bench-key);gap:6px}
+.handTable #back8{order:1;background:var(--bench-paper);border:1px solid var(--bench-line);color:var(--bench-ink)}
+.handTable :is(#peek,#info8) svg{width:18px;height:18px;position:static;background:none;padding:0;border:0;color:inherit}
+.handTable #peek canvas,.handTable .openSheet #peek span:first-of-type,
+.handTable #beadDesk:not(.openSheet) #peek span:last-of-type,.handTable #toBlock,#workshop:not(.mosaic11) #sample8{display:none}
+#workshop.mosaic11 #sample8{width:45px;height:45px;order:0;flex:none;border:0;background:white;border-radius:10px;padding:4px;box-shadow:var(--bench-key)}
+#workshop.mosaic11 #sample8 canvas{width:100%;height:auto;border-radius:4px}
+.handTable:is(#workshop,.station) :is(.ways,.t8switch,#place5,.phaseTabs,#lensNav){
+ width:100%;position:static;inset:auto;flex:none;display:flex;align-items:stretch;gap:4px;background:#e5efea;
+ box-shadow:none;padding:3px;border:0;border-radius:14px;margin:0;order:2;grid-area:modes
+}
+#workshop.handTable.mosaic11 .t8switch{display:none!important}
+.handTable:is(#workshop,.station) :is(.ways,.t8switch,#place5,.phaseTabs,#lensNav) button{
+ flex:1;min-width:0;font:740 clamp(13px,3.8cqw,15px)/1.15 var(--bench-font);padding:3px;min-height:35px;height:auto;
+ border-radius:11px;color:var(--bench-dim);background:none;box-shadow:none;white-space:normal;gap:4px;overflow-wrap:anywhere
+}
+.handTable:is(#workshop,.station) :is(.ways,.t8switch,#place5,.phaseTabs,#lensNav) [aria-pressed=true]{
+ color:var(--bench-dark);background:white;box-shadow:0 2px 5px #173d4412
+}
+.handTable:is(#workshop,.station) :is(#beadDesk .ways,.t8switch) [aria-pressed=true]{background:var(--bench-dark);color:white}
+.handTable:is(#workshop,.station) :is(#place5,#phaseTabs){order:3;grid-area:control}
+.handTable:is(#workshop,.station) :is(#bands8,#lensNav){order:4;grid-area:phase}
+.handTable#workshop #area8{order:5;grid-area:lens}
+.handTable:is(#workshop,.station) #place5{padding:0;background:none;gap:7px}
+.handTable#workshop #place5 button{border:1px solid var(--bench-line);color:var(--bench-ink);background:var(--bench-paper);min-height:37px}
+.handTable#workshop #place5 [aria-pressed=true],.handTable#workshop #place5 #peek5.holding{color:var(--bench-dark);background:#d6eee5;border-color:#9bcec0}
+.handTable#workshop #place5 #peek5{flex:1.55;gap:6px}
+.handTable#workshop #place5 #peek5:before{width:16px;height:10px}
+.handTable .phaseTabs button:before{background:#92b9ae;width:6px;height:6px}
+.handTable .phaseTabs .ready:before{background:none;width:auto;height:auto}
+body .handTable:is(#workshop,.station) :is(#mat8,#pegMat){
+ width:var(--face);padding:8px;max-width:100%;background:var(--bench-paper);align-self:center;justify-self:center;grid-area:board;order:6;
+ border-radius:19px;border:1px solid var(--bench-line);box-shadow:var(--bench-depth);position:relative;margin:0
+}
+body .handTable:is(#workshop,.station) :is(#mat8,#pegMat) canvas{width:100%;display:block;border-radius:12px;box-shadow:var(--bench-edge);background:var(--bench-board);aspect-ratio:1;height:auto}
+body .handTable#workshop #mat8 #ref5{inset:8px;width:calc(100% - 16px)}
+body .handTable:is(#workshop,.station) :is(#deskInfo,#tip8){
+ order:7;grid-area:status;color:var(--bench-dim);margin:3px 0 0;padding:0;min-height:20px;font:600 14px/1.35 var(--bench-font);
+ box-shadow:none;background:none;border-radius:0;text-align:center;width:100%;position:static;transform:none
+}
+body .handTable:is(#workshop,.station) :is(#deskInfo.problem,#tip8.alert8){color:#a43d21}
+.handTable #deskInfo svg{display:none}
+body .handTable:is(#workshop,.station) :is(#colors,#ink8){
+ display:grid;grid-template-columns:repeat(var(--cols,var(--cols8)),minmax(0,1fr));align-items:center;position:static;
+ width:100%;padding:8px;gap:6px 4px;margin:0;border-radius:18px;background:white;box-shadow:var(--bench-key);border:1px solid var(--bench-line);
+ grid-area:box;order:8;flex:none
+}
+body .handTable:is(#workshop,.station) :is(#ink8,#colors) .tint{
+ display:flex;position:relative;justify-content:center;flex-direction:column;gap:0;background:none;box-shadow:none;border:0;width:100%;
+ flex:none;min-height:44px;padding:1px 2px;min-width:0;border-radius:12px;transition:background .15s
+}
+body .handTable:is(#workshop,.station) :is(#ink8,#colors) .tint[aria-pressed=true]{color:var(--bench-dark);background:var(--bench-soft);box-shadow:inset 0 0 0 2px var(--bench-sea)}
+body .handTable:is(#workshop,.station) :is(#ink8,#colors) .tint canvas{display:block;width:min(86%,43px);height:auto}
+.handTable :is(#ink8,#colors) .tint span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+body .handTable:is(#workshop,.station) :is(#deskTools,#act8){
+ order:9;grid-area:tools;position:static;width:100%;display:flex;align-items:stretch;height:auto;min-height:0;gap:7px;margin:2px 0 0
+}
+body .handTable:is(#workshop,.station) :is(#deskTools,#act8) button{
+ min-height:45px;height:auto;flex:1;min-width:0;border-radius:14px;padding:5px 1px;gap:4px;white-space:normal;
+ background:var(--bench-paper);color:var(--bench-ink);font:750 14px/1.2 var(--bench-font);border:1px solid var(--bench-line);box-shadow:var(--bench-key)
+}
+body .handTable:is(#workshop,.station) :is(#deskTools,#act8) button[aria-pressed=true],
+body .handTable:is(#workshop,.station) :is(#deskTools,#act8) :is(.isDone,#hint:enabled:last-child:not([aria-pressed])):not(#beadDesk.blankSheet *){
+ background:var(--bench-dark);border-color:transparent;color:white
+}
+.handTable :is(#act8,#deskTools) svg{display:none}
+.handTable #deskTools #hint svg{display:block;width:18px;height:18px}
+.handTable button:focus-visible{outline:3px solid #bf7024;outline-offset:2px}
+@media(max-width:450px){
+ body .handTable:is(#workshop,.station) :is(#act8,#deskTools) button{flex-direction:column;gap:4px;font-size:13px;min-height:50px}
+}
+@media(max-width:360px){
+ .handTable .benchMenu{gap:4px}
+ body .handTable:is(#workshop,.station:not(.tiles)) :is(.benchMenu button,#world8,#return8){height:36px;width:36px;flex:none}
+ body .handTable:is(#workshop,.station:not(.tiles)) :is(#return8,#world8){width:auto;padding:0 10px}
+ .handTable:is(#workshop,.station) :is(#peek,#info8,#back8){padding:0 8px}
+ .handTable .deskTitle,#workshop.mosaic11 #mHeader{font-size:14px}
+}
+@media(max-height:740px){
+ body main .handTable:is(#workshop,.station:not(.tiles)){--gap:5px}
+ .handTable:is(#workshop,.station) :is(.ways,.t8switch,#place5,.phaseTabs,#lensNav) button{min-height:30px}
+ .handTable #beadDesk .workHead,.handTable#workshop .heading8{min-height:60px}
+ body .handTable:is(#workshop,.station) :is(#ink8,#colors) .tint{min-height:35px}
+ body .handTable:is(#workshop,.station) :is(#ink8,#colors) .tint canvas{width:min(84%,32px)}
+}
+@media(min-width:851px),(min-width:600px) and (max-height:600px){
+ body main .handTable:is(#workshop,.station:not(.tiles)){
+  display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);grid-template-rows:auto 1fr auto auto auto auto auto auto auto auto 1fr;
+  grid-template-areas:"top top" "board ." "board title" "board modes" "board control" "board phase" "board lens" "board status" "board box" "board tools" "board .";
+  width:min(100%,1050px);column-gap:clamp(24px,4vw,64px);row-gap:0;--face:min(100%,max(228px,calc(100svh - 100px)))
+ }
+ body .handTable:is(#workshop,.station) :is(.ways,.t8switch,#place5,.phaseTabs,#lensNav,#deskInfo,#tip8,#deskTools,#act8){margin:10px 0 0}
+ body .handTable:is(#workshop,.station) :is(#colors,#ink8){margin-top:10px}
+ body .handTable:is(#workshop,.station:not(.tiles)) :is(.t8nav,.dock){margin-bottom:24px}
+}
+@media(min-width:600px) and (max-height:600px){
+ body main .handTable:is(#workshop,.station:not(.tiles)){grid-template-columns:1fr 1fr;--face:min(100%,max(230px,calc(100svh - 76px)))}
+ body .handTable:is(#workshop,.station:not(.tiles)) :is(.t8nav,.dock){min-height:34px;margin:0 0 7px}
+ body .handTable:is(#workshop,.station) :is(.ways,.t8switch,#place5,.phaseTabs,#lensNav,#deskInfo,#tip8,#deskTools,#act8,#colors,#ink8){margin:5px 0 0}
+ .handTable:is(#workshop,.station) :is(#place5,.phaseTabs,.ways,.t8switch,#lensNav) button,.handTable#workshop #place5 button{font-size:13px;min-height:27px}
+ body .handTable:is(#workshop,.station) :is(#deskTools,#act8) button{min-height:36px;font-size:13px}
+ body .handTable:is(#workshop,.station) :is(#name,#name8){font-size:19px}
+ .handTable #beadDesk .workHead,.handTable#workshop .heading8{min-height:0}
+ body .handTable:is(#workshop,.station) :is(#ink8,#colors) .tint{min-height:29px}
+ body .handTable:is(#workshop,.station) :is(#ink8,#colors) .tint canvas{width:min(78%,27px)}
+ body .handTable:is(#workshop,.station) :is(#colors,#ink8){padding:5px;row-gap:2px}
+}
+/* Keep the navigation fixed in the same row when switching boards. */
+@media(max-width:850px) and (min-height:601px),(max-width:599px){
+ body .handTable:is(#workshop,.station:not(.tiles)) :is(.t8nav,.dock),
+ body .handTable:is(#workshop,.station) :is(#deskTools,#act8){margin-bottom:auto}
+}
+@container (max-width:370px){
+ /* The neighbouring zone button opens the same panel. */
+ #workshop.mosaic11 #sample8{display:none}
+ .handTable#workshop .heading8{gap:6px}
+ body .handTable:is(#workshop,.station) :is(#name,#name8){font-size:19px}
+ .handTable:is(#workshop,.station) :is(#peek,#info8,#back8){padding-inline:9px}
+}
+@container (max-width:318px){
+ body .handTable:is(#workshop,.station) :is(#name,#name8){font-size:18px}
+ .handTable .paperSize{letter-spacing:0}
+ .handTable #back8{font-size:13px}
+}
+@media(max-height:700px) and (max-width:599px){
+ body main .handTable:is(#workshop,.station:not(.tiles)){--gap:4px;--face:min(100%,max(240px,calc(100svh - var(--reserve) - env(safe-area-inset-top) - env(safe-area-inset-bottom))))}
+ body main #workshop.handTable.mosaic11.double8{--reserve:399px}
+}
+#dialog.benchDialog{
+ background:var(--bench-paper);color:var(--bench-ink);border:1px solid var(--bench-line);
+ border-radius:24px;box-shadow:0 20px 58px #112e3840;font-family:var(--bench-font);
+ --ink:var(--bench-ink);--teal:var(--bench-sea);padding:18px
+}
+#dialog.benchDialog::backdrop{background:#1537375e}
+#dialog.benchDialog #ttl{
+ text-align:left;font-size:19px;line-height:1.3;padding:0 37px 0 0;margin:1px 0 13px;overflow-wrap:anywhere
+}
+#dialog.benchDialog #close{
+ background:var(--bench-soft);color:var(--bench-dark);box-shadow:none;top:11px;right:12px
+}
+#dialog.benchDialog :is(.dialogbtn,.cta){
+ background:var(--bench-paper);color:var(--bench-ink);box-shadow:var(--bench-key);border:1px solid var(--bench-line);
+ font-weight:750;font-size:15px;border-radius:14px
+}
+#dialog.benchDialog .cta,
+#dialog #mZoom .mButtons button span{background:var(--bench-dark);color:white;border-color:transparent}
+#dialog #mZoom .mButtons button span{font-size:13px;padding-inline:4px}
+#dialog :is(#look8,#deskRef){border:1px solid var(--bench-line);background:var(--bench-board);box-shadow:var(--bench-edge)}
+#dialog.benchDialog .mRefTabs{background:#e5efea;border-radius:14px;padding:3px;gap:3px}
+#dialog.benchDialog .mRefTabs button{background:transparent;color:var(--bench-dim);flex:1;border:0;box-shadow:none;min-height:36px;border-radius:11px;white-space:normal}
+#dialog.benchDialog .mRefTabs button[aria-pressed=true]{background:var(--bench-dark);color:white}
+@media(min-width:600px) and (max-height:600px){
+ #workshop.handTable #info8{font-size:14px;min-height:42px;padding-inline:9px;flex-shrink:0}
+ #workshop.mosaic11 #sample8{display:none}
+ .handTable#workshop .heading8{gap:5px}
+}
+@media(min-width:600px) and (max-width:780px) and (max-height:600px){
+ body .handTable:is(#workshop,.station) :is(#deskTools,#act8) button{flex-direction:column;min-height:45px;gap:2px;padding:2px 0;font-size:12px}
+}
