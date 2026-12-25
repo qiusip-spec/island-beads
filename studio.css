@@ -1959,3 +1959,41 @@ body .handTable:is(#workshop,.station) :is(#deskTools,#act8) :is(.isDone,#hint:e
 @media(min-width:600px) and (max-width:780px) and (max-height:600px){
  body .handTable:is(#workshop,.station) :is(#deskTools,#act8) button{flex-direction:column;min-height:45px;gap:2px;padding:2px 0;font-size:12px}
 }
+
+/* Same camera controls inside the scene shadow tree and the two older desks. */
+:is(.handTable,.play) button.pv-view{
+ display:inline-flex;flex:none;align-items:center;justify-content:center;gap:5px;order:1;min-width:0;width:auto;height:42px;
+ border-radius:14px;padding:0 11px;border:1px solid #b9d9cf;background:var(--bench-paper);color:var(--bench-dark);
+ box-shadow:var(--bench-key);font:760 14px/1.1 var(--bench-font);letter-spacing:0
+}
+.play .pieceHead .headText{flex:1;min-width:0}
+.play .pieceHead .pv-view{order:0;margin-right:-8px}
+:is(.handTable,.play) button.pv-view[aria-pressed=true]{background:var(--bench-dark);color:white;border-color:var(--bench-dark)}
+:is(.handTable,.play) button.pv-view svg,.pv-panel button svg{width:18px;height:18px;display:block;flex:none;stroke:currentColor;fill:none}
+.pv-guide,.pv-panel{position:absolute;z-index:1;left:50%;transform:translateX(-50%);white-space:nowrap;color:#22505b;letter-spacing:0;user-select:none;-webkit-user-select:none}
+.pv-guide{top:calc(8px + 2.6%);pointer-events:none;font:650 12px/1.2 var(--bench-font);padding:3px 9px;border-radius:20px;background:#f8fffcbd}
+.pv-panel{bottom:calc(9px + 1.6%);display:flex;align-items:center;gap:1px;box-shadow:0 2px 7px #143a4521;background:#ffffffed;padding:3px;border-radius:15px}
+.pv-panel[hidden],.pv-guide[hidden],#mat8:has(#ref5:not([hidden])) :is(.pv-panel,.pv-guide){display:none!important}
+.boardBox .magnifier{z-index:2}
+:is(.handTable,.play) .pv-panel button{
+ border:none;box-shadow:none;border-radius:12px;background:transparent;color:#155763;padding:0;min-width:0;width:35px;height:34px;
+ display:inline-flex;align-items:center;justify-content:center;gap:4px;font:760 13px/1 var(--bench-font);letter-spacing:0;touch-action:manipulation
+}
+:is(.handTable,.play) .pv-panel button.pv-lock{width:auto;padding:0 10px;background:var(--bench-soft);color:var(--bench-dark);margin-right:4px}
+:is(.handTable,.play) .pv-panel .pv-lock[aria-pressed=true]{background:var(--bench-dark);color:white}
+:is(.handTable,.play) .pv-panel button.pv-fit{font-variant-numeric:tabular-nums;width:41px}
+:is(.handTable,.play) .pv-panel button:disabled{opacity:.36}
+:is(.handTable,.play) canvas[data-view]{touch-action:none;-webkit-touch-callout:none}
+:is(.handTable,.play) canvas.pv-free[data-view]{cursor:grab}
+:is(.handTable,.play) canvas.pv-free[data-view]:active{cursor:grabbing}
+@media(max-width:850px),(max-height:600px){
+ .play .pieceHead .pv-view{margin-right:0}
+ :is(.handTable,.play) button.pv-view{padding-inline:8px}
+ #workshop.handTable .heading8 button.pv-view{padding-inline:7px}
+}
+@media(max-width:365px),(max-height:520px){
+ :is(.handTable,.play) button.pv-view{flex-direction:column;gap:1px;padding:0 7px;font-size:12px;min-width:42px}
+ :is(.handTable,.play) .pv-panel button{height:28px;width:30px}
+ .pv-guide{font-size:11px;top:11px}
+ .pv-panel{bottom:12px}
+}
