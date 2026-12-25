@@ -1713,13 +1713,20 @@ dialog:has(#isleEditor,#isleExport) #ttl{font-size:21px;margin:0 0 11px}
 #weekList5 canvas{width:38px;height:auto}#weekList5 span{color:#547079;font-size:13px;font-weight:700}
 #weekList5 button:first-child{background:#d4f2e7}#weekList5 strong{color:#006e68}
 @media (max-width:360px){#weekList5 button{font-size:12px;grid-template-columns:28px 1fr 1fr auto}#weekList5 canvas{width:27px}}
-/* Scene station. The voyage keeps its existing navigation and resume path. */
 #sceneHouse[hidden]{display:none!important}
 body.withScenes #harbor{visibility:hidden}
-#harbor .vNav{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
-#harbor .vNav #scenesDoor{color:#196c70}
-#harbor .vNav #scenesDoor svg{fill:none;stroke:currentColor}
-@media(max-width:640px){
- #harbor .vNav .vNavBtn{flex-direction:column;gap:2px;min-height:44px;padding:2px 0;font-size:clamp(10px,3.12vw,13px)}
- #harbor .vNav .vNavBtn svg{width:21px;height:21px}
+#harbor:not(.immersive) .vWrap{padding-bottom:calc(97px + env(safe-area-inset-bottom))}
+#harbor .vWrap .vTop{display:flex;min-height:42px}
+#harbor .vTop :is(.vBrand,#v-photo,#v-profile){display:none}
+#harbor .vTop:has(#studioBack[hidden]) .vBrand{display:flex}
+#harbor .vTop #studioBack{display:flex;align-items:center;gap:7px;padding:8px 14px 8px 9px;margin-right:auto;font:800 16px/1.2 system-ui;color:#124a52;background:#fffcf6;border:1px solid #fff;border-radius:16px;min-height:40px;box-shadow:0 2px 6px #12394a16}
+#harbor #studioBack[hidden]{display:none}
+#harbor .drawer31{z-index:50}
+#sceneHouse[data-remote]{z-index:7}
+body:has(#drawer31:not([hidden])) #sceneHouse[data-remote]{visibility:hidden}
+#world8 svg{fill:none;stroke:currentColor}
+@media(max-height:600px) and (min-width:600px){
+ #harbor:not(.immersive) .vWrap{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+ #harbor.immersive .vWrap{padding-top:4px;gap:9px}
+ #harbor .vWrap .vTop,.vWrap .vTop .raised,#harbor .vTop #studioBack{min-height:32px;height:32px}
 }

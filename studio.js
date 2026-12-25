@@ -935,6 +935,7 @@ module.exports={storage,publicUrl,shareAvailable,canShare,share,copy,lifecycle};
 }},cache={};
 function load(id){ if(!cache[id]){const mod=cache[id]={exports:{}};sources[id](mod,load)}return cache[id].exports}
 return {board:load("core/board"),input:load("core/input"),protocol:load("core/protocol"),calendar:load("core/calendar"),rounds:load("core/rounds"),random:load("core/random"),route:load("core/route"),mosaic:load("core/mosaic"),colors:load("core/colors"),riddles:load("core/riddles"),browser:load("platform/browser")}})();
+let studioBridge=null;
 
 // profile
 const { beadProtocol } = IB.protocol;
@@ -2056,6 +2057,7 @@ function recount(){
 }
 function load(i){
  if(!acquired(i)||journey&&!reachable(i))return;
+ studioBridge?.classic();
  reward=null;clearTimeout(ending);gesture=null;bounce.clear();resetMarks();zoomPart=-1;eraser=underlay=false;
  level=i;p=patterns[i];d=pages[i];placed=new Set(d.strokes.flat());recount();
  paperNow=currentSheet();
@@ -2158,6 +2160,7 @@ function endStroke(){
  let note='';
  if(paperNow){
   settleLine(paperNow,g.line);
+  if(isFree())studioBridge?.free(draftId);else studioBridge?.desk(level,deskWay);
   if(isBlank()){
    const now=sheetStatus(level),idx=paperNow.zone;
    if(!now.right && paperNow.order.length)note='豆子已放好，点检查核对位置和颜色';
@@ -2171,7 +2174,7 @@ function endStroke(){
   }
   saveDesk()
  }else{
-  d.strokes.push(g.line);
+  d.strokes.push(g.line);studioBridge?.desk(level,deskWay);
   if(!remaining[selected]){
    const next=remaining.findIndex(v=>v>0);
    if(next>=0){spotColor=false;selected=next;d.tone=next;note='换到'+deskLabels[next]+'色，继续填豆';ring(4,.09)}
@@ -4390,6 +4393,7 @@ function finish8(){
  resumeCue8=false;
  const s=now8,t=target,m=method,r=rec8(t);
  settleLine(s,g.line);
+ if(g.line.some(([i])=>s.cells[i]>=0))studioBridge?.bead(t);
  if(t.voyage)Voyage10.journal20.stroke(t,s,g.line);
  const a=stat8(t,s),before=r.medal,got=!isPic(t)&&achieved8(t.chapter);
  let note='';
@@ -7245,7 +7249,7 @@ const backup20=(()=>{
   show('恢复进度？','<div id="restore20" class="account20"></div>');
   const box=q('restore20'),note=element('p','status20','');
   box.append(element('p','info20',from+' · 第 '+snapshot.i+' 座岛 · '+len+' 份记录 · '+new Date(data.time).toLocaleString('zh-CN')),
-   element('p','','确认后将替换本机所有游戏进度和照片图纸，不合并。建议先导出旧进度。其他网站数据不会变化。'),
+   element('p','','确认后替换本机航线、单图、照片和挑战进度，不影响场景与 3D。建议先导出旧进度。'),
    hub20.act('saveOld20','先导出本机副本',download),note);
   const row=element('div','buttons20');
   row.append(hub20.act('cancelRestore20','取消',open),hub20.act('confirmRestore20','确认替换本机',()=>{try{restore(data)}catch(e){note.textContent=e.message}},'soft20 danger20'));box.append(row)
@@ -7312,7 +7316,7 @@ const backup20=(()=>{
    try{if(f.size>8388608)error('备份文件超过 8 MB。');const d=parse(await f.text());if(box.isConnected)review(d,'本机备份')}
    catch(e){status.textContent='未替换本机进度。'+e.message}finally{file.value=''}
   };
-  local.append(element('h4','','本机进度 · 第 '+s.i+' 座岛'),note('进度文件包含简化后的照片图纸和摆设。请妥善保管，不含原照片、密码和登录凭据。'),
+  local.append(element('h4','','本机进度 · 第 '+s.i+' 座岛'),note('包含航线、单图、照片图纸和挑战。场景与 3D 单独存档。'),
    row(action('export20','导出进度',download,'primary20'),action('import20','恢复备份',()=>file.click())),file);
   const lab=element('div','');local.append(lab);
   function labView(){
@@ -8264,7 +8268,7 @@ const tide31=(()=>{
     info.append(button('chRetry','再拼一次',restart));card.append(challenge12.painted(art,720),info);box.append(card)
    }
    const foot=element('div','dayFoot41'+(d===today()?' today41':''));
-   foot.append(button('','返回首页',()=>home('route')),button('','近七日',week));
+   foot.append(button('','返回首页',()=>studioBridge?studioBridge.home():home('route')),button('','近七日',week));
    if(d!==today())foot.append(button('','玩今日题',()=>open()));box.append(foot)
   }
   home('challenge',false,render);
@@ -8292,7 +8296,11 @@ const tide31=(()=>{
   if(!last||last.opened!==encode(today())||decode(last.code)===null||![0,1,2].includes(last.idx)||!validTide41(s.tide41)||!valid(s.tide31))return false;
   open(decode(last.code),false,last.idx);return true
  }
- return {from,open,collectibles,boot,album,cardState,enter,valid,resume}
+ function info(){
+  const d=today(),p=IB.rounds.summary(daily(d));
+  return {n:p.solved,pending:p.pending,art:gift(d).art}
+ }
+ return {info,week,from,open,collectibles,boot,album,cardState,enter,valid,resume}
 })();
 
 
@@ -8306,15 +8314,10 @@ const focus31=(()=>{
  function nav(){
   const nav=dom.querySelector('.vNav'),top=dom.querySelector('.vTop');
   nav.setAttribute('aria-label','主要导航');
-  for(const [key,title,fn] of [['route','拼豆',()=>home('route')],['island','我的海岛',()=>islet20.open()],['book','我的',()=>{showPage=0;home('book')}]]){ 
-   const b=on(key==='island'?'isleDoor':'v-'+key,fn,'','vNavBtn');
-   const img=key==='island'?'<svg viewBox="0 0 30 30" aria-hidden="true"><path fill="#ffc255" d="M2 25Q13 14 28 25Z"/><path d="M14 20Q17 13 13 9"/><path fill="#58cd99" d="M13 10Q4 13 3 16Q3 8 9 8L3 5Q11 0 14 7Q20 1 27 7L18 9Q25 10 25 16Z"/></svg>':glyphs[key];
-   b.innerHTML=img+'<span>'+title+'</span>';nav.append(b)
-  }
+  nav.hidden=true;
   const door=element('a','vNavBtn labDoor31');
   door.href='./3d.html';door.setAttribute('aria-label','3D 工坊，立体拼豆与组装');
-  door.innerHTML='<svg viewBox="0 0 46 46" aria-hidden="true"><path fill="#ff814e" d="m3 14 20-11 20 11v20L23 45 3 34Z"/><path fill="#ffb840" d="m3 14 20-11 20 11-20 11Z"/><path fill="#d25837" d="m23 25 20-11v20L23 45Z"/><ellipse cx="23" cy="12" rx="10" ry="6" fill="#ffdf74"/><ellipse cx="23" cy="12" rx="5" ry="3" fill="#d55d3c"/><path d="M9 26v2m7 2v2" stroke="#fff7ce" stroke-linecap="round" stroke-width="3"/></svg><span>3D 工坊</span>';
-  nav.lastElementChild.before(door);
+  nav.append(door);
   drawer=element('div','drawer31');drawer.id='drawer31';drawer.hidden=true;
   more=on('more31',()=>{if(!drawer.hidden){close();return}drawer.hidden=false;more.setAttribute('aria-expanded','true')},'','raised');
   more.setAttribute('aria-label','更多玩法');more.setAttribute('aria-expanded','false');more.setAttribute('aria-controls',drawer.id);
@@ -8336,7 +8339,7 @@ const focus31=(()=>{
  }
  function select(page){
   close();
-  for(const k of ['route','challenge','blocks','book','post'])q('v-'+k).setAttribute('aria-pressed',String(k===page||k==='route'&&page==='gallery'));
+  for(const k of ['challenge','blocks','post'])q('v-'+k).setAttribute('aria-pressed',String(k===page||k==='route'&&page==='gallery'));
  }
  function note(t){
   if(t.mosaic)s.last31={type:'region',key:t.key,segment:t.segment};
@@ -8535,7 +8538,7 @@ function hide(){
  q('back8').textContent='‹ 选图';q('return8').textContent='主页';
 }
 function onBoard(t){
- hide();
+ studioBridge?.started();hide();
  q('workshop').classList.toggle('mosaic11',!!t.mosaic);
  q('sample8').setAttribute('aria-label',t.mosaic&&!t.simple?'查看分区进度':'查看参考图纸');
  q('sample8').title=t.mosaic&&!t.simple?'查看分区进度':'点开参考图，再点豆子取色';
@@ -8544,6 +8547,41 @@ function onBoard(t){
    q('back8').textContent=t.extra20?'‹ 在拼':t.simple?'原画':t.mosaic?'‹ 分区':t.post?'‹ 邮局':'‹ 航线';q('return8').textContent=t.photo?'照片':t.mosaic?'图鉴':'回岛';
    if(failed||conflict||damaged)alertSave()
  }
+ if(studioBridge)q('return8').textContent='返回';
+}
+
+
+// portfolio
+// Read on demand. Tiles link back to the authoritative board in its own mode.
+function works(){
+ const result=[];
+ for(const key of Object.keys(s.large||{})){
+  const g=series11(key);if(!g)continue;
+  const {complete,started}=record13(key);
+  if(started)result.push({id:key,kind:'region',photo:g.photo,art:g.art,done:complete,title:g.art.name,
+   run:()=>openSeries11(key,'gallery')})
+ }
+ for(const post of [false,true])for(const k of post?cast:choose(s)){
+  const r=(post?s.post:s.drafts)[k];
+  if(!r?.[r.method]?.order?.length)continue;
+  const t=tile(k,post);
+  result.push({kind:post?'post':'route',id:t.id,title:t.name,art:t,run:()=>play(k,post)})
+ }
+ for(const [key,row] of journal20.all()){
+  const t=journal20.source(row);
+  if(t&&row.record?.[row.record.method]?.order?.length)
+   result.push({id:key,kind:'extra',art:t,title:t.name,run:()=>journal20.resume(key)})
+ }
+ return result
+}
+function exitStudio(){
+ light30.stop();focus31.select('route');
+ if(active8&&!target?.voyage)back8();
+ const playing=!!s.playing;
+ leave();
+ if(playing)commit();
+ if(history.state?.view41)try{const state={...history.state};delete state.view41;history.replaceState(state,'')}catch{}
+ dom.hidden=false;document.body.classList.add('inHarbor');
 }
 
 
@@ -8696,12 +8734,12 @@ function book(box){
  box.append(button('vPrimary','回到当前航线',()=>home('route')))
 }
 function guidebook(){
- show('无限航线','<section class="vHelp"><p><b>每座岛拼两幅</b>。在橘子港点「看故事」预览首航，两条路线任选其一。完成风景后可点「首航回忆」回看、保存明信片，以后也能在岛册找到。动画中可以跳过或直接选伙伴。每座岛先选一处风景，再选一个伙伴。完成后合影留在岛册，伙伴带你去下一座岛。</p><p>想快点拼就选小图。第二座岛起还有会变换形状的花、蝴蝶、城堡和风筝。熟悉的主题会再出现。</p><p>新图从白板开始，可自由换色或擦掉。按住看图，松开回到原位置。连划能一次放多颗，精点会放大指尖位置，松手放一颗，划出棋盘可取消。点「图纸」查看目标，点「提示」显示无色孔位，再点可收起。不用提示和检查拼完可获得金星。</p><p>点顶部「照片」，从相册选照片并选择 81×81。全图统一取色，制作后可从任意分区开始。原照片仅用于取景，保存的是简化图纸和进度。</p><p>大图分成 27 × 27 的小区。点「分区」看进度或切换位置，点「放大」精拼 9 × 9。集齐各区自动合成整幅作品。</p><p>同一步的两幅图都可以试。拼好一幅后，另一幅试拼留在「在拼」中，续拼不改变航线。第二座岛起可以接委托，达成条件后合影会加盖专属邮戳。没完成也能出航。</p><p>点「今日同题」挑战三幅中高难度谜画，每天北京时间零点更新。解出任意一幅，即可在海岛摆放今日纪念品。可用题码或分享链接让朋友玩同一题。</p><p>在右上角「☰」中，点「拼块」把不同形状的彩豆拼回图纸局部，过关继续出题。双尺寸图鉴里每幅图都可选 27×27 轻松拼，或 81×81 分区精拼，进度独立保存。</p><p>点「挑战」进入无限谜画。用行列数字推理，解开后收集图章，点「下一关」继续。挑战和航线分开存档。</p><p>在「我的」找系列、材质和岛册，点「我的海岛」布置作品，在「拼块」试接纹路。点右上角头像备份或恢复进度。</p><p>进度保存在当前浏览器。清除浏览器数据可能丢失记录。</p><button type="button" class="textbtn" id="insideOld">打开经典图册</button></section><div class="actions"><button class="cta" id="vOkay">知道了</button></div>');
+ show('无限航线','<section class="vHelp"><p><b>每座岛拼两幅</b>。在橘子港点「看故事」预览首航，两条路线任选其一。完成风景后可点「首航回忆」回看、保存明信片，以后也能在岛册找到。动画中可以跳过或直接选伙伴。每座岛先选一处风景，再选一个伙伴。完成后合影留在岛册，伙伴带你去下一座岛。</p><p>想快点拼就选小图。第二座岛起还有会变换形状的花、蝴蝶、城堡和风筝。熟悉的主题会再出现。</p><p>新图从白板开始，可自由换色或擦掉。按住看图，松开回到原位置。连划能一次放多颗，精点会放大指尖位置，松手放一颗，划出棋盘可取消。点「图纸」查看目标，点「提示」显示无色孔位，再点可收起。不用提示和检查拼完可获得金星。</p><p>点「创作」中的「照片拼豆」，从相册选照片并选择 81×81。全图统一取色，制作后可从任意分区开始。原照片仅用于取景，保存的是简化图纸和进度。</p><p>大图分成 27 × 27 的小区。点「分区」看进度或切换位置，点「放大」精拼 9 × 9。集齐各区自动合成整幅作品。</p><p>同一步的两幅图都可以试。拼好一幅后，另一幅试拼留在「在拼」中，续拼不改变航线。第二座岛起可以接委托，达成条件后合影会加盖专属邮戳。没完成也能出航。</p><p>点「今日同题」挑战三幅中高难度谜画，每天北京时间零点更新。解出任意一幅，即可在海岛摆放今日纪念品。可用题码或分享链接让朋友玩同一题。</p><p>在右上角「☰」中，点「拼块」把不同形状的彩豆拼回图纸局部，过关继续出题。双尺寸图鉴里每幅图都可选 27×27 轻松拼，或 81×81 分区精拼，进度独立保存。</p><p>点「挑战」进入无限谜画。用行列数字推理，解开后收集图章，点「下一关」继续。挑战和航线分开存档。</p><p>在「我的」找系列、材质和岛册，点「我的海岛」布置作品，在「拼块」试接纹路。在「我的」里选择对应存档进行备份或恢复。</p><p>进度保存在当前浏览器。清除浏览器数据可能丢失记录。</p><button type="button" class="textbtn" id="insideOld">打开经典图册</button></section><div class="actions"><button class="cta" id="vOkay">知道了</button></div>');
  q('insideOld').onclick=classics;
  q('vOkay').onclick=closeDialog
 }
 function classics(){
- leave();hide();s.screen='classic';commit();
+ studioBridge?.activeBoard();leave();hide();s.screen='classic';commit();
  if(active8)back8();
  hub8(0)
 }
@@ -8719,20 +8757,17 @@ function home(page='route',save=true,dailyRender=null){
  q('vHelp').setAttribute('aria-label',page==='blocks'?'拼块玩法':page==='challenge'?'挑战玩法':'航线玩法');
  if(dailyRender)dailyRender(box);else if(page==='blocks')patches13.screen();else if(page==='gallery')showShelf13(box);else if(page==='challenge')challenge12.screen();else if(page==='post')postOffice(box);else if(page==='book')book(box);else {route(box);focus31.tools(box)}
  if(failed||damaged||conflict)alertSave();
+ studioBridge?.remote(page);
 }
 function mount(){
  photos14.load();journal20.boot();backup20.boot();
  dom.innerHTML='<div class="vWrap"><div class="vTop"><div class="vBrand"></div><button id="vSound" aria-label="声音" class="raised"></button><button id="vHelp" class="raised" aria-label="航线玩法">'+icon('info')+'</button></div><div id="vMsg" role="alert" hidden></div><section id="vContent" aria-live="polite"></section><div class="vNav" aria-label="航线导航"></div></div>';
  dom.querySelector('.vBrand').append(document.querySelector('header .logo').cloneNode(true),element('span','vEdition','无限航线'));
- const addPhoto=button('raised makePhoto14','',photos14.open);
- addPhoto.id='v-photo';addPhoto.setAttribute('aria-label','照片拼豆');
- addPhoto.append(q('take8').querySelector('svg').cloneNode(true),element('span','','照片'));
- q('vSound').before(addPhoto,hub20.profile());
  const volume=()=>{q('vSound').innerHTML=q('music').innerHTML;q('vSound').setAttribute('aria-pressed',String(sound))};
  volume();q('vSound').onclick=()=>{q('music').click();volume()};q('vHelp').onclick=()=>q('dailyHead41')?challenge12.rules(true):s.screen==='blocks'?patches13.rules():s.screen==='challenge'?challenge12.rules():guidebook();
  glyphs.challenge=challenge12.trophy;glyphs.blocks=patches13.glyph;
  focus31.nav();
- q('world8').innerHTML=glyphs.route+'无限航线';q('world8').onclick=()=>home('route');
+
  q('back8').onclick=()=>target?.extra20?(home('book'),journal20.open('drafts')):target?.simple?mosaicReference11(target,true):target?.mosaic?regionPanel11(target):target?.voyage?home(target.post?'post':'route'):hub8(!target.daily&&isPic(target)?1:0);
  q('return8').onclick=()=>target?.photo?photos14.back():target?.mosaic?home('gallery'):target?.voyage?home('route'):back8();
  q('open').onclick=()=>active8&&target?.photo?photos14.back():active8&&target?.voyage?home('book'):hub8(active8&&!target.daily&&isPic(target)?1:0);
@@ -8771,6 +8806,9 @@ function mount(){
   home('gallery',false);openArt13(mini?large+'-27':large);return true
  }
  if(['#flow','#restore','#blocks','#paint','#blank','#creative','#challenge'].includes(location.hash)||url.searchParams.get('me')==='1')return false;
+ if(url.searchParams.has('tab')||url.searchParams.get('scenes')==='1'||history.state?.studioTab){
+   home('route',false);return true
+ }
  if(a?.extra&&journal20.resume(a.extra))return true;
  if(a?.mosaic){
    const g=series11(a.mosaic);
@@ -8783,7 +8821,7 @@ function mount(){
  if(a&&!a.mosaic&&(a.post?cast.includes(a.key):choose(s).includes(a.key))){play(a.key,!!a.post);return true}
  home(['challenge','blocks','gallery','book','post'].includes(s.screen)?s.screen:'route',false);return true
 }
-return {mount,home,photos14,journal20,backup20,islet20,weave20,record,persist,win,complete,onBoard,play,grid,choose,zoomRegion11,regionPanel11,mosaicReference11,dotMap11,openSeries11,get state(){return s}}
+return {mount,home,works,hide,exitStudio,journal:hub20.journal,daily:tide31,dailyInfo:tide31.info,photos14,journal20,backup20,islet20,weave20,record,persist,win,complete,onBoard,play,grid,choose,zoomRegion11,regionPanel11,mosaicReference11,dotMap11,openSeries11,get state(){return s}}
 
 
 })():null;
@@ -8795,7 +8833,7 @@ if(new URLSearchParams(location.search).get('me')==='1'&&!dialog.open){
 }
 if(Voyage10)byId8('fallbackV').hidden=true;
 ;if(Voyage10){(()=>{
-const sceneCSS=":host{position:fixed;display:block;inset:0;z-index:1200;color:#183c50;isolation:isolate;text-align:left;line-height:1.45;letter-spacing:normal;--inkblue:#183c50;--sea:#137674;--dim:#516d79;--sun:#ffcb59;--rim:#cddfdb;--cream:#fffdf7;--float:0 3px 0 #183c5012,0 13px 35px #14384c12;--round:ui-rounded,'Nunito','Avenir Next','PingFang SC','Microsoft Yahei','Noto Sans CJK SC',system-ui,sans-serif;font:600 16px/1.45 var(--round);-webkit-text-size-adjust:100%;color-scheme:light}\n*,*:before,*:after{box-sizing:border-box} :where(h1,h2,p,ol){margin:0} [hidden]{display:none!important}\nsvg{display:block;flex:none} canvas,img{display:block;max-width:100%}\nbutton{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;color:inherit;padding:0;cursor:pointer;font:inherit;font-weight:750;letter-spacing:inherit;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;transition:background .15s,transform .15s,box-shadow .15s;min-width:0}\nbutton:disabled{cursor:default}button:active:not(:disabled){transform:translateY(2px)}:focus-visible{outline:3px solid #df8030;outline-offset:3px}button:disabled:not(.toggle,.ink){opacity:.52}\n#app{height:100%;width:100%;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;position:relative;\n background:radial-gradient(#233f4810 .85px,transparent 1px) 0 0 / 17px 17px,linear-gradient(156deg,#fff9e9 3%,#faf9ee 50%,var(--tint) 105%);\n padding:calc(18px + env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}\n#app>*{flex:none}\n#app header{width:min(1080px,100%);height:54px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:24px}\n.brand,.headerTools,.pager,.caption,.between,.actions,.go,.buttons,.tools,.eyebrow,.pages,.nudge,.ph,.sectionTitle,.back{display:flex;align-items:center;gap:10px}\n.brand{font-size:24px;letter-spacing:-1px;font-weight:950;gap:9px;color:#173f51}\n.brand:lang(zh){letter-spacing:1px}.brand svg{filter:drop-shadow(0 2px white)}\n#app nav{display:flex;position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);gap:3px;background:#ffffffb0;padding:4px;border:1px solid #3259691f;border-radius:40px;box-shadow:0 2px 0 #2349580c}\nnav button{color:#486374;border-radius:25px;height:40px;font-size:14px;padding:0 17px;gap:7px;white-space:nowrap}\nnav button.active{background:var(--inkblue);color:white}nav .active svg{color:#ffd26b}\n.round,.locale,.back{min-height:40px;min-width:40px;border-radius:50%;background:#fffdf6;border:1px solid #c9d9d7;box-shadow:0 2px 0 #183c5014}\n.locale,.back{border-radius:28px;font-size:14px;padding:0 15px}\n.hTitle{font-size:18px}.round:hover,.locale:hover,.back:hover,.secondary:hover{background:#f1faf6}\nmain{position:relative;width:min(100%,1050px);margin:auto 0;animation:come .23s ease-out}\nmain.home,main.play,main.place{display:grid;grid-template-columns:1.13fr 1fr;grid-template-areas:'pic title' 'pic tasks';grid-template-rows:auto 1fr;column-gap:clamp(28px,4.5vw,65px);align-items:center}\n.heading{grid-area:title;display:flex;justify-content:space-between;align-items:center;gap:5px;width:100%;margin-top:5px}\n.eyebrow{font-size:12px;line-height:1.3;letter-spacing:1.2px;font-weight:850;color:var(--tone);gap:9px;font-variant-numeric:tabular-nums}\n.eyebrow i{height:3px;width:3px;border-radius:9px;background:currentColor}.tinyDot{width:13px;height:13px;box-shadow:inset 0 0 0 4px currentColor;border-radius:15px}\nh1,h2,b,strong{font-weight:850}h1{font-size:clamp(30px,3.4vw,42px);letter-spacing:-1.25px;line-height:1.15;margin:8px 0 0;text-wrap:balance}\nh1:lang(zh){letter-spacing:.025em}h2{font-size:18px;line-height:1.35}\np,.intro{font-size:15px;font-weight:550;color:var(--dim);line-height:1.55}\n.paper,.boardBox,.mount{grid-area:pic;position:relative;background:var(--cream);border:1px solid #c9d6d2;box-shadow:0 4px 0 #e0decd,0 17px 36px #0f384919;border-radius:26px;padding:15px;max-width:100%;width:100%;justify-self:center}\n.paper:before,.paper:after{position:absolute;content:'';background:repeating-linear-gradient(90deg,#fad27cf0 0 9px,#ffdf94e8 9px 17px);width:78px;height:22px;transform:rotate(-32deg);top:6px;left:-11px;z-index:2;pointer-events:none;box-shadow:0 1px 1px #b68a4936}\n.paper:after{left:auto;right:-11px;transform:rotate(32deg)}\n.photo{position:relative;overflow:hidden;border-radius:15px;cursor:zoom-in;isolation:isolate;box-shadow:0 0 0 1px #133e4c24}\n#view,#board,#layoutView{width:100%;height:auto;aspect-ratio:1/1}\n.caption,.between,.ph,.sectionTitle{justify-content:space-between}\n.caption{padding:11px 2px 0;min-height:40px;font-size:14px}.toggle{color:var(--tone);font-size:14px;min-height:36px;padding:0 11px;border-radius:25px;background:var(--tint)}\n.actions .round{background:transparent;box-shadow:none;min-height:36px;min-width:36px;border:0}\n.tasks{grid-area:tasks;align-self:stretch;display:flex;flex-direction:column;justify-content:center}\n.intro{margin:7px 0 20px}.counter{font-size:15px;color:var(--dim);font-weight:650}.counter b{font-size:20px;color:var(--tone)}\n.strips{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0 20px}\n.strips div{height:7px;border-radius:9px;background:#dae2dc;border:1px solid #123f4d08}\n.strips .filled{background:var(--tone)}.strips .started{background:#edb447}\n.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}\n.part,.tile,.mode,.storage,.empty{background:#fffef9;border:1.5px solid #d9e2dc;box-shadow:0 3px 0 #153c4a10;position:relative}\n.part{display:flex;flex-direction:column;gap:2px;padding:10px 3px 11px;border-radius:19px;line-height:1.25;transition:.17s}\n.part canvas{width:clamp(57px,min(9vw,10vh),90px);margin-bottom:4px}\n.part b{font-size:clamp(12px,1.1vw,15.5px);letter-spacing:-.15px}.part small,.tile small,.mode small{font-size:12px;color:var(--dim);font-weight:600}\n.part.current{box-shadow:0 0 0 1.5px var(--tone),0 4px 0 #2561682b;background:#fffef8;border-color:var(--tone)}\n.part.collected{background:var(--tint);border-color:#afcec8}\n.part em,.pin{position:absolute;top:7px;right:7px;width:21px;height:21px;background:var(--tone);color:white;border-radius:21px;display:grid;place-items:center}\n.pin{width:9px;height:9px;background:#eba642}\n.go{margin-top:22px;gap:12px}\n.primary,.secondary,.tools button,.rowButton{padding:11px 16px;border-radius:17px;min-height:50px;font-size:16px;gap:9px}\n.primary{background:var(--inkblue);color:white;box-shadow:0 4px 0 #0b2534,0 6px 12px #183c501a;width:100%;font-weight:830}\n.primary svg{color:#ffcf61}.primary:hover{background:#21536a}.secondary,.tools button,.rowButton{background:var(--cream);border:1px solid #b9ceca;box-shadow:0 3px 0 #17394b16;font-size:14px}\n.go .primary{flex:1;width:auto}.go .secondary{white-space:nowrap}.subaction{margin:14px auto 0;color:var(--tone);font-size:14px;min-height:36px}\n#alert,#toast{color:#6b420e;background:#ffefc7;border-radius:12px;font-size:13px;padding:8px 14px;margin-bottom:12px;text-align:center;z-index:4}\n#alert button{text-decoration:underline}#toast{background:#153d51;box-shadow:var(--float);color:white;position:absolute;bottom:calc(75px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:12;max-width:90%;width:max-content;font-size:15px;padding:12px 17px;pointer-events:none}\n.landing{position:absolute;transform:translate(-50%,-50%);animation:land .82s cubic-bezier(.25,.8,.35,1) forwards;pointer-events:none}\n@keyframes land{0%{opacity:.25;transform:translate(-50%,-58%) scale(1.8) rotate(-9deg);filter:drop-shadow(0 6px 6px #162d44aa)}52%{opacity:1;transform:translate(-50%,-50%) scale(1.04);filter:drop-shadow(0 0 9px #ffe97f)}100%{opacity:0}}\n@keyframes come{from{opacity:.65;transform:translateY(4px)}}\n@media(hover:hover){\n .part:hover,.tile:not(:disabled):hover,.mode:hover{transform:translateY(-3px);border-color:var(--tone);box-shadow:0 4px 0 #26575317,0 4px 14px #2854640e}\n nav button:not(.active):hover{background:#fff}\n}\nmain.play,main.place{grid-template-columns:1.16fr 1fr;grid-template-rows:auto auto;align-content:center}\n.boardBox,.mount{padding:10px;border-radius:22px;width:min(100%,max(400px,75svh))}\n#board,#layoutView,#refBig{border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;background:#f4f3e8;box-shadow:inset 0 2px 5px #16384322}\n#layoutView{cursor:grab}#layoutView:active{cursor:grabbing}\n.pieceHead{grid-area:title;display:flex;align-items:center;justify-content:space-between;align-self:end;gap:18px;width:100%;margin-bottom:20px}\n.headText{flex:1}.headText h1,.positioner h1{font-size:clamp(25px,2.9vw,36px)}\n.meter{height:8px;border-radius:6px;background:#dbe3dd;margin-top:18px;overflow:hidden}\n#fill{background:var(--tone);height:100%;border-radius:inherit;transition:width .2s}\n#count{display:block;font-size:14px;color:var(--tone);margin:5px 0 0}\n.pattern{border:1px solid var(--rim);background:white;box-shadow:var(--float);border-radius:16px;padding:9px;flex-direction:column;gap:5px;font-size:13px}\n.pattern span{display:flex;align-items:center;gap:5px}.pattern canvas{width:clamp(105px,12vw,155px)}\n.tray{grid-area:tasks;align-self:start;min-width:0;width:100%}\n#tip{font-size:14px;color:var(--dim);min-height:26px;line-height:1.35;margin-bottom:4px}\n#paintbox{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:center;background:white;border:1px solid var(--rim);border-radius:19px;box-shadow:var(--float);padding:14px 7px 9px;gap:4px}\n.ink{flex-direction:column;gap:7px;font-size:15px;color:var(--dim);font-variant-numeric:tabular-nums;position:relative}\n.ink span{background:var(--ink);border-radius:100%;aspect-ratio:1;width:clamp(25px,85%,42px);border:1px solid #11304435;box-shadow:inset 0 -3px #102a4622,0 2px 0 #1d455111;display:grid;place-items:center}\n.ink span:after{content:'';width:31%;aspect-ratio:1;border-radius:50%;background:#143b5199;box-shadow:0 1px #ffffffa3}\n.ink[aria-pressed=true] span{outline:2.5px solid #173d51;outline-offset:2px}\n.ink[aria-pressed=true] small{color:var(--inkblue);font-weight:900}\n.ink[disabled] span{opacity:.3}\n.tools{margin-top:16px;gap:9px}\n.tools button{flex:1;min-height:46px;padding:9px 2px;gap:6px}\n.tools button[aria-pressed=true]{background:var(--tone);color:white}\n#place{margin-top:13px}\n.magnifier{position:absolute;width:100px;pointer-events:none;border:3px solid white;background:var(--cream);box-shadow:0 2px 14px #0c2e4d35;border-radius:14px;overflow:hidden}\n.positioner{grid-column:2;grid-row:1/-1}.positioner p{margin:15px 0 22px;min-height:46px}.positioner .error{color:#a73625}\n.nudge{gap:7px}.nudge button{flex:1;min-width:0;border-radius:12px;min-height:44px}.nudge #reset{flex:1.8;padding:5px;gap:5px}\n#upOne svg{transform:rotate(-90deg)}#downOne svg{transform:rotate(90deg)}\n.map,.album,.more{width:min(100%,955px)}\n.sectionTitle{margin:0 0 22px}.sectionTitle h1{margin:0 0 6px;font-size:32px}.sectionTitle>b{font-size:20px;color:var(--tone);white-space:nowrap}\n.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px}\n.tile{padding:10px 10px 15px;display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:12px;border-radius:20px;text-align:left;color:var(--tone)}\n.tile canvas,.loopIcon{width:100%;aspect-ratio:1/1;grid-column:1/-1;border-radius:12px}\n.loopIcon{display:grid;place-items:center;background:repeating-linear-gradient(-45deg,var(--tint) 0 15px,#fff9e7 15px 30px);color:var(--tone)}\n.labelBlock{display:grid;gap:3px;padding-left:5px;color:var(--inkblue);line-height:1.25;min-width:0;overflow-wrap:anywhere}\n.tile.selected{border-color:var(--tone);box-shadow:0 0 0 1.5px var(--tone)}\n.pages{justify-content:center;margin:18px auto;gap:20px;font-size:14px}\n.empty,.storage{margin-top:24px;border-radius:20px;padding:20px}\n.storage p,.empty p{margin:6px 0 16px;font-size:14px}.empty{text-align:center;padding:32px 15px}\n.empty>svg{margin:0 auto 12px;color:var(--tone)}.empty .primary{max-width:230px}\n.buttons .secondary{min-height:42px;padding:8px 13px}\n.gameList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}\n.mode{border-radius:20px;padding:20px;gap:12px;text-align:left}.mode .labelBlock{flex:1}.gameIcon{background:var(--tint);border-radius:14px;color:var(--tone);padding:13px}\n.mode:nth-child(2n) .gameIcon{background:#ffe9b6;color:#9e5a19}\ndialog{border:1px solid #ddd9c8;color:inherit;background:var(--cream);width:min(430px,94vw);max-width:none;max-height:90svh;padding:20px;border-radius:25px;margin:auto;box-shadow:0 22px 65px #162e4859;text-align:center;overscroll-behavior:contain}\ndialog::backdrop{background:#112c43a1;backdrop-filter:blur(5px)}\ndialog.large,dialog.patternModal{width:min(94vw,74svh,700px)}\ndialog[open]{animation:come .18s ease-out}\n.ph{margin-bottom:14px;text-align:left}.ph h2{font-size:19px}.ph .round{flex-shrink:0}\ndialog p{margin:12px 0 15px;font-size:14px}\n.steps{list-style:none;padding:2px 0 20px;text-align:left;font-size:14px;font-weight:550}\n.steps li{display:flex;gap:16px;margin:11px 0}.steps b{color:var(--sea);font-size:17px}\n.rowButton{width:100%;margin:6px 0;justify-content:space-between;border-radius:13px}\n#sticker{width:57%;margin:auto}\n#enlarged,#refBig,.result,.reward canvas{width:100%;border-radius:12px}\n#enlarged+.primary{margin-top:12px}\n.result{-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}\n.reward{position:relative;width:82%;margin:0 auto 28px}.medal{position:absolute;right:-11px;bottom:-18px;display:grid;place-items:center;background:#ffcb4b;border:5px solid white;width:62px;height:62px;border-radius:50%;box-shadow:var(--float);transform:rotate(12deg)}\n.medal svg{fill:#ffffea;stroke:#a94a15}\n@media(min-width:851px) and (max-width:990px){nav button{font-size:13px;padding:0 10px;gap:4px}#app nav{left:53%}.brand{font-size:20px}.part canvas{width:64px}.go .primary{font-size:15px}}\n@media(min-width:851px) and (max-height:755px){#app header{margin-bottom:15px}.paper{max-width:calc(100svh - 177px);min-width:390px}.part canvas{width:clamp(47px,9svh,69px)}.part{padding-block:7px}.strips{margin-bottom:12px}.intro{margin-bottom:10px}.go{margin-top:16px}.heading h1{font-size:32px}.heading{margin-top:0}}\n@media(max-width:850px){\n  #app{--bottom:65px;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(var(--bottom) + 18px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}\n  #app[data-view=play],#app[data-view=place]{--bottom:2px}\n  #app header{max-width:590px;height:47px;margin-bottom:10px} .brand{font-size:20px;gap:7px}.brand svg{width:37px;height:auto}\n  #app nav{position:fixed;top:auto;bottom:0;left:0;transform:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:20px 20px 0 0;background:#fffef8;width:100%;gap:1px;padding:6px max(10px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));border:1px solid var(--rim);border-bottom:0;box-shadow:0 -5px 24px #183a490a;z-index:3}\n  nav button{font-size:12px;height:51px;flex-direction:column;padding:0 4px;gap:3px;background:none;line-height:1.2}\n  nav button.active{background:var(--tint);color:var(--tone);border-radius:17px}nav .active svg{color:var(--tone)}\n  .round,.locale,.back{min-width:38px;min-height:38px}.locale,.back{padding:0 13px;font-size:13px}\n  .headerTools,.pager,.actions{gap:7px}.hTitle{font-size:15px}\n  main{max-width:590px}\n  main.home,main.play,main.place{display:flex;flex-direction:column;gap:clamp(9px,1.65svh,19px);max-width:490px;justify-content:center}\n  main.home{--art:min(100%,max(244px,calc(100svh - 487px)),420px)}\n  .heading{margin:0}.eyebrow{font-size:10px;gap:7px}.tinyDot{width:10px;height:10px;box-shadow:inset 0 0 0 3px currentColor}\n  h1,.headText h1,.positioner h1{font-size:clamp(23px,6vw,30px);margin-top:4px}\n  h2{font-size:16px}\n  .paper{width:var(--art);padding:8px 8px 4px;border-radius:18px;box-shadow:0 3px 0 #dfdece,0 8px 25px #14374612}\n  .paper:before,.paper:after{width:48px;height:15px;left:-8px;top:3px}.paper:after{left:auto;right:-8px}\n  .photo{border-radius:11px}.caption{padding:4px 0 0;min-height:35px}.toggle{min-height:31px;gap:6px;font-size:12px;padding:0 10px}.actions .round{min-height:32px;min-width:33px}\n  .intro{display:none}.tasks{width:100%}\n  .tasks .between h2{font-size:15px}.counter,.counter b{font-size:14px}\n  .strips{margin:5px 0 11px;gap:4px}.strips div{height:5px}\n  .parts{gap:9px 10px}.part{border-radius:14px;padding:7px 2px;gap:1px}\n  .part canvas{width:clamp(40px,min(13vw,6.1svh),67px);margin:0 0 2px}\n  .part b{font-size:clamp(12px,3.36vw,15px)}.part:lang(en) b{font-size:clamp(11px,3vw,14px)}\n  .part small{font-size:11px}.part em{width:17px;height:17px;top:4px;right:4px}\n  .go{margin-top:14px;gap:9px}.primary,.secondary{font-size:15px;padding:10px 11px;min-height:47px;border-radius:14px;gap:6px}.secondary{font-size:14px}\n  .home .subaction{margin-top:9px}\n  main.play{max-width:min(100%,max(380px,calc(100svh - 334px)),545px)}\n  .pieceHead{order:-1;gap:14px;margin:0}.headText{width:auto;flex:1}\n  .meter{margin-top:9px;height:6px}#count{font-size:12px;margin-top:3px}\n  .pattern{flex-direction:row-reverse;gap:6px;padding:5px 6px;border-radius:12px}\n  .pattern canvas{width:clamp(72px,11.3svh,109px)}.pattern span{font-size:11px;flex-direction:column;gap:3px}\n  .boardBox,.mount{min-width:0;width:100%;padding:7px;border-radius:16px}#board,#layoutView{border-radius:11px}\n  #tip{margin:0 0 6px;font-size:13px;min-height:18px;line-height:1.34;text-align:center}\n  #paintbox{padding:12px 6px 6px;border-radius:15px;gap:3px}.ink{font-size:14px;gap:6px}\n  .tools{margin-top:12px;gap:9px}.tools button{font-size:13px;padding-block:8px;min-height:44px;border-radius:13px}\n  .positioner{width:100%}.positioner p{margin:7px 0 12px;font-size:14px;min-height:0}\n  .sectionTitle{margin-bottom:16px}.sectionTitle h1{font-size:25px}.sectionTitle p{font-size:13px}.sectionTitle>b{font-size:17px}\n  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}\n  .tile{padding:7px 7px 12px;border-radius:15px;grid-template-columns:minmax(0,1fr) 17px;gap:8px}\n  .tile svg:not(.loopIcon svg){width:17px}.tile b{font-size:14px}.labelBlock{padding-left:2px}.tile small{font-size:11px}\n  .storage{padding:15px}.storage p{font-size:13px}\n  .gameList{grid-template-columns:1fr;gap:11px}.mode{padding:12px 14px;border-radius:16px;font-size:15px}.gameIcon{padding:9px}\n  dialog{padding:15px}.steps{font-size:14px}.ph h2{font-size:17px}\n}\n@media(max-width:850px) and (max-height:795px){\n #app header{margin:0 0 6px;height:42px}main.home,main.play{gap:10px}\n .part{padding-block:5px}.part canvas{width:clamp(39px,5.8svh,46px)}.parts{gap:8px}\n .strips{margin:4px 0 8px}.home .go{margin-top:11px}.home .primary{min-height:43px}\n main.home{--art:min(100%,max(232px,calc(100svh - 448px)),380px)}\n}\n@media(max-width:850px) and (max-height:700px){\n #app{--bottom:57px;padding-top:calc(4px + env(safe-area-inset-top))}\n #app nav button{height:45px}.intro{display:none}\n .tasks .strips{display:none}.tasks .between{margin-bottom:6px}\n .pattern canvas{width:65px}#paintbox{padding-top:10px}\n main.home{--art:min(100%,max(209px,calc(100svh - 415px)),360px)}\n .paper .caption{min-height:27px}.paper .toggle,.actions .round{min-height:28px}.part b{font-size:12px}\n}\n@media(max-width:360px){\n #app{padding-inline:11px}.brand{font-size:17px}.brand svg{width:31px}\n .round,.locale,.back{min-width:34px;min-height:35px}\n .locale,.back{padding-inline:9px}.part:lang(en) b{font-size:10.5px}\n h1,.headText h1{font-size:21px}.heading .eyebrow{font-size:10px}\n .pattern canvas{width:65px}.pattern span{font-size:10px}\n .nudge{gap:4px}.nudge #reset{font-size:12px}.positioner p{font-size:13px}\n .tile b{font-size:12px}.tile{gap:6px}.tile small{font-size:10px}\n #tip{font-size:12px}.go .primary,.go .secondary{font-size:13px}\n}\n@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}.landing{display:none}}\n/* Leave the primary action reachable even if the browser has a short viewport. */\n@media(max-width:850px){\n .tasks{position:relative}.tasks .between{margin-bottom:9px}.tasks .strips{display:grid;position:absolute;left:93px;right:50px;top:8px;margin:0}\n .home .part{padding-block:5px}.home .parts{row-gap:8px}\n .home .part canvas{width:clamp(39px,min(13vw,5.8svh),62px)}\n main.home{--art:min(100%,max(210px,calc(100svh - 541px - env(safe-area-inset-top) - env(safe-area-inset-bottom))),418px)}\n .map,.album,.more{margin:4px 0 auto}\n}\n@media(max-width:850px) and (max-height:795px){\n main.home{--art:min(100%,max(207px,calc(100svh - 506px - env(safe-area-inset-top) - env(safe-area-inset-bottom))),380px)}\n}\n@media(max-width:850px) and (max-height:700px) {\n .home .part small{display:none}.home .part .pin{width:6px;height:6px}.home .part.collected small{display:none}\n main.home{--art:min(100%,max(173px,calc(100svh - 448px - env(safe-area-inset-top) - env(safe-area-inset-bottom))),360px)}\n .home .part canvas{width:38px}.home .part{padding-block:4px}.home .tasks .between{margin-bottom:7px}\n}\n@media(max-height:600px) and (min-width:600px) {\n #app{padding:5px max(10px,env(safe-area-inset-right)) 12px max(10px,env(safe-area-inset-left))}\n #app header{height:38px;max-width:950px;margin:0 0 9px}\n #app nav{position:absolute;top:3px;bottom:auto;left:51%;transform:translateX(-50%);max-width:370px;width:auto;display:flex;border:1px solid #3259691f;padding:3px;gap:1px;border-radius:30px}\n #app nav button{flex-direction:row;font-size:11px;gap:3px;height:32px;padding:0 9px}\n nav button svg{width:16px;height:16px}\n .brand{font-size:16px;gap:5px}.brand svg{width:30px}.headerTools{gap:4px}.locale,.round,.back{min-height:32px;min-width:32px}\n main.home,main.play,main.place{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:'pic title' 'pic tasks';grid-template-rows:auto 1fr;max-width:850px;column-gap:20px;row-gap:6px;align-items:center}\n main.play,main.place{grid-template-rows:auto auto}\n main.home .paper{min-width:0;width:min(100%,max(235px,calc(100svh - 101px)));padding:6px 6px 2px;border-radius:14px}\n .heading{margin:0}.home h1,.headText h1,.positioner h1{font-size:22px;margin-top:2px}\n .intro,.home .part small,.heading .eyebrow{display:none}.tasks{align-self:start}\n .home .between{margin:0 0 6px}.home .parts{gap:7px}.home .part canvas{width:clamp(28px,10.3svh,55px);margin-bottom:1px}\n .home .part{padding:4px 0}.home .part b{font-size:11px}.go{gap:7px;margin-top:9px}\n .primary,.secondary,.go .primary,.go .secondary{padding:7px 8px;min-height:37px;font-size:13px;border-radius:12px}\n .subaction{font-size:12px;margin-top:4px;min-height:28px}\n .boardBox,.mount{min-width:0;width:min(100%,max(242px,calc(100svh - 69px)));padding:6px}\n .pieceHead{margin:0}.pattern canvas{width:77px}.pattern{padding:3px;gap:4px;flex-direction:row-reverse}\n #tip{margin:4px 0}#paintbox{padding:9px 5px 3px}.tools{margin-top:7px;gap:6px}.tools button{min-height:33px;padding:5px 1px}\n .positioner{grid-row:1/3;grid-column:2}\n .paper .caption{padding:0;min-height:30px}.paper .actions .round,.toggle{min-height:28px}\n}\n@media(max-height:600px) and (min-width:600px) and (max-width:729px){nav button svg,.brand svg{display:none}}\n@media(max-height:600px) and (min-width:600px) and (max-width:850px){.map,.album,.more{max-width:100%}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}\n\n#touchText{color:var(--dim);font-size:12px;font-weight:600;white-space:nowrap}\n.part.chosen{background:var(--tint);border-color:var(--tone)}\n.context{font-size:13px;color:var(--sea);padding:7px 13px;border-radius:30px;background:#ddf0e7;margin-top:12px}\n#inScene{width:100%;border-radius:14px}\n@media(min-width:851px){.map{width:min(100%,955px,max(631px,calc((100svh - 333px)*1.5)))}}\n@media(max-width:850px){#touchText{font-size:11px}}\n@media(max-width:850px) and (max-height:750px){#touchText{display:none}}\n@media(max-width:850px) and (max-height:830px){.caption{gap:2px}#touchText{font-size:10px}}\n.result{max-height:51svh;object-fit:contain}.large .context{margin:10px 0 0}.large p{margin-block:9px}\n\n/* The style menu previews the current world and never writes a play record. */\n#surface{gap:5px;padding:0 12px;white-space:nowrap;color:#154d5d}\n.surfaceBox{width:min(760px,96vw)}\n.surfaceOptions,.switchSurface{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}\n.option{padding:6px 6px 13px;border:1px solid var(--rim);border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:6px;background:white;color:#21475a}\n.option canvas{border-radius:11px;width:100%;margin-bottom:4px}\n.option span{font-size:13px;color:#546673;font-weight:600}\n.option.on{box-shadow:0 0 0 2px var(--sea);background:#edf9f4}\n.surfaceBox p{margin:20px 0 3px}\n.switchSurface{padding:4px;gap:5px;border-radius:28px;background:#e6efec;margin:13px auto 0;max-width:320px;font-size:14px}\n.switchSurface button{min-height:33px;border-radius:23px;color:var(--dim)}\n.switchSurface [aria-pressed=true]{color:white;background:var(--inkblue)}\n.switchSurface+.primary{margin-top:11px}\n#variations.remixTile{opacity:1}.remixTile:disabled .loopIcon canvas{filter:saturate(.68)}\n.loopIcon{position:relative;isolation:isolate;overflow:hidden}\n#skyTile{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;z-index:-1}\n.loopIcon>svg{color:white;filter:drop-shadow(0 1px 5px #274f8a);stroke-width:2;width:29%;height:29%}\n@media(min-width:851px) and (max-width:1010px){#app nav{left:49%}.headerTools{gap:5px}#surface{padding:0 9px}.brand{font-size:19px}.brand svg{width:34px}}\n@media(max-width:850px){#surface{font-size:12px;padding:0 10px;gap:4px}.brand{font-size:19px}.brand svg{width:35px}}\n@media(max-width:402px){.surfaceOptions{gap:10px}.option{gap:3px}.option span{font-size:11px}.brand{gap:6px}.headerTools{gap:6px}.brand:lang(en){font-size:18px}.brand:lang(zh){letter-spacing:0}}\n@media(max-width:365px){#surface svg:first-child{display:none}.brand svg{width:29px}.brand:lang(en){font-size:16px}.locale{padding-inline:9px}.headerTools{gap:4px}}\n@media(max-height:600px) and (min-width:600px) and (max-width:980px){.headerTools{gap:3px}.headerTools .locale{padding:0 7px}.brand{font-size:16px}#surface svg:first-child{display:none}#app nav{left:48%}}\n@media(max-height:600px) and (min-width:600px) and (max-width:698px){#app header .brand{font-size:14px}#app header .brand svg{display:none}#app nav{left:46%}#app nav button{padding-inline:6px}}\n\n#loupe{width:100%;aspect-ratio:1;overflow:hidden;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;isolation:isolate}\n#loupe canvas{pointer-events:none;transform-origin:0 0;width:100%;border-radius:0;will-change:transform}\n.zoomRow{display:flex;align-items:center;gap:9px;justify-content:space-between;margin-top:8px;color:var(--dim)}\n.zoomRow small{font-size:12px}\n#zoomStep{min-height:33px;padding-inline:12px;min-width:58px;font-variant-numeric:tabular-nums}\n.artModal .switchSurface{margin-top:7px}\n#app header #surface{white-space:nowrap}\n#app header .brand{flex-shrink:0}\n@media(max-width:355px){.headerTools button#surface{font-size:11px;padding-inline:7px}#app header .brand{font-size:16px}}\n@media(min-width:851px){dialog.artModal{width:min(94vw,calc(84svh - 108px),850px);min-width:330px}}\n@media(max-width:850px) and (orientation:landscape){dialog.artModal{width:max(265px,69svh)}}\n\n\n@media(max-width:540px){\n .surfaceOptions{grid-template-columns:1fr;gap:8px}\n .surfaceOptions .option{display:grid;grid-template-columns:min(26vw,103px) 1fr;grid-template-rows:1fr 1fr;column-gap:14px;row-gap:4px;text-align:left;padding:6px}\n .surfaceOptions .option canvas{grid-row:1/3;grid-column:1;margin:0}\n .surfaceOptions .option b{align-self:end}\n .surfaceOptions .option span{align-self:start;font-size:12px}\n .surfaceBox p{margin-top:12px;font-size:13px}\n}\n/* The remix action spans the map after its two rows of complete worlds. */\n#variations.remixTile{grid-column:1/-1;grid-template-columns:clamp(72px,15vw,128px) 1fr 24px;align-items:center;padding:9px}\n#variations .loopIcon{grid-column:1;aspect-ratio:1.62}\n#variations .loopIcon>svg{width:50%;height:54%}\n";
+const sceneCSS=":host{position:fixed;display:block;inset:0;z-index:1200;color:#183c50;isolation:isolate;text-align:left;line-height:1.45;letter-spacing:normal;--inkblue:#183c50;--sea:#137674;--dim:#516d79;--sun:#ffcb59;--rim:#cddfdb;--cream:#fffdf7;--float:0 3px 0 #183c5012,0 13px 35px #14384c12;--round:ui-rounded,'Nunito','Avenir Next','PingFang SC','Microsoft Yahei','Noto Sans CJK SC',system-ui,sans-serif;font:600 16px/1.45 var(--round);-webkit-text-size-adjust:100%;color-scheme:light}\n*,*:before,*:after{box-sizing:border-box} :where(h1,h2,p,ol){margin:0} [hidden]{display:none!important}\nsvg{display:block;flex:none} canvas,img{display:block;max-width:100%}\nbutton{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;color:inherit;padding:0;cursor:pointer;font:inherit;font-weight:750;letter-spacing:inherit;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;transition:background .15s,transform .15s,box-shadow .15s;min-width:0}\nbutton:disabled{cursor:default}button:active:not(:disabled){transform:translateY(2px)}:focus-visible{outline:3px solid #df8030;outline-offset:3px}button:disabled:not(.toggle,.ink){opacity:.52}\n#app{height:100%;width:100%;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;position:relative;\n background:radial-gradient(#233f4810 .85px,transparent 1px) 0 0 / 17px 17px,linear-gradient(156deg,#fff9e9 3%,#faf9ee 50%,var(--tint) 105%);\n padding:calc(18px + env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}\n#app>*{flex:none}\n#app header{width:min(1080px,100%);height:54px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:24px}\n.brand,.headerTools,.pager,.caption,.between,.actions,.go,.buttons,.tools,.eyebrow,.pages,.nudge,.ph,.sectionTitle,.back{display:flex;align-items:center;gap:10px}\n.brand{font-size:24px;letter-spacing:-1px;font-weight:950;gap:9px;color:#173f51}\n.brand:lang(zh){letter-spacing:1px}.brand svg{filter:drop-shadow(0 2px white)}\n#app nav{display:flex;position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);gap:3px;background:#ffffffb0;padding:4px;border:1px solid #3259691f;border-radius:40px;box-shadow:0 2px 0 #2349580c}\nnav button{color:#486374;border-radius:25px;height:40px;font-size:14px;padding:0 17px;gap:7px;white-space:nowrap}\nnav button.active{background:var(--inkblue);color:white}nav .active svg{color:#ffd26b}\n.round,.locale,.back{min-height:40px;min-width:40px;border-radius:50%;background:#fffdf6;border:1px solid #c9d9d7;box-shadow:0 2px 0 #183c5014}\n.locale,.back{border-radius:28px;font-size:14px;padding:0 15px}\n.hTitle{font-size:18px}.round:hover,.locale:hover,.back:hover,.secondary:hover{background:#f1faf6}\nmain{position:relative;width:min(100%,1050px);margin:auto 0;animation:come .23s ease-out}\nmain.home,main.play,main.place{display:grid;grid-template-columns:1.13fr 1fr;grid-template-areas:'pic title' 'pic tasks';grid-template-rows:auto 1fr;column-gap:clamp(28px,4.5vw,65px);align-items:center}\n.heading{grid-area:title;display:flex;justify-content:space-between;align-items:center;gap:5px;width:100%;margin-top:5px}\n.eyebrow{font-size:12px;line-height:1.3;letter-spacing:1.2px;font-weight:850;color:var(--tone);gap:9px;font-variant-numeric:tabular-nums}\n.eyebrow i{height:3px;width:3px;border-radius:9px;background:currentColor}.tinyDot{width:13px;height:13px;box-shadow:inset 0 0 0 4px currentColor;border-radius:15px}\nh1,h2,b,strong{font-weight:850}h1{font-size:clamp(30px,3.4vw,42px);letter-spacing:-1.25px;line-height:1.15;margin:8px 0 0;text-wrap:balance}\nh1:lang(zh){letter-spacing:.025em}h2{font-size:18px;line-height:1.35}\np,.intro{font-size:15px;font-weight:550;color:var(--dim);line-height:1.55}\n.paper,.boardBox,.mount{grid-area:pic;position:relative;background:var(--cream);border:1px solid #c9d6d2;box-shadow:0 4px 0 #e0decd,0 17px 36px #0f384919;border-radius:26px;padding:15px;max-width:100%;width:100%;justify-self:center}\n.paper:before,.paper:after{position:absolute;content:'';background:repeating-linear-gradient(90deg,#fad27cf0 0 9px,#ffdf94e8 9px 17px);width:78px;height:22px;transform:rotate(-32deg);top:6px;left:-11px;z-index:2;pointer-events:none;box-shadow:0 1px 1px #b68a4936}\n.paper:after{left:auto;right:-11px;transform:rotate(32deg)}\n.photo{position:relative;overflow:hidden;border-radius:15px;cursor:zoom-in;isolation:isolate;box-shadow:0 0 0 1px #133e4c24}\n#view,#board,#layoutView{width:100%;height:auto;aspect-ratio:1/1}\n.caption,.between,.ph,.sectionTitle{justify-content:space-between}\n.caption{padding:11px 2px 0;min-height:40px;font-size:14px}.toggle{color:var(--tone);font-size:14px;min-height:36px;padding:0 11px;border-radius:25px;background:var(--tint)}\n.actions .round{background:transparent;box-shadow:none;min-height:36px;min-width:36px;border:0}\n.tasks{grid-area:tasks;align-self:stretch;display:flex;flex-direction:column;justify-content:center}\n.intro{margin:7px 0 20px}.counter{font-size:15px;color:var(--dim);font-weight:650}.counter b{font-size:20px;color:var(--tone)}\n.strips{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0 20px}\n.strips div{height:7px;border-radius:9px;background:#dae2dc;border:1px solid #123f4d08}\n.strips .filled{background:var(--tone)}.strips .started{background:#edb447}\n.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}\n.part,.tile,.mode,.storage,.empty{background:#fffef9;border:1.5px solid #d9e2dc;box-shadow:0 3px 0 #153c4a10;position:relative}\n.part{display:flex;flex-direction:column;gap:2px;padding:10px 3px 11px;border-radius:19px;line-height:1.25;transition:.17s}\n.part canvas{width:clamp(57px,min(9vw,10vh),90px);margin-bottom:4px}\n.part b{font-size:clamp(12px,1.1vw,15.5px);letter-spacing:-.15px}.part small,.tile small,.mode small{font-size:12px;color:var(--dim);font-weight:600}\n.part.current{box-shadow:0 0 0 1.5px var(--tone),0 4px 0 #2561682b;background:#fffef8;border-color:var(--tone)}\n.part.collected{background:var(--tint);border-color:#afcec8}\n.part em,.pin{position:absolute;top:7px;right:7px;width:21px;height:21px;background:var(--tone);color:white;border-radius:21px;display:grid;place-items:center}\n.pin{width:9px;height:9px;background:#eba642}\n.go{margin-top:22px;gap:12px}\n.primary,.secondary,.tools button,.rowButton{padding:11px 16px;border-radius:17px;min-height:50px;font-size:16px;gap:9px}\n.primary{background:var(--inkblue);color:white;box-shadow:0 4px 0 #0b2534,0 6px 12px #183c501a;width:100%;font-weight:830}\n.primary svg{color:#ffcf61}.primary:hover{background:#21536a}.secondary,.tools button,.rowButton{background:var(--cream);border:1px solid #b9ceca;box-shadow:0 3px 0 #17394b16;font-size:14px}\n.go .primary{flex:1;width:auto}.go .secondary{white-space:nowrap}.subaction{margin:14px auto 0;color:var(--tone);font-size:14px;min-height:36px}\n#alert,#toast{color:#6b420e;background:#ffefc7;border-radius:12px;font-size:13px;padding:8px 14px;margin-bottom:12px;text-align:center;z-index:4}\n#alert button{text-decoration:underline}#toast{background:#153d51;box-shadow:var(--float);color:white;position:absolute;bottom:calc(75px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:12;max-width:90%;width:max-content;font-size:15px;padding:12px 17px;pointer-events:none}\n.landing{position:absolute;transform:translate(-50%,-50%);animation:land .82s cubic-bezier(.25,.8,.35,1) forwards;pointer-events:none}\n@keyframes land{0%{opacity:.25;transform:translate(-50%,-58%) scale(1.8) rotate(-9deg);filter:drop-shadow(0 6px 6px #162d44aa)}52%{opacity:1;transform:translate(-50%,-50%) scale(1.04);filter:drop-shadow(0 0 9px #ffe97f)}100%{opacity:0}}\n@keyframes come{from{opacity:.65;transform:translateY(4px)}}\n@media(hover:hover){\n .part:hover,.tile:not(:disabled):hover,.mode:hover{transform:translateY(-3px);border-color:var(--tone);box-shadow:0 4px 0 #26575317,0 4px 14px #2854640e}\n nav button:not(.active):hover{background:#fff}\n}\nmain.play,main.place{grid-template-columns:1.16fr 1fr;grid-template-rows:auto auto;align-content:center}\n.boardBox,.mount{padding:10px;border-radius:22px;width:min(100%,max(400px,75svh))}\n#board,#layoutView,#refBig{border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;background:#f4f3e8;box-shadow:inset 0 2px 5px #16384322}\n#layoutView{cursor:grab}#layoutView:active{cursor:grabbing}\n.pieceHead{grid-area:title;display:flex;align-items:center;justify-content:space-between;align-self:end;gap:18px;width:100%;margin-bottom:20px}\n.headText{flex:1}.headText h1,.positioner h1{font-size:clamp(25px,2.9vw,36px)}\n.meter{height:8px;border-radius:6px;background:#dbe3dd;margin-top:18px;overflow:hidden}\n#fill{background:var(--tone);height:100%;border-radius:inherit;transition:width .2s}\n#count{display:block;font-size:14px;color:var(--tone);margin:5px 0 0}\n.pattern{border:1px solid var(--rim);background:white;box-shadow:var(--float);border-radius:16px;padding:9px;flex-direction:column;gap:5px;font-size:13px}\n.pattern span{display:flex;align-items:center;gap:5px}.pattern canvas{width:clamp(105px,12vw,155px)}\n.tray{grid-area:tasks;align-self:start;min-width:0;width:100%}\n#tip{font-size:14px;color:var(--dim);min-height:26px;line-height:1.35;margin-bottom:4px}\n#paintbox{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:center;background:white;border:1px solid var(--rim);border-radius:19px;box-shadow:var(--float);padding:14px 7px 9px;gap:4px}\n.ink{flex-direction:column;gap:7px;font-size:15px;color:var(--dim);font-variant-numeric:tabular-nums;position:relative}\n.ink span{background:var(--ink);border-radius:100%;aspect-ratio:1;width:clamp(25px,85%,42px);border:1px solid #11304435;box-shadow:inset 0 -3px #102a4622,0 2px 0 #1d455111;display:grid;place-items:center}\n.ink span:after{content:'';width:31%;aspect-ratio:1;border-radius:50%;background:#143b5199;box-shadow:0 1px #ffffffa3}\n.ink[aria-pressed=true] span{outline:2.5px solid #173d51;outline-offset:2px}\n.ink[aria-pressed=true] small{color:var(--inkblue);font-weight:900}\n.ink[disabled] span{opacity:.3}\n.tools{margin-top:16px;gap:9px}\n.tools button{flex:1;min-height:46px;padding:9px 2px;gap:6px}\n.tools button[aria-pressed=true]{background:var(--tone);color:white}\n#place{margin-top:13px}\n.magnifier{position:absolute;width:100px;pointer-events:none;border:3px solid white;background:var(--cream);box-shadow:0 2px 14px #0c2e4d35;border-radius:14px;overflow:hidden}\n.positioner{grid-column:2;grid-row:1/-1}.positioner p{margin:15px 0 22px;min-height:46px}.positioner .error{color:#a73625}\n.nudge{gap:7px}.nudge button{flex:1;min-width:0;border-radius:12px;min-height:44px}.nudge #reset{flex:1.8;padding:5px;gap:5px}\n#upOne svg{transform:rotate(-90deg)}#downOne svg{transform:rotate(90deg)}\n.map,.album,.more{width:min(100%,955px)}\n.sectionTitle{margin:0 0 22px}.sectionTitle h1{margin:0 0 6px;font-size:32px}.sectionTitle>b{font-size:20px;color:var(--tone);white-space:nowrap}\n.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px}\n.tile{padding:10px 10px 15px;display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:12px;border-radius:20px;text-align:left;color:var(--tone)}\n.tile canvas,.loopIcon{width:100%;aspect-ratio:1/1;grid-column:1/-1;border-radius:12px}\n.loopIcon{display:grid;place-items:center;background:repeating-linear-gradient(-45deg,var(--tint) 0 15px,#fff9e7 15px 30px);color:var(--tone)}\n.labelBlock{display:grid;gap:3px;padding-left:5px;color:var(--inkblue);line-height:1.25;min-width:0;overflow-wrap:anywhere}\n.tile.selected{border-color:var(--tone);box-shadow:0 0 0 1.5px var(--tone)}\n.pages{justify-content:center;margin:18px auto;gap:20px;font-size:14px}\n.empty,.storage{margin-top:24px;border-radius:20px;padding:20px}\n.storage p,.empty p{margin:6px 0 16px;font-size:14px}.empty{text-align:center;padding:32px 15px}\n.empty>svg{margin:0 auto 12px;color:var(--tone)}.empty .primary{max-width:230px}\n.buttons .secondary{min-height:42px;padding:8px 13px}\n.gameList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}\n.mode{border-radius:20px;padding:20px;gap:12px;text-align:left}.mode .labelBlock{flex:1}.gameIcon{background:var(--tint);border-radius:14px;color:var(--tone);padding:13px}\n.mode:nth-child(2n) .gameIcon{background:#ffe9b6;color:#9e5a19}\ndialog{border:1px solid #ddd9c8;color:inherit;background:var(--cream);width:min(430px,94vw);max-width:none;max-height:90svh;padding:20px;border-radius:25px;margin:auto;box-shadow:0 22px 65px #162e4859;text-align:center;overscroll-behavior:contain}\ndialog::backdrop{background:#112c43a1;backdrop-filter:blur(5px)}\ndialog.large,dialog.patternModal{width:min(94vw,74svh,700px)}\ndialog[open]{animation:come .18s ease-out}\n.ph{margin-bottom:14px;text-align:left}.ph h2{font-size:19px}.ph .round{flex-shrink:0}\ndialog p{margin:12px 0 15px;font-size:14px}\n.steps{list-style:none;padding:2px 0 20px;text-align:left;font-size:14px;font-weight:550}\n.steps li{display:flex;gap:16px;margin:11px 0}.steps b{color:var(--sea);font-size:17px}\n.rowButton{width:100%;margin:6px 0;justify-content:space-between;border-radius:13px}\n#sticker{width:57%;margin:auto}\n#enlarged,#refBig,.result,.reward canvas{width:100%;border-radius:12px}\n#enlarged+.primary{margin-top:12px}\n.result{-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}\n.reward{position:relative;width:82%;margin:0 auto 28px}.medal{position:absolute;right:-11px;bottom:-18px;display:grid;place-items:center;background:#ffcb4b;border:5px solid white;width:62px;height:62px;border-radius:50%;box-shadow:var(--float);transform:rotate(12deg)}\n.medal svg{fill:#ffffea;stroke:#a94a15}\n@media(min-width:851px) and (max-width:990px){nav button{font-size:13px;padding:0 10px;gap:4px}#app nav{left:53%}.brand{font-size:20px}.part canvas{width:64px}.go .primary{font-size:15px}}\n@media(min-width:851px) and (max-height:755px){#app header{margin-bottom:15px}.paper{max-width:calc(100svh - 177px);min-width:390px}.part canvas{width:clamp(47px,9svh,69px)}.part{padding-block:7px}.strips{margin-bottom:12px}.intro{margin-bottom:10px}.go{margin-top:16px}.heading h1{font-size:32px}.heading{margin-top:0}}\n@media(max-width:850px){\n  #app{--bottom:65px;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(var(--bottom) + 18px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}\n  #app[data-view=play],#app[data-view=place]{--bottom:2px}\n  #app header{max-width:590px;height:47px;margin-bottom:10px} .brand{font-size:20px;gap:7px}.brand svg{width:37px;height:auto}\n  #app nav{position:fixed;top:auto;bottom:0;left:0;transform:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:20px 20px 0 0;background:#fffef8;width:100%;gap:1px;padding:6px max(10px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));border:1px solid var(--rim);border-bottom:0;box-shadow:0 -5px 24px #183a490a;z-index:3}\n  nav button{font-size:12px;height:51px;flex-direction:column;padding:0 4px;gap:3px;background:none;line-height:1.2}\n  nav button.active{background:var(--tint);color:var(--tone);border-radius:17px}nav .active svg{color:var(--tone)}\n  .round,.locale,.back{min-width:38px;min-height:38px}.locale,.back{padding:0 13px;font-size:13px}\n  .headerTools,.pager,.actions{gap:7px}.hTitle{font-size:15px}\n  main{max-width:590px}\n  main.home,main.play,main.place{display:flex;flex-direction:column;gap:clamp(9px,1.65svh,19px);max-width:490px;justify-content:center}\n  main.home{--art:min(100%,max(244px,calc(100svh - 487px)),420px)}\n  .heading{margin:0}.eyebrow{font-size:10px;gap:7px}.tinyDot{width:10px;height:10px;box-shadow:inset 0 0 0 3px currentColor}\n  h1,.headText h1,.positioner h1{font-size:clamp(23px,6vw,30px);margin-top:4px}\n  h2{font-size:16px}\n  .paper{width:var(--art);padding:8px 8px 4px;border-radius:18px;box-shadow:0 3px 0 #dfdece,0 8px 25px #14374612}\n  .paper:before,.paper:after{width:48px;height:15px;left:-8px;top:3px}.paper:after{left:auto;right:-8px}\n  .photo{border-radius:11px}.caption{padding:4px 0 0;min-height:35px}.toggle{min-height:31px;gap:6px;font-size:12px;padding:0 10px}.actions .round{min-height:32px;min-width:33px}\n  .intro{display:none}.tasks{width:100%}\n  .tasks .between h2{font-size:15px}.counter,.counter b{font-size:14px}\n  .strips{margin:5px 0 11px;gap:4px}.strips div{height:5px}\n  .parts{gap:9px 10px}.part{border-radius:14px;padding:7px 2px;gap:1px}\n  .part canvas{width:clamp(40px,min(13vw,6.1svh),67px);margin:0 0 2px}\n  .part b{font-size:clamp(12px,3.36vw,15px)}.part:lang(en) b{font-size:clamp(11px,3vw,14px)}\n  .part small{font-size:11px}.part em{width:17px;height:17px;top:4px;right:4px}\n  .go{margin-top:14px;gap:9px}.primary,.secondary{font-size:15px;padding:10px 11px;min-height:47px;border-radius:14px;gap:6px}.secondary{font-size:14px}\n  .home .subaction{margin-top:9px}\n  main.play{max-width:min(100%,max(380px,calc(100svh - 334px)),545px)}\n  .pieceHead{order:-1;gap:14px;margin:0}.headText{width:auto;flex:1}\n  .meter{margin-top:9px;height:6px}#count{font-size:12px;margin-top:3px}\n  .pattern{flex-direction:row-reverse;gap:6px;padding:5px 6px;border-radius:12px}\n  .pattern canvas{width:clamp(72px,11.3svh,109px)}.pattern span{font-size:11px;flex-direction:column;gap:3px}\n  .boardBox,.mount{min-width:0;width:100%;padding:7px;border-radius:16px}#board,#layoutView{border-radius:11px}\n  #tip{margin:0 0 6px;font-size:13px;min-height:18px;line-height:1.34;text-align:center}\n  #paintbox{padding:12px 6px 6px;border-radius:15px;gap:3px}.ink{font-size:14px;gap:6px}\n  .tools{margin-top:12px;gap:9px}.tools button{font-size:13px;padding-block:8px;min-height:44px;border-radius:13px}\n  .positioner{width:100%}.positioner p{margin:7px 0 12px;font-size:14px;min-height:0}\n  .sectionTitle{margin-bottom:16px}.sectionTitle h1{font-size:25px}.sectionTitle p{font-size:13px}.sectionTitle>b{font-size:17px}\n  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}\n  .tile{padding:7px 7px 12px;border-radius:15px;grid-template-columns:minmax(0,1fr) 17px;gap:8px}\n  .tile svg:not(.loopIcon svg){width:17px}.tile b{font-size:14px}.labelBlock{padding-left:2px}.tile small{font-size:11px}\n  .storage{padding:15px}.storage p{font-size:13px}\n  .gameList{grid-template-columns:1fr;gap:11px}.mode{padding:12px 14px;border-radius:16px;font-size:15px}.gameIcon{padding:9px}\n  dialog{padding:15px}.steps{font-size:14px}.ph h2{font-size:17px}\n}\n@media(max-width:850px) and (max-height:795px){\n #app header{margin:0 0 6px;height:42px}main.home,main.play{gap:10px}\n .part{padding-block:5px}.part canvas{width:clamp(39px,5.8svh,46px)}.parts{gap:8px}\n .strips{margin:4px 0 8px}.home .go{margin-top:11px}.home .primary{min-height:43px}\n main.home{--art:min(100%,max(232px,calc(100svh - 448px)),380px)}\n}\n@media(max-width:850px) and (max-height:700px){\n #app{--bottom:57px;padding-top:calc(4px + env(safe-area-inset-top))}\n #app nav button{height:45px}.intro{display:none}\n .tasks .strips{display:none}.tasks .between{margin-bottom:6px}\n .pattern canvas{width:65px}#paintbox{padding-top:10px}\n main.home{--art:min(100%,max(209px,calc(100svh - 415px)),360px)}\n .paper .caption{min-height:27px}.paper .toggle,.actions .round{min-height:28px}.part b{font-size:12px}\n}\n@media(max-width:360px){\n #app{padding-inline:11px}.brand{font-size:17px}.brand svg{width:31px}\n .round,.locale,.back{min-width:34px;min-height:35px}\n .locale,.back{padding-inline:9px}.part:lang(en) b{font-size:10.5px}\n h1,.headText h1{font-size:21px}.heading .eyebrow{font-size:10px}\n .pattern canvas{width:65px}.pattern span{font-size:10px}\n .nudge{gap:4px}.nudge #reset{font-size:12px}.positioner p{font-size:13px}\n .tile b{font-size:12px}.tile{gap:6px}.tile small{font-size:10px}\n #tip{font-size:12px}.go .primary,.go .secondary{font-size:13px}\n}\n@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}.landing{display:none}}\n/* Leave the primary action reachable even if the browser has a short viewport. */\n@media(max-width:850px){\n .tasks{position:relative}.tasks .between{margin-bottom:9px}.tasks .strips{display:grid;position:absolute;left:93px;right:50px;top:8px;margin:0}\n .home .part{padding-block:5px}.home .parts{row-gap:8px}\n .home .part canvas{width:clamp(39px,min(13vw,5.8svh),62px)}\n main.home{--art:min(100%,max(210px,calc(100svh - 541px - env(safe-area-inset-top) - env(safe-area-inset-bottom))),418px)}\n .map,.album,.more{margin:4px 0 auto}\n}\n@media(max-width:850px) and (max-height:795px){\n main.home{--art:min(100%,max(207px,calc(100svh - 506px - env(safe-area-inset-top) - env(safe-area-inset-bottom))),380px)}\n}\n@media(max-width:850px) and (max-height:700px) {\n .home .part small{display:none}.home .part .pin{width:6px;height:6px}.home .part.collected small{display:none}\n main.home{--art:min(100%,max(173px,calc(100svh - 448px - env(safe-area-inset-top) - env(safe-area-inset-bottom))),360px)}\n .home .part canvas{width:38px}.home .part{padding-block:4px}.home .tasks .between{margin-bottom:7px}\n}\n@media(max-height:600px) and (min-width:600px) {\n #app{padding:5px max(10px,env(safe-area-inset-right)) 12px max(10px,env(safe-area-inset-left))}\n #app header{height:38px;max-width:950px;margin:0 0 9px}\n #app nav{position:absolute;top:3px;bottom:auto;left:51%;transform:translateX(-50%);max-width:370px;width:auto;display:flex;border:1px solid #3259691f;padding:3px;gap:1px;border-radius:30px}\n #app nav button{flex-direction:row;font-size:11px;gap:3px;height:32px;padding:0 9px}\n nav button svg{width:16px;height:16px}\n .brand{font-size:16px;gap:5px}.brand svg{width:30px}.headerTools{gap:4px}.locale,.round,.back{min-height:32px;min-width:32px}\n main.home,main.play,main.place{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:'pic title' 'pic tasks';grid-template-rows:auto 1fr;max-width:850px;column-gap:20px;row-gap:6px;align-items:center}\n main.play,main.place{grid-template-rows:auto auto}\n main.home .paper{min-width:0;width:min(100%,max(235px,calc(100svh - 101px)));padding:6px 6px 2px;border-radius:14px}\n .heading{margin:0}.home h1,.headText h1,.positioner h1{font-size:22px;margin-top:2px}\n .intro,.home .part small,.heading .eyebrow{display:none}.tasks{align-self:start}\n .home .between{margin:0 0 6px}.home .parts{gap:7px}.home .part canvas{width:clamp(28px,10.3svh,55px);margin-bottom:1px}\n .home .part{padding:4px 0}.home .part b{font-size:11px}.go{gap:7px;margin-top:9px}\n .primary,.secondary,.go .primary,.go .secondary{padding:7px 8px;min-height:37px;font-size:13px;border-radius:12px}\n .subaction{font-size:12px;margin-top:4px;min-height:28px}\n .boardBox,.mount{min-width:0;width:min(100%,max(242px,calc(100svh - 69px)));padding:6px}\n .pieceHead{margin:0}.pattern canvas{width:77px}.pattern{padding:3px;gap:4px;flex-direction:row-reverse}\n #tip{margin:4px 0}#paintbox{padding:9px 5px 3px}.tools{margin-top:7px;gap:6px}.tools button{min-height:33px;padding:5px 1px}\n .positioner{grid-row:1/3;grid-column:2}\n .paper .caption{padding:0;min-height:30px}.paper .actions .round,.toggle{min-height:28px}\n}\n@media(max-height:600px) and (min-width:600px) and (max-width:729px){nav button svg,.brand svg{display:none}}\n@media(max-height:600px) and (min-width:600px) and (max-width:850px){.map,.album,.more{max-width:100%}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}\n\n#touchText{color:var(--dim);font-size:12px;font-weight:600;white-space:nowrap}\n.part.chosen{background:var(--tint);border-color:var(--tone)}\n.context{font-size:13px;color:var(--sea);padding:7px 13px;border-radius:30px;background:#ddf0e7;margin-top:12px}\n#inScene{width:100%;border-radius:14px}\n@media(min-width:851px){.map{width:min(100%,955px,max(631px,calc((100svh - 333px)*1.5)))}}\n@media(max-width:850px){#touchText{font-size:11px}}\n@media(max-width:850px) and (max-height:750px){#touchText{display:none}}\n@media(max-width:850px) and (max-height:830px){.caption{gap:2px}#touchText{font-size:10px}}\n.result{max-height:51svh;object-fit:contain}.large .context{margin:10px 0 0}.large p{margin-block:9px}\n\n/* The style menu previews the current world and never writes a play record. */\n#surface{gap:5px;padding:0 12px;white-space:nowrap;color:#154d5d}\n.surfaceBox{width:min(760px,96vw)}\n.surfaceOptions,.switchSurface{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}\n.option{padding:6px 6px 13px;border:1px solid var(--rim);border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:6px;background:white;color:#21475a}\n.option canvas{border-radius:11px;width:100%;margin-bottom:4px}\n.option span{font-size:13px;color:#546673;font-weight:600}\n.option.on{box-shadow:0 0 0 2px var(--sea);background:#edf9f4}\n.surfaceBox p{margin:20px 0 3px}\n.switchSurface{padding:4px;gap:5px;border-radius:28px;background:#e6efec;margin:13px auto 0;max-width:320px;font-size:14px}\n.switchSurface button{min-height:33px;border-radius:23px;color:var(--dim)}\n.switchSurface [aria-pressed=true]{color:white;background:var(--inkblue)}\n.switchSurface+.primary{margin-top:11px}\n#variations.remixTile{opacity:1}.remixTile:disabled .loopIcon canvas{filter:saturate(.68)}\n.loopIcon{position:relative;isolation:isolate;overflow:hidden}\n#skyTile{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;z-index:-1}\n.loopIcon>svg{color:white;filter:drop-shadow(0 1px 5px #274f8a);stroke-width:2;width:29%;height:29%}\n@media(min-width:851px) and (max-width:1010px){#app nav{left:49%}.headerTools{gap:5px}#surface{padding:0 9px}.brand{font-size:19px}.brand svg{width:34px}}\n@media(max-width:850px){#surface{font-size:12px;padding:0 10px;gap:4px}.brand{font-size:19px}.brand svg{width:35px}}\n@media(max-width:402px){.surfaceOptions{gap:10px}.option{gap:3px}.option span{font-size:11px}.brand{gap:6px}.headerTools{gap:6px}.brand:lang(en){font-size:18px}.brand:lang(zh){letter-spacing:0}}\n@media(max-width:365px){#surface svg:first-child{display:none}.brand svg{width:29px}.brand:lang(en){font-size:16px}.locale{padding-inline:9px}.headerTools{gap:4px}}\n@media(max-height:600px) and (min-width:600px) and (max-width:980px){.headerTools{gap:3px}.headerTools .locale{padding:0 7px}.brand{font-size:16px}#surface svg:first-child{display:none}#app nav{left:48%}}\n@media(max-height:600px) and (min-width:600px) and (max-width:698px){#app header .brand{font-size:14px}#app header .brand svg{display:none}#app nav{left:46%}#app nav button{padding-inline:6px}}\n\n#loupe{width:100%;aspect-ratio:1;overflow:hidden;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;isolation:isolate}\n#loupe canvas{pointer-events:none;transform-origin:0 0;width:100%;border-radius:0;will-change:transform}\n.zoomRow{display:flex;align-items:center;gap:9px;justify-content:space-between;margin-top:8px;color:var(--dim)}\n.zoomRow small{font-size:12px}\n#zoomStep{min-height:33px;padding-inline:12px;min-width:58px;font-variant-numeric:tabular-nums}\n.artModal .switchSurface{margin-top:7px}\n#app header #surface{white-space:nowrap}\n#app header .brand{flex-shrink:0}\n@media(max-width:355px){.headerTools button#surface{font-size:11px;padding-inline:7px}#app header .brand{font-size:16px}}\n@media(min-width:851px){dialog.artModal{width:min(94vw,calc(84svh - 108px),850px);min-width:330px}}\n@media(max-width:850px) and (orientation:landscape){dialog.artModal{width:max(265px,69svh)}}\n\n\n@media(max-width:540px){\n .surfaceOptions{grid-template-columns:1fr;gap:8px}\n .surfaceOptions .option{display:grid;grid-template-columns:min(26vw,103px) 1fr;grid-template-rows:1fr 1fr;column-gap:14px;row-gap:4px;text-align:left;padding:6px}\n .surfaceOptions .option canvas{grid-row:1/3;grid-column:1;margin:0}\n .surfaceOptions .option b{align-self:end}\n .surfaceOptions .option span{align-self:start;font-size:12px}\n .surfaceBox p{margin-top:12px;font-size:13px}\n}\n/* The remix action spans the map after its two rows of complete worlds. */\n#variations.remixTile{grid-column:1/-1;grid-template-columns:clamp(72px,15vw,128px) 1fr 24px;align-items:center;padding:9px}\n#variations .loopIcon{grid-column:1;aspect-ratio:1.62}\n#variations .loopIcon>svg{width:50%;height:54%}\n/* The studio lives above the old screens, with the same navigation dock\n   on every browsing surface. Gameplay keeps the full viewport. */\n:host{--deep:#123c4f;--sea:#007969;--mint:#dbf1ea;--pale:#f1f6f4;--inkblue:var(--deep);--glass:#fffffff2;--dim:#486573;--rim:#d6e5e1;--foot:calc(70px + env(safe-area-inset-bottom))}\n:host([data-remote]){pointer-events:none}\n#app[data-view=remote]{background:transparent;padding:0;overflow:hidden}\n#app[data-view=remote]>:not(nav){display:none!important}\n#app[data-view=remote]>nav{pointer-events:auto}\n#app:not([data-view=play],[data-view=place],[data-view=remote]){\n padding:calc(14px + env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) calc(var(--foot) + 21px) max(24px,env(safe-area-inset-left));\n background:radial-gradient(ellipse at 10% 90%,var(--tint),transparent 52%),linear-gradient(138deg,#faf9f3,#f8fcfa 63%,#f6f4ec)\n}\n#app nav:not([hidden]){\n position:fixed;inset:auto 0 0;transform:none;max-width:none;width:100%;height:var(--foot);margin:0;\n background:var(--glass);border:0;border-top:1px solid var(--rim);border-radius:0;box-shadow:0 -7px 30px #173e5006;\n display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:2px;\n padding:4px max(env(safe-area-inset-right),calc((100vw - 740px)/2),8px) calc(4px + env(safe-area-inset-bottom)) max(env(safe-area-inset-left),calc((100vw - 740px)/2),8px);\n z-index:9;backdrop-filter:blur(15px)\n}\n#app nav:not([hidden]) button{font-size:15px;line-height:1;flex-direction:row;gap:9px;height:48px;border-radius:17px;padding:0 7px;letter-spacing:.02em;color:#58747d}\n#app nav:not([hidden]) button.active{color:var(--sea);background:var(--mint);font-weight:850}\n#app nav:not([hidden]) svg{width:23px;height:23px;display:block;color:inherit}\n#app:not([data-view=play],[data-view=place]) header{margin:0 auto 14px;max-width:1050px;height:47px}\n#app header .brand{letter-spacing:0;font-weight:900;font-size:22px}\n#app header .brand:lang(en){letter-spacing:-.65px}\n.brandBeads{display:inline-flex;gap:3px;align-items:center;--size:14px}\n.brandBeads i{width:var(--size);height:var(--size);border-radius:50%;background:radial-gradient(circle,white 0 17%,transparent 20%),var(--sea)}\n.brandBeads i+i{background-color:#ffb53f}.brandBeads i:last-child{background-color:#ee7452}\n#settings,#app header #surface{height:39px;min-height:39px;font-size:14px;gap:6px;white-space:nowrap}\n#app header #surface{background:var(--mint);border:none;color:#006e60;box-shadow:none;padding:0 14px}\n#app header #surface svg:first-child{display:none}\n#settings{padding:0 4px;color:var(--dim);font-weight:700}\n.settings .rowButton{justify-content:start;gap:14px;background:white;border:1px solid var(--rim);box-shadow:none;min-height:54px}\n.settings .rowButton b{margin-left:auto;color:var(--sea)}\n.settings p,.picker p{margin-bottom:0}\n.textlink{min-height:42px;gap:4px;color:var(--sea);font-size:15px;white-space:nowrap}\n#app main.home{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);grid-template-rows:min-content min-content;\n gap:0 clamp(34px,5vw,74px);align-items:center;align-content:center;max-width:1050px;--art:min(100%,max(292px,calc(100dvh - var(--foot) - 123px)))}\n.home .heading{margin:0 0 16px;align-items:flex-end;align-self:end}\n.home h1{margin:10px 0 0;text-wrap:balance}\n.home .eyebrow{color:var(--sea)}\n.home .frame{grid-area:pic;isolation:isolate;position:relative;width:var(--art);justify-self:center;min-width:0;align-self:center}\n.home .photo{border-radius:25px;box-shadow:0 18px 40px -15px #12384b3b,0 0 0 1px #163e5112;background:var(--tint)}\n.frame .tag,.frame #expand,.frame #toggle{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;background:#123b50e8;color:white;font-size:14px;font-weight:750;box-shadow:0 2px 12px #13223920;border:0;border-radius:30px;backdrop-filter:blur(6px)}\n.frame .tag{top:14px;left:14px;padding:7px 15px;pointer-events:none}\n.frame #expand{top:13px;right:13px;min-width:37px;min-height:37px;background:#123b50ad}\n.frame #toggle{bottom:14px;right:14px;background:#fffffff2;color:#075e56;padding:0 19px;min-height:37px}\n.home .blurb{font-weight:550;font-size:16px;margin:0 0 26px}\n.home .tasks{align-self:start;display:flex;gap:0;justify-content:start}\n#app .home .between{margin:0;min-height:44px}\n.home .between h2{font-size:18px;letter-spacing:.01em}\n#app .home .strips{position:static;display:grid;gap:5px;margin:3px 0 0}\n.home .strips div{border:none;background:#dfebe7;height:7px}\n.home .strips .filled{background:var(--sea)}.home .strips .started{background:#ffb642}\n.upcoming{display:flex;align-items:center;gap:13px;min-width:0;min-height:100px;font-weight:620;font-size:16px;color:var(--dim);line-height:1.35}\n.upcoming canvas{width:72px;flex-shrink:0}.upcoming span{flex:1;min-width:0;overflow-wrap:anywhere}.upcoming svg{color:var(--sea)}\n#download{font-size:14px;flex:none}\n#go,.primary{border:0;background:#096460;box-shadow:0 3px 7px #143d4c10;color:white}\n#go{font-size:20px;min-height:60px;letter-spacing:.02em;line-height:1.2}\n#go:hover,.primary:hover{background:#00514e}\n#carry{text-align:center}#resumeLast{max-width:100%;overflow:hidden;white-space:normal;font-size:14px;overflow-wrap:anywhere}\n.picker{width:min(94vw,510px);padding:21px;background:#fffefb}\n.picker .go{margin-top:16px}.picker .go>*{flex:1}\n.picker .part{gap:6px;justify-content:start;box-shadow:none;background:#f7faf7;border-color:var(--rim)}\n.picker .part canvas{width:min(18vw,90px)}\n.picker .part.current{border-color:var(--sea);box-shadow:0 0 0 1px var(--sea);background:white}\n.picker .part.collected{background:var(--mint)}\n.picker .part b{flex:1;display:flex;align-items:center}\n.picker .part b:lang(en){font-size:13px}\n.picker .part small{font-size:12px}\n.picker .subaction{color:var(--sea)}\n/* Secondary destinations use artwork drawn from the actual pattern library. */\n#app main:is(.create,.games,.mine,.album){max-width:790px;margin:18px auto auto}\n.sectionTitle h1{font-size:30px;margin:0}\n.sectionTitle{margin-bottom:18px}\nmain:is(.create,.games,.mine)>h2{margin:28px 0 13px}\n.feature{width:100%;border-radius:24px;position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;text-align:left;justify-content:space-between;gap:8px;padding:25px clamp(24px,5vw,50px);background:linear-gradient(120deg,#cfeee6,#b0e9dd);min-height:196px}\n.feature>span:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:7px;max-width:60%}\n.feature b{font-size:25px;font-weight:900;letter-spacing:.01em;line-height:1.15}\n.feature small{font-weight:600;line-height:1.45;font-size:15px}\n.feature strong{font-size:15px;display:flex;justify-content:center;align-items:center;gap:6px;border-radius:14px;background:#07675e;color:white;padding:11px 18px;margin-top:14px}\n.samples{position:relative;width:39%;height:130px;max-width:266px}\n.samples canvas{position:absolute;border-radius:16%;padding:6px;background:white;aspect-ratio:1;top:0;width:min(63%,140px);box-shadow:0 4px 12px #213b4323;left:3%;transform:rotate(-11deg)}\n.samples #pupDots{transform:rotate(12deg);right:4%;left:auto;top:6px}\n.feature.daily{background:linear-gradient(120deg,#ffedc6,#ffdd99)}\n.feature.daily strong{background:#85451d}\n.samples.gift:before,.samples.gift:after{content:'✦';color:#fffef7;position:absolute;top:0;right:5%;font-size:32px}\n.samples.gift:after{top:auto;bottom:0;left:0;right:auto}\n.samples.gift canvas{left:50%;transform:translateX(-50%) rotate(9deg);width:min(88%,132px);padding:9px}\n.lineLinks{display:flex;gap:20px;align-items:center;justify-content:space-evenly;padding:6px 0;color:var(--sea);font-size:14px}\n.lineLinks button{flex:1;min-height:42px;gap:4px}\n.lineLinks button+button{position:relative}\n.lineLinks button+button:before{content:'';position:absolute;height:17px;background:#cfddda;width:1px;left:-10px}\n.mode,.tile,.storage,.empty{box-shadow:none;border:1px solid var(--rim);background:#fff}\n.mode{border-radius:17px;gap:8px;padding:15px;min-height:83px}\n.mode .gameIcon{border-radius:14px;padding:12px;background:var(--mint);color:var(--sea)}\n.mode:nth-child(2n) .gameIcon{background:#ffedd6;color:#99512b}\n.mode:nth-child(3n) .gameIcon{background:#e7e9fc;color:#5752aa}\n.mode:nth-child(4n) .gameIcon{background:#fce3e2;color:#a64f60}\n.mode .labelBlock{gap:5px}.mode b{font-size:17px}.mode small{font-size:13px;font-weight:500}\n.mode>svg{color:#739598}\n.localNote{text-align:center;margin:26px 0 5px;font-size:13px}\n.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:4px;border-radius:17px;background:#e6f1ed}\n.categories button{min-height:41px;color:var(--dim);border-radius:14px;font-size:15px}\n.categories [aria-pressed=true]{color:var(--sea);background:white;box-shadow:0 1px 5px #28445814}\n#portfolio{margin-top:9px}#portfolio .between{justify-content:start;gap:17px}\n#portfolio .between button{font-size:14px;min-height:43px}\n#portfolio .between .textlink{margin-left:auto;font-size:13px}\n#portfolio [aria-pressed=true]{color:var(--sea)}\n#portfolio .between [aria-pressed=true]:not(:disabled){text-decoration:underline;text-underline-offset:5px}\n#portfolio .newWork{width:100%;border-radius:14px;border:1px dashed #96bfb4;color:var(--sea);font-size:15px;background:#f4fcf8;min-height:85px}\n#portfolio .rail{display:flex;gap:12px;overflow:auto;padding:4px 3px 10px;scroll-snap-type:x proximity}\n.work{align-items:flex-start;flex:none;scroll-snap-align:start;flex-direction:column;width:146px;gap:4px;font-size:15px;text-align:left}\n.work canvas{width:100%;border-radius:15px;background:#e8f4ef;aspect-ratio:1}\n.work b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}\n.work small{font-size:12px;color:var(--dim)}\n#portfolio .gameList{margin-top:15px}\n@media(hover:hover){\n .textlink:hover,#settings:hover{color:#00493f}\n #app nav:not([hidden]) button:not(.active):hover{background:#eef7f4}\n .feature:hover .samples{scale:1.025}\n}\n@media(max-width:850px){\n :host{--foot:calc(65px + env(safe-area-inset-bottom))}\n #app:not([data-view=play],[data-view=place],[data-view=remote]){\n  background:linear-gradient(167deg,#fffefb 0%,#fff 52%,#f8fbf8 100%);padding:calc(10px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(var(--foot) + 16px) max(20px,env(safe-area-inset-left))}\n #app:not([data-view=play],[data-view=place]) header{height:44px;margin:0 auto 10px;max-width:530px}\n #app nav:not([hidden]) button{height:54px;flex-direction:column;font-size:12px;gap:5px}\n #app nav:not([hidden]) button.active{color:var(--sea);background:none}\n #app header .brand{font-size:20px;gap:8px}.brandBeads{--size:12px}\n #settings,#app header #surface{font-size:13px;height:38px;min-height:38px}\n #app header #surface{padding-inline:12px}\n #app main.home{display:flex;flex-direction:column;gap:0;max-width:530px;justify-content:center;--extra:0px;--art:min(100%,max(210px,calc(100dvh - var(--foot) - 316px - var(--extra) - env(safe-area-inset-top))))}\n #app main.home.hasCarry{--extra:45px}\n .home .heading{margin:0 0 clamp(10px,2dvh,22px);align-items:center}\n .home h1{font-size:clamp(23px,6.7vw,32px);margin:0}\n .home .eyebrow,.home .blurb{display:none}\n .textlink{font-size:15px}\n .home .frame{align-self:center}\n .home .photo{border-radius:19px;box-shadow:0 0 0 1px #173d5312,0 9px 24px #203d4f09}\n .frame .tag{left:12px;top:12px;font-size:13px;padding:6px 13px}\n .frame #toggle,.frame #expand{font-size:14px;min-height:35px}\n .frame #expand{top:10px;right:10px;min-width:35px}\n .frame #toggle{bottom:11px;right:11px;padding:0 16px}\n .home .tasks{margin-top:10px}\n .home .between h2{font-size:17px}\n #app .home .strips{margin-top:2px}.home .strips div{height:6px}\n .upcoming{min-height:clamp(55px,7.5dvh,76px);font-size:15px;gap:10px}\n .upcoming canvas{width:40px}\n #download{font-size:13px;gap:4px}\n #go{font-size:19px;min-height:55px;border-radius:17px}\n #app main:is(.create,.games,.mine,.album){margin-top:10px;max-width:580px}\n .sectionTitle h1{font-size:26px}.sectionTitle{margin-bottom:16px}\n main:is(.create,.games,.mine)>h2{font-size:18px;margin:18px 0 12px}\n .gameList{grid-template-columns:1fr;gap:10px}\n .mode{min-height:74px;padding:12px;border-radius:16px;gap:7px}\n .mode .gameIcon{padding:10px}.mode b{font-size:16px}.mode small{font-size:13px}\n .slim .mode{min-height:66px;padding:10px}.slim .gameIcon{padding:9px}\n .feature{min-height:164px;padding:21px 19px;border-radius:20px}\n .feature b{font-size:22px}.feature small{font-size:13px}\n .feature strong{font-size:14px;margin-top:9px;padding:10px 13px}\n .samples{height:min(22vw,115px)}.samples canvas{padding:4px;left:-5%;border-radius:12px}\n .samples #pupDots{right:0;top:13px}\n .samples.gift canvas{top:50%;transform:translate(-50%,-50%) rotate(9deg);width:min(80%,114px)}\n .samples.gift:before,.samples.gift:after{font-size:18px;right:-5px}\n .lineLinks{padding:3px 0}\n .localNote{margin-top:18px}\n .work{width:35%}.work b{font-size:14px}\n}\n@media(max-width:380px){\n #app:not([data-view=play],[data-view=place],[data-view=remote]){padding-inline:max(13px,env(safe-area-inset-left))}\n #app header .brand{font-size:17px;gap:6px}.brandBeads{--size:10px}\n #settings,#app header #surface{font-size:12px;gap:3px}#settings svg{display:none}\n .home .between h2{font-size:16px}\n .upcoming canvas{width:32px}.upcoming{font-size:14px;gap:6px}\n .picker{padding:15px}.picker .part b:lang(en){font-size:11.5px}.picker .part small{font-size:10px}\n .feature{padding:18px 14px}.feature b{font-size:20px}\n .mode small{font-size:12px}\n #portfolio .between{gap:10px}#portfolio .between button,#portfolio .between .textlink{font-size:12px}\n .categories button{font-size:13px}\n}\n@media(max-height:735px) and (max-width:850px){\n :host{--foot:calc(58px + env(safe-area-inset-bottom))}\n #app nav:not([hidden]) button{height:48px;gap:3px}\n #app:not([data-view=play],[data-view=place]) header{height:39px;margin-bottom:6px}\n #app main.home{--art:min(100%,max(175px,calc(100dvh - var(--foot) - 270px - var(--extra) - env(safe-area-inset-top))))}\n .home .heading{margin-bottom:7px}.home h1{font-size:23px}\n .home .tasks{margin-top:2px}\n .upcoming{min-height:49px;font-size:14px}\n .upcoming canvas{width:31px}\n #go{min-height:49px;font-size:17px}\n}\n@media(max-height:600px) and (min-width:600px){\n :host{--foot:calc(45px + env(safe-area-inset-bottom))}\n #app:not([data-view=play],[data-view=place],[data-view=remote]){padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:calc(var(--foot) + 7px)}\n #app:not([data-view=play],[data-view=place]) header{max-width:970px;height:36px;margin:0 auto 5px}\n #app nav:not([hidden]) button{height:35px;flex-direction:row;font-size:13px;gap:5px}\n #app nav:not([hidden]) svg{width:19px;height:19px}\n #app main.home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:min-content min-content;gap:0 20px;max-width:900px;--art:min(100%,max(210px,calc(100dvh - var(--foot) - 66px)))}\n .home .heading{margin:0;align-items:center}\n .home .eyebrow,.home .blurb{display:none}\n .home .heading h1{margin:0;font-size:22px}\n .home .between h2{font-size:15px}\n .textlink{font-size:13px;min-height:37px}\n .home .tasks{margin:0}\n .upcoming{font-size:13px;min-height:52px;gap:6px}\n .upcoming canvas{width:32px}\n #go{font-size:16px;min-height:44px}\n #resumeLast{font-size:12px;min-height:30px}\n .gameList{grid-template-columns:1fr 1fr}\n #app main:is(.create,.games,.mine,.album){max-width:900px}\n}\n\n@media(min-width:851px) and (min-height:601px){\n #app main.home{grid-template-rows:1fr 1.6fr}\n .home .tasks{margin-top:0}\n}\n@media(min-width:361px) and (max-width:850px) and (min-height:780px){\n main.games .gameList{gap:8px}\n main.games .mode{min-height:68px;padding-block:9px}\n}\n";
 const worlds = [];
 function registerWorld(world) {
 if(worlds.some(w => w.id === world.id) || world.parts.length !== 6) throw Error('Invalid stage');
@@ -10973,6 +11011,19 @@ function icon(k,s=20){
 return '<svg width="'+s+'" height="'+s+'" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round">'+paths[k]+'</svg>';
 }
 const emblem='<svg viewBox="0 0 50 46" width="46" height="43" aria-hidden="true"><g stroke="#173e51" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><circle cx="34" cy="13" r="9" fill="#ffc956"/><path d="M21 30V4L5 26h16" fill="#ff865e"/><path d="M26 12v14h14Z" fill="#fff"/><path d="M4 30h41l-6 9H11Z" fill="#54c7bb"/><path d="M3 40q5 4 11 0 5 4 11 0 6 4 11 0 5 4 10 1" stroke="#227f88" fill="#cdf5ec"/></g><circle cx="23" cy="34" r="2" fill="#173e51"/></svg>';
+Object.assign(paths,{
+house:'<path d="m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9"/>',
+pen:'<path d="m3 21 5-1 13-13-4-4L4 16zM14 6l4 4M3 21l4-4"/>',
+dice:'<rect x="3" y="3" width="18" height="18" rx="5"/><path stroke-width="3.4" d="M8 8h.01M12 12h.01M16 16h.01"/>',
+person:'<circle cx="12" cy="7.5" r="4.2"/><path d="M4 21v-1c0-8 16-8 16 0v1"/>',
+gear:'<path d="M9 4 10 2h4l1 2 3 1 2 0 2 4-2 2v2l2 2-2 4h-3l-2 1-1 2h-4l-1-2-2-1H4l-2-4 2-2v-2L2 9l2-4h2z"/><circle cx="12" cy="12" r="3.5"/>',
+sound:'<path d="M3 9h4l6-5v16l-6-5H3zM17 8q4 4 0 8m3-11q6 7 0 14"/>',
+cube:'<path d="m12 2 10 5v10l-10 5-10-5V7zm0 20V12L2 7m10 5 10-5m-5 2.5-10-5"/>',
+mail:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/>',
+sail:'<path d="M12 2v13H3zM16 6l5 9h-5zM2 18h20l-4 4H6z"/>',
+camera:'<path d="M8 6l2-3h4l2 3h4q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2z"/><circle cx="12" cy="13" r="4"/>',
+award:'<circle cx="12" cy="9" r="7"/><path d="M6 14 4 22l6-2 2-4 2 4 6 2-2-8"/>'
+});
 
 ;
 function saveSurface(style){
@@ -10991,7 +11042,7 @@ cv('compare'+i,486,label(world.name))+'<b>'+T(['国漫入画','手作拼豆','�
 '</div><p>'+T('切换画风不改变拼图与进度。保存时使用所选画风。','The same pieces and progress carry over. Images use the selected finish.')+'</p>','surfaceBox');
 for(const [i,s] of ['art','craft','beads'].entries()){
 picture($('#compare'+i),world,trip,record,true,-1,true,s);
-click('pick-'+s,()=>{saveSurface(s);closePop();({home,map,album})[page]()});
+click('pick-'+s,()=>{saveSurface(s);closePop();({home:redrawHome,map,album})[page]()});
 }
 }
 function zoomPicture(full){
@@ -11108,18 +11159,20 @@ world=list.find(w=>w.id===id);trip=t;
 const fresh=!stored(id,t);
 record=ledger.get(id,t);
 if(fresh)record.order=tripOrder(t);
-Object.assign(ledger.data,{active:id,trip:t});
+
 inks=colorsFor(world,trip);
 app.style.setProperty('--tint',world.paper);
 app.style.setProperty('--tone',world.tone);
 preview=placed(record)===0;
 }
 function selectWorld(w,t=0) {
-bindRecord(w.id,t);commit();home();
+bindRecord(w.id,t);home();
 }
 function resumeLedger(){
-bindRecord(ledger.data.active,ledger.data.trip);
-home();
+const item=recentScene();
+if(item){const [id,t]=item.id.split('/');bindRecord(id,+t)}
+else bindRecord(ledger.data.active,ledger.data.trip);
+home(-1,true);
 if(ledger.status==='migrated')notice(T('已接续旧海港进度','Harbor progress restored'));
 }
 function closePop(){if(mod.open)mod.close();mod.innerHTML=''}
@@ -11136,106 +11189,12 @@ if(e.target===mod&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clie
 function help() {
 pop(T('场景拼豆怎么玩','Making a scene'),
 '<ol class="steps">'+[
-T('点成品预览中的物件，或从六张小图里任选一张。拼板从白板开始，点小图可查看大图或取色。','Pick any of six patterns. Start blank. Tap the reference to inspect it or pick a color.'),
+T('点成品预览中的物件，或在「选物件」里任选一件。拼板从白板开始，点小图可查看大图或取色。','Pick any of six patterns. Start blank. Tap the reference to inspect it or pick a color.'),
 T('选豆后点按或连划。放错不会扣分。需要时点「提示」找一格，或用「同色」标出当前色的位置。','Tap or drag to bead. Mistakes cost nothing. Hint shows a single spot. Guide marks all spots of the selected color.'),
 T('拼好后放进场景。直接确认即可使用推荐位置，也能拖动或用方向键微调。未拼物件的位置会留出来。','Place each motif in the scene. Accept the suggested spot, drag or use arrows. Future motifs have reserved space.'),
-T('国漫画风下，拼好的物件会变成立体形象。右上角可切换为手作拼豆。六件入画即可收藏，作品集可备份进度。','Story turns each finished piece into a 3D illustration. Switch to Craft to see your beads. Place all six, then save or back up in Album.')
+T('国漫画风下，拼好的物件会变成立体形象。右上角可切换为手作拼豆。六件入画即可收藏，在「我的」可备份场景进度。','Story turns each finished piece into a 3D illustration. Switch to Craft to see your beads. Place all six, then back up your scenes in Me.')
 ].map((s,i)=>'<li><b>'+pad(i+1)+'</b><span>'+s+'</span></li>').join('')+'</ol>'+button('gotIt',T('知道了','Got it'),'primary'));
 click('gotIt',closePop);
-}
-function shell(view,backFn=null) {
-closePop();drawMode=null;page=view;
-const h=$('header'),nav=$('nav');
-nav.hidden=!!backFn;app.dataset.view=view;app.lang=T('zh-CN','en');
-main.className=view;main.replaceChildren();app.scrollTop=0;
-const brand='<div class="brand">'+emblem+'<span>'+T('岛屿拼豆','Island Beads')+'</span></div>';
-h.innerHTML=(backFn?button('back',icon('left')+T('场景','Scene'),'back')+'<b class="hTitle">'+label(world.name)+'</b>':brand)+
-'<div class="headerTools">'+(!backFn&&view!=='more'?button('surface',surfaceTitle(),'locale',T('切换场景画风','Change scene finish')):'')+button('lang',T('EN','中文'),'locale',T('切换到英语','Switch to Chinese'))+round('help','help',T('玩法说明','How to play'))+'</div>';
-click('help',help);if($('#surface'))click('surface',surfaceDialog);
-click('lang',()=>{
-document.getElementById('ibLang').click();
-if(view==='play')play(pieceId);
-else if(view==='place')arrange(pieceId,drawMode.offsets);
-else ({home,map,album,more})[view]();
-});
-if(backFn){click('back',backFn);nav.innerHTML=''}
-else {
-const items=[['home',T('场景拼豆','Scene'),home],['map',T('世界地图','Worlds'),map],['book',T('作品集','Album'),()=>{albumPage=0;album()}],['games',T('更多玩法','More'),more]];
-nav.innerHTML=items.map(([k,t])=>button('nav-'+k,icon(k,22)+t,({book:'album',games:'more'}[k]||k)===view?'active':'')).join('');
-items.forEach(([k,t,fn])=>click('nav-'+k,fn));
-}
-updateAlert();
-}
-function home(added=-1) {
-if(!Number.isInteger(added))added=-1;
-shell('home');
-const n=placed(record),next=nextPiece(world,record),done=n===6;
-if(done)preview=false;
-const ready=i=>record.marks[i].length===world.parts[i].total;
-const nextText=done?T('下一幅','Next scene'):ready(next)?T('放入场景','Place in scene'):
-(record.marks[next].length?T('继续拼','Resume '):T('开始拼','Make '))+T(' · ','')+label(world.parts[next].name);
-main.innerHTML='<section class="heading"><div><div class="eyebrow"><span class="tinyDot"></span>'+stampNo(world,trip)+' <i></i> 81 × 81</div><h1>'+label(world.name)+'</h1></div>'+
-'<div class="pager">'+round('prev','prev',T('上一幅场景','Previous world'))+round('next','next',T('下一幅场景','Next world'))+'</div></section>'+
-'<section class="paper"><div class="photo" id="photo">'+cv('view',972,label(world.name))+'</div>'+
-'<div class="caption">'+button('toggle','','toggle')+'<small id="touchText"></small><div class="actions">'+(n?round('download','save',T('保存我的作品','Save my artwork')):'')+round('expand','expand',T('查看大图','Enlarge'))+'</div></div></section>'+
-'<section class="tasks"><div class="intro">'+(done?T('六件作品都已入画，收藏成功！','All six placed. Scene collected!'):label(world.tag))+'</div>'+
-'<div class="between"><h2>'+T('入画进度','In the scene')+'</h2><span class="counter"><b>'+n+'</b> / 6</span></div><div class="strips">'+record.order.map(i=>'<div class="'+(record.placed[i]?'filled':record.marks[i].length?'started':'')+'"></div>').join('')+'</div>'+
-'<div class="parts">'+record.order.map(i=>{
-const p=world.parts[i],m=record.marks[i].length,on=record.placed[i];
-return button('part'+i,cv('mini'+i,204,label(p.name))+'<b>'+label(p.name)+'</b><small>'+
-(on?T('已入画','Placed'):ready(i)?T('待入画','Ready'):m?m+' / '+p.total:number(p.total))+'</small>'+
-(on?'<em>'+icon('check',14)+'</em>':m?'<span class="pin"></span>':''),'part'+(on?' collected':'')+(next===i?' current':''));
-}).join('')+'</div>'+
-'<div class="go">'+button('go',nextText+icon('right',21),'primary')+
-(n?button('layout',icon('move',20)+T('布置','Arrange'),'secondary'):'')+'</div>'+
-(done?button('remix',icon('loop')+T('再拼一版 · 无限变奏','Make a remix'),'subaction'):'')+'</section>';
-function refresh(){
-picture($('#view'),world,trip,record,preview);
-const toggle=$('#toggle');
-toggle.innerHTML=done?icon('check')+T('整景已收藏','Collected'):icon('eye',18)+(preview?T('成品预览','Preview'):T('我的进度','My scene'))+icon('redo',14);
-toggle.setAttribute('aria-pressed',String(preview));toggle.disabled=done;
-toggle.title=T('切换预览与进度','Toggle preview');
-$('#touchText').textContent=preview?T('点物件查看拼豆','Tap a motif'):'';
-if(n)$('#download').hidden=preview;
-}
-refresh();click('toggle',()=>{preview=!preview;refresh()});
-click('expand',()=>zoomPicture(preview));
-const pick=e=>{
-const j=xyCell(e,$('#view'),81);
-if(finishStyle==='art'&&players[realms[world.id][0]]&&j>=0){
-const k=actorAt(world,trip,record,preview,j);
-if(k!==-1)return k;
-}
-return partAt(world,trip,record,preview,j);
-};
-$('#photo').onclick=e=>{
-const i=pick(e);if(i<0){zoomPicture(preview);return}
-$('#part'+i).click();
-};
-$('#photo').onpointermove=e=>{
-if(e.pointerType!=='mouse')return;
-const i=pick(e);
-$('#photo').style.cursor=i<0?'zoom-in':'pointer';
-for(let j=0;j<6;j++)$('#part'+j).classList.toggle('chosen',i===j);
-};
-$('#photo').onpointerleave=()=>ui.querySelectorAll('.part.chosen').forEach(b=>b.classList.remove('chosen'));
-if(added>=0)celebrate(added);
-function flip(d){selectWorld(list[(list.indexOf(world)+d+list.length)%list.length])}
-click('prev',()=>flip(-1));click('next',()=>flip(1));
-if(n){
-click('download',()=>exportPic(-1));click('layout',()=>arrange(record.placed.indexOf(true)));
-}
-if(done)click('remix',()=>remix(world));
-for(let i=0;i<6;i++){
-drawPiece($('#mini'+i),world.parts[i],inks,trip);
-click('part'+i,()=>record.placed[i]?showPart(i):ready(i)?arrange(i):play(i));
-}
-click('go',()=>{
-if(!done){$('#part'+next).click();return}
-const idx=list.indexOf(world);
-const w=list.slice(idx+1).concat(list.slice(0,idx+1)).find(x=>!ledger.finished(x.id));
-if(w)selectWorld(w);else remix(list[(idx+1)%list.length]);
-});
 }
 function celebrate(i) {
 const p=world.parts[i],b=boxOf(p,trip,record.offsets[i]);
@@ -11252,6 +11211,180 @@ pop(label(p.name),cv('sticker',540,label(p.name))+
 button('print',icon('save')+T('保存小图','Save PNG'),'secondary')+'</div>');
 drawPiece($('#sticker'),p,inks,trip);
 click('rearrange',()=>arrange(i));click('print',()=>exportPic(i));
+}
+
+;
+const memoryKey='ib.studio.recent.1';
+let recent=[];
+function loadRecent(){
+try{
+const a=JSON.parse(storage?.getItem(memoryKey)||'[]');
+if(Array.isArray(a))recent=a.filter(m=>m&&typeof m.id==='string'&&typeof m.kind==='string').slice(0,64);
+}catch{}
+}
+loadRecent();
+function remember(entry){
+const others=recent.filter(x=>x.kind!==entry.kind||x.id!==entry.id||x.i!==entry.i);
+recent=[entry,...others].slice(0,64);
+try{storage?.setItem(memoryKey,JSON.stringify(recent))}catch{}
+}
+function edited(i){
+Object.assign(ledger.data,{active:world.id,trip});
+if(commit()||ledger.status==='memory')remember({kind:'scene',id:world.id+'/'+trip,i});
+}
+function forgetScenes(){
+recent=recent.filter(x=>x.kind!=='scene');
+try{storage?.setItem(memoryKey,JSON.stringify(recent))}catch{}
+}
+function recentScene(){
+for(const m of recent){
+if(m.kind!=='scene')continue;
+const r=ledger.data.records[m.id];
+if(r?.marks?.[m.i]?.length)return m;
+}
+}
+function preferred(){
+const key=world.id+'/'+trip;
+const m=recent.find(x=>x.kind==='scene'&&x.id===key&&Number.isInteger(x.i)&&record.marks[x.i]?.length&&!record.placed[x.i]);
+return m?.i??nextPiece(world,record);
+}
+const sections=()=>[
+['home','house',T('首页','Home'),()=>resumeLedger()],
+['create','pen',T('创作','Create'),create],
+['games','dice',T('玩法','Play'),games],
+['mine','person',T('我的','Me'),mine]
+];
+function navBar(active){
+const nav=$('nav'),items=sections();
+nav.setAttribute('aria-label',T('主导航','Main menu'));
+nav.innerHTML=items.map(([key,k,title])=>button('nav-'+key,icon(k,23)+title,key===active?'active':'')).join('');
+items.forEach(([key,,,fn])=>{
+if(key===active)$('#nav-'+key).setAttribute('aria-current','page');
+click('nav-'+key,()=>{if(page==='remote')return returnTo(key);fn()});
+});
+}
+function settings(){
+const row=(key,k,name,val)=>button(key,icon(k,19)+'<span>'+name+'</span><b>'+val+'</b>','rowButton');
+pop(T('设置','Settings'),
+row('lang','lang',T('语言','Language'),T('English','简体中文'))+
+row('volume','sound',T('拼板音效','Board sounds'),'')+
+row('help','help',T('场景玩法说明','How to play'),icon('next',18))+
+'<p>'+T('进度保存在本机浏览器，可在「我的」里备份。','Progress stays in this browser. Find backups in Me.')+'</p>','settings');
+const volume=()=>{
+$('#volume b').textContent=sound?T('开启','On'):T('关闭','Off');
+$('#volume').setAttribute('aria-pressed',String(sound));
+};
+volume();click('volume',()=>{byId8('vSound').click();volume()});click('help',help);
+click('lang',()=>{byId8('ibLang').click();({home:redrawHome,create,games,mine,map,album})[page]()});
+}
+function shell(view,backFn=null){
+closePop();drawMode=null;page=view;
+const h=$('header'),nav=$('nav');
+app.dataset.view=view;app.lang=T('zh-CN','en');
+nav.hidden=!!backFn;
+main.className=view;main.replaceChildren();app.scrollTop=0;
+if(backFn){
+h.innerHTML=button('back',icon('left')+T('场景','Scene'),'back')+'<b class="hTitle">'+label(world.name)+'</b>'+
+'<div class="headerTools">'+button('lang',T('EN','中文'),'locale',T('切换到英语','Switch to Chinese'))+round('help','help',T('玩法说明','How to play'))+'</div>';
+click('help',help);click('back',()=>{drawMode?.flush?.();backFn()});
+click('lang',()=>{
+drawMode?.flush?.();byId8('ibLang').click();
+if(view==='play')play(pieceId);else arrange(pieceId,drawMode.offsets);
+});
+nav.innerHTML='';
+}else{
+h.innerHTML='<div class="brand"><i class="brandBeads" aria-hidden="true"><i></i><i></i><i></i></i>'+T('岛屿拼豆','Island Beads')+'</div>'+
+'<div class="headerTools">'+(['home','map','album'].includes(view)?button('surface',surfaceTitle(),'locale',T('切换场景画风','Change scene finish')):'')+
+button('settings',icon('gear',18)+T('设置','Settings'),'plain')+'</div>';
+click('settings',settings);
+if($('#surface'))click('surface',surfaceDialog);
+navBar(({map:'home',album:'mine'})[view]||view);
+}
+updateAlert();
+}
+function openPart(i){
+closePop();
+if(record.placed[i])showPart(i);
+else if(record.marks[i].length===world.parts[i].total)arrange(i);
+else play(i);
+}
+function picker(){
+const next=preferred(),n=placed(record);
+pop(T('选物件','Choose a motif')+' · '+n+'/6',
+'<div class="parts">'+record.order.map(i=>{
+const p=world.parts[i],m=record.marks[i].length,on=record.placed[i];
+return button('part'+i,cv('mini'+i,204,label(p.name))+'<b>'+label(p.name)+'</b><small>'+
+(on?T('已入画','Placed'):m===p.total?T('待入画','Ready'):m?m+' / '+p.total:number(p.total))+'</small>'+
+(on?'<em>'+icon('check',14)+'</em>':m?'<span class="pin"></span>':''),'part'+(on?' collected':'')+(next===i?' current':''));
+}).join('')+'</div>'+
+(n?'<div class="go">'+button('layout',icon('move',18)+T('布置','Arrange'),'secondary')+button('saveNow',icon('save',18)+T('保存作品','Save art'),'secondary')+'</div>':'')+
+(n===6?button('remix',icon('loop')+T('再拼一版 · 无限变奏','Make a remix'),'subaction'):'')+
+'<p>'+T('任选一件开拼，拼好后放进场景。','Pick any motif, then place it in the scene.')+'</p>','picker');
+for(let i=0;i<6;i++){
+drawPiece($('#mini'+i),world.parts[i],inks,trip);click('part'+i,()=>openPart(i));
+}
+if(n){click('layout',()=>arrange(record.placed.indexOf(true)));click('saveNow',()=>exportPic(-1))}
+if(n===6)click('remix',()=>remix(world));
+}
+let useLast=false;
+function redrawHome(){home(-1,useLast)}
+function home(added=-1,preferRecent=false){
+useLast=preferRecent;
+shell('home');
+const n=placed(record),next=preferred(),done=n===6,all=done&&list.every(w=>ledger.finished(w.id));
+if(done)preview=false;
+const p=world.parts[next],m=done?0:record.marks[next].length;
+const name=done?'':label(p.name);
+const title=world.id==='lotus'&&next===0?T('莲花','Lotus'):name;
+const ready=!done&&m===p.total;
+const nextText=done?(all?T('再拼一版','Make a remix'):T('换一幅场景','Next scene')):ready?T('放入场景','Place in scene'):
+m?T('继续拼','Resume ')+title:n?T('拼下一件','Make next motif'):T('开始拼','Make ')+title;
+const detail=done?T('整景已收藏','Scene collected')+' · '+number(beads(record)):name+' · '+
+(m?T('已拼 ','')+m+' / '+number(p.total):number(p.total)+' · '+p.inks.length+T(' 色',' colors'));
+main.innerHTML='<section class="heading"><div><div class="eyebrow">'+stampNo(world,trip)+'<i></i>81 × 81</div><h1>'+worldTitle(world,trip)+'</h1></div>'+
+button('nav-map',T('换场景','Scenes')+icon('next',16),'textlink')+'</section>'+
+'<section class="frame"><div class="photo" id="photo">'+cv('view',972,label(world.name))+'</div>'+
+'<span class="tag" id="viewTag"></span>'+round('expand','expand',T('查看大图','Enlarge'))+
+(done?'':button('toggle','','toggle'))+'</section>'+
+'<section class="tasks"><p class="blurb">'+label(world.tag)+'</p>'+
+'<div class="between"><h2>'+T('已入画 ','')+n+' / 6'+T(' 件',' placed')+'</h2>'+
+button('choose',T('选物件','Motifs')+icon('next',16),'textlink')+'</div>'+
+'<div class="strips" aria-hidden="true">'+record.order.map(i=>'<div class="'+(record.placed[i]?'filled':record.marks[i].length?'started':'')+'"></div>').join('')+'</div>'+
+'<div class="upcoming">'+(done?icon('star',24):cv('upNext',180,name))+'<span>'+detail+'</span>'+
+(n?button('download',icon('save',17)+T('保存','Save'),'textlink',T('保存我的作品','Save my artwork')):'')+'</div>'+
+button('go',nextText,'primary')+'<div id="carry"></div></section>';
+if(!done)drawPiece($('#upNext'),p,inks,trip,.1);
+click('choose',picker);click('nav-map',map);
+function refresh(){
+picture($('#view'),world,trip,record,preview);
+$('#viewTag').textContent=done?T('已收藏','Collected'):preview?T('成品预览','Preview'):T('我的进度','My scene');
+if(n)$('#download').hidden=preview;
+if(!done){
+$('#toggle').textContent=preview?T('看进度','My scene'):T('看成品','Preview');
+$('#toggle').setAttribute('aria-pressed',String(preview));
+}
+}
+refresh();if(!done)click('toggle',()=>{preview=!preview;refresh()});
+click('expand',()=>zoomPicture(preview));
+const pick=e=>{
+const j=xyCell(e,$('#view'),81);
+if(finishStyle==='art'&&players[realms[world.id][0]]&&j>=0){
+const k=actorAt(world,trip,record,preview,j);
+if(k!==-1)return k;
+}
+return partAt(world,trip,record,preview,j);
+};
+$('#photo').onclick=e=>{const i=pick(e);if(i>=0)openPart(i);else zoomPicture(preview)};
+$('#photo').onpointermove=e=>{if(e.pointerType==='mouse')$('#photo').style.cursor=pick(e)<0?'zoom-in':'pointer'};
+if(added>=0)celebrate(added);
+if(n)click('download',()=>exportPic(-1));
+click('go',()=>{
+if(!done)return openPart(next);
+if(all)return remix(world);
+const idx=list.indexOf(world);
+selectWorld(list.slice(idx+1).concat(list.slice(0,idx+1)).find(x=>!ledger.finished(x.id)));
+});
+carryOver(preferRecent&&!ready&&!done);
 }
 
 ;
@@ -11349,7 +11482,7 @@ click('undo',()=>{
 if(stroke||!amount())return;
 const count=history.pop()||1;
 for(let j=0;j<count;j++){const last=marks.pop();used.delete(last);ink=p.v[last]}
-hint=wrong=-1;commit();update();
+hint=wrong=-1;edited(i);update();
 });
 function attempt(a){
 if(a<0||a>=n*n)return;
@@ -11363,7 +11496,7 @@ function finish(){
 if(!stroke)return;
 const count=stroke.count;stroke=null;box.hidden=true;
 if(count){
-history.push(count);commit();wrong=-1;
+history.push(count);edited(i);wrong=-1;
 if(!left(ink)&&amount()<p.total){ink=free();hint=-1;update(T('这一色拼完了，已切换下一色','Color complete. Next color selected.'))}
 else update();
 }else if(wrong!==-1){
@@ -11463,7 +11596,7 @@ click('cancel',()=>home());
 click('apply',()=>{
 if(!ok)return;
 record.offsets=draft.offsets;record.placed[i]=true;
-commit();preview=false;home(i);
+edited(i);preview=false;home(i);
 if(adding&&placed(record)===6)certificate();
 else notice(label(p.name)+(adding?T('已入画',' placed'):T('已移动',' moved'))+'  ·  '+placed(record)+' / 6');
 });
@@ -11474,7 +11607,7 @@ const total=beads(record);
 pop(T('整景完成','Scene complete'),'<div class="reward">'+cv('prize',729,label(world.name))+
 '<div class="medal">'+icon('star',29)+'</div></div><h2>'+worldTitle(world,trip)+'</h2>'+
 '<p>'+number(total)+' · '+T('已收入作品集','Saved to your album')+'</p>'+
-'<div class="go">'+button('savePrize',icon('save',17)+T('保存图片','Save PNG'),'secondary')+button('nextPrize',T('下一幅','Next scene')+icon('right',18),'primary')+'</div>','certificate');
+'<div class="go">'+button('savePrize',icon('save',17)+T('保存图片','Save PNG'),'secondary')+button('nextPrize',(list.every(w=>ledger.finished(w.id))?T('再拼一版','Make a remix'):T('下一幅','Next scene'))+icon('right',18),'primary')+'</div>','certificate');
 picture($('#prize'),world,trip,record);
 click('savePrize',()=>exportPic(-1));click('nextPrize',()=>{closePop();$('#go').click()});
 }
@@ -11532,7 +11665,7 @@ click('restoreNow',()=>{
 const ok=ledger.replace(data);
 closePop();updateAlert();
 if(ledger.status==='conflict'){notice(T('存档冲突，未导入。','Conflict. Nothing imported.'));return}
-resumeLedger();notice(ok?T('场景进度已恢复','Progress restored'):T('仅在本次打开时生效','Restored for this session only'));
+forgetScenes();resumeLedger();notice(ok?T('场景进度已恢复','Progress restored'):T('仅在本次打开时生效','Restored for this session only'));
 });
 }catch{notice(T('备份无效，原进度未更改。','Invalid backup. Your progress was not changed.'),3400)}
 }
@@ -11557,7 +11690,7 @@ selectWorld(w,t);
 function map(){
 shell('map');
 const earned=list.filter(w=>ledger.finished(w.id));
-main.innerHTML='<div class="sectionTitle"><div><h1>'+T('世界地图','Worlds')+'</h1><p>'+
+main.innerHTML='<div class="sectionTitle"><div><h1>'+T('换场景','Scenes')+'</h1><p>'+
 T('六幅风景，随时切换，进度分开保存。','Six scenes, each with its own progress.')+'</p></div><b>'+earned.length+' / '+list.length+'</b></div>'+
 '<div class="tiles" id="tiles"></div>';
 tiles(list.map(w=>({w,t:0,r:stored(w.id)})),true,'world');
@@ -11573,13 +11706,11 @@ list.forEach((w,j)=>click('mix'+j,()=>remix(w)));
 }
 function album(){
 shell('album');
-const entries=Object.entries(ledger.data.records).filter(([,r])=>beads(r)).map(([k,r])=>{
-const [id,t]=k.split('/');return {w:list.find(w=>w.id===id),t:+t,r};
-}).sort((a,b)=>b.t-a.t||list.indexOf(a.w)-list.indexOf(b.w));
+const entries=sceneEntries();
 const total=entries.filter(x=>placed(x.r)===6).length,nn=entries.reduce((v,x)=>v+beads(x.r),0);
 const maxPage=Math.max(0,Math.ceil(entries.length/6)-1);
 albumPage=Math.max(0,Math.min(maxPage,albumPage));
-main.innerHTML='<div class="sectionTitle"><div><h1>'+T('作品集','Album')+'</h1><p>'+T('已收藏 ','Collected · ')+total+T(' 幅',' scenes')+'　·　'+number(nn)+'</p></div>'+
+main.innerHTML='<div class="sectionTitle"><div><h1>'+T('场景作品集','Scene album')+'</h1><p>'+T('已收藏 ','Collected · ')+total+T(' 幅',' scenes')+'　·　'+number(nn)+'</p></div>'+
 round('backup','save',T('导出场景进度','Back up scenes'))+'</div>'+
 (entries.length?'<div class="tiles" id="tiles"></div>':'<div class="empty">'+icon('book',44)+'<p>'+T('落下第一颗豆，就会在这里留下进度。','Place your first bead to start your collection.')+'</p>'+
 button('begin',T('去拼一件','Make a motif')+icon('right'),'primary')+'</div>')+
@@ -11589,29 +11720,13 @@ T('进度只保存在当前浏览器。换设备前导出 JSON，仅包含场景
 '</p><div class="buttons">'+button('backupJSON',icon('save',17)+T('导出进度','Export'),'secondary')+button('readJSON',icon('upload',17)+T('导入进度','Import'),'secondary')+
 '<input type="file" accept=".json,application/json" id="openJSON" hidden></div></section>';
 if(entries.length)tiles(entries.slice(6*albumPage,6*albumPage+6),false,'item');
-else click('begin',()=>home());
+else click('begin',()=>resumeLedger());
 if(maxPage){
 $('#earlier').disabled=!albumPage;$('#later').disabled=albumPage===maxPage;
 click('earlier',()=>{albumPage--;album()});click('later',()=>{albumPage++;album()});
 }
 click('backup',backup);click('backupJSON',backup);click('readJSON',()=>$('#openJSON').click());
 $('#openJSON').onchange=e=>{const f=e.target.files[0];e.target.value='';restore(f)};
-}
-function more(){
-shell('more');
-const modes=[
-['home','route','无限航线','Endless Voyage','建造海岛，收集伙伴来信','Build islands and collect letters'],
-['map','gallery','选图拼豆','Patterns','27 × 27 小图与 81 × 81 分区','27 × 27 and 81 × 81 mosaics'],
-['piece','photo','照片拼豆','Photo beads','把照片变成图纸','Turn a photo into a pattern'],
-['star','challenge','谜画挑战','Picture logic','用线索找出隐藏的图案','Reveal a picture with clues'],
-['games','blocks','经典拼块','Tile puzzles','滑动拼块，接好纹路','Slide tiles to match their edges'],
-['move','lab','3D 立体工坊','3D Studio','在立体空间搭建模型','Build models in three dimensions'],
-['book','book','我的海岛档案','Voyage profile','查看原版成就与记录','Voyage progress and awards'],
-['locate','daily','今日同题','Daily puzzle','试试今天的挑战','Try today’s challenge']
-];
-main.innerHTML='<div class="sectionTitle"><h1>'+T('更多玩法','More games')+'</h1></div><div class="gameList">'+modes.map(([symbol,key,zh,en,z,e])=>
-button('mode-'+key,'<div class="gameIcon">'+icon(symbol,26)+'</div><div class="labelBlock"><b>'+T(zh,en)+'</b><small>'+T(z,e)+'</small></div>'+icon('next'),'mode')).join('')+'</div>';
-modes.forEach(([,key])=>click('mode-'+key,()=>leaveScenes(key)));
 }
 function postcard(scene) {
 const out=freshCanvas(1548);out.height=1848;
@@ -11640,40 +11755,320 @@ c.restore();return out;
 }
 
 ;
-const original=document.getElementById('harbor');
-function showScenes(){
+const rightArrow=()=>icon('next',18);
+function actionCard(id,k,name,note='',cls=''){
+return button('mode-'+id,'<span class="gameIcon">'+icon(k,25)+'</span><span class="labelBlock"><b>'+name+'</b>'+(note?'<small>'+note+'</small>':'')+'</span>'+rightArrow(),'mode '+cls);
+}
+function connectActions(){
+for(const b of main.querySelectorAll('[id^="mode-"]'))if(!b.onclick)b.onclick=()=>launch(b.id.slice(5));
+}
+const pageTitle=t=>'<div class="sectionTitle"><h1>'+t+'</h1></div>';
+function create(){
+shell('create');
+main.innerHTML=pageTitle(T('创作','Create'))+
+button('mode-photo','<span><b>'+T('照片拼豆','Photo beads')+'</b><small>'+T('把喜欢的照片变成图纸','Make a pattern from a photo')+'</small><strong>'+icon('camera',18)+T('选照片','Choose photo')+'</strong></span>'+
+'<span class="samples">'+cv('pup',300,'')+cv('pupDots',288,'')+'</span>','feature camera')+
+'<div class="lineLinks">'+button('example',T('试试示例','Try a sample')+rightArrow())+
+button('mode-papers',T('我的图纸','My patterns')+rightArrow())+'</div>'+
+'<h2>'+T('从图纸或白板开始','Patterns & blank boards')+'</h2><div class="gameList">'+
+actionCard('gallery','home',T('选图拼豆','Pattern gallery'),T('27×27 轻松拼 · 81×81 九分区','27×27 or 81×81 in nine zones'))+
+actionCard('creative','pen',T('自由创作','Free drawing'),T('三块白板，随手画，随时存','Draw on three saved boards'))+
+actionCard('classic','book',T('经典图册','Classic album'),T('主题岛 · 跟图填豆 · 白板起拼','Themes · Guided or blank'))+
+actionCard('originals','piece',T('原图册','Originals'),T('经典关卡和明信片','Classic levels and postcards'))+
+'</div><p class="localNote">'+T('照片只在本机转换，保存的是拼豆图纸。','Photos stay on your device. Only the pattern is saved.')+'</p>';
+const art=example8(),sample=freshCanvas(105),c=sample.getContext('2d');
+$('#pup').getContext('2d').drawImage(art,0,0,300,300);c.drawImage(art,0,0,105,105);
+front8(sample8(c.getImageData(0,0,105,105).data,21,8,true,true),null,$('#pupDots'));
+click('example',()=>cropDialog8(art));connectActions();
+}
+function games(){
+shell('games');
+const d=Voyage10.dailyInfo();
+main.innerHTML=pageTitle(T('玩法','Play'))+
+button('mode-daily','<span><b>'+T('今日同题','Daily puzzle')+'</b><small>'+T('谜画挑战 · 已解 ','Picture logic · ')+d.n+' / 3</small><strong>'+
+(d.n===3?T('回顾今日','Review today'):d.n||d.pending?T('继续挑战','Continue'):T('开始挑战','Play now'))+icon('right',17)+'</strong></span>'+
+'<span class="samples gift">'+cv('prizeArt',270,T('今日纪念品','Daily keepsake'))+'</span>','feature daily')+
+'<div class="lineLinks">'+button('mode-code',T('输入题码','Enter code')+rightArrow())+
+button('mode-week',T('近七日','Past week')+rightArrow())+'</div>'+
+'<h2>'+T('无限挑战与搭建','Endless puzzles & building')+'</h2><div class="gameList">'+
+actionCard('challenge','locate',T('谜画挑战','Picture logic'),T('用行列线索找出隐藏图案','Reveal pictures with clues'))+
+actionCard('route','sail',T('无限航线','Endless voyage'),T('造岛、遇见伙伴、收藏合影','Build islands and meet friends'))+
+actionCard('blocks','games',T('经典拼块','Tile puzzles'),T('移动拼块，接好纹路','Connect the patterns'))+
+actionCard('lab','cube',T('3D 立体工坊','3D Studio'),T('六档难度 · 自由搭建','Six levels of difficulty · Free build'))+
+actionCard('post','mail',T('海风邮局','Sea mail'),T('收集伙伴来信','Collect letters from friends'))+'</div>';
+front8(d.art,null,$('#prizeArt'));connectActions();
+}
+let category='scenes',shelf='working';
+const categories=()=>[['scenes',T('场景','Scenes')],['single',T('单图','Patterns')],['photos',T('照片','Photos')],['bricks','3D']];
+function mine(){
+shell('mine');
+main.innerHTML=pageTitle(T('我的作品','My work'))+
+'<div class="categories">'+categories().map(([id,title])=>button('cat-'+id,title)).join('')+'</div>'+
+'<div id="portfolio"></div><h2>'+T('收藏与成长','Collections & rewards')+'</h2><div class="gameList slim">'+
+actionCard('book','book',T('我的岛册','Voyage album'),T('海岛合影和挑战记录','Island snapshots & challenges'))+
+actionCard('isle','sail',T('我的海岛','My island'),T('布置装饰与纪念品','Decorate with keepsakes'))+
+actionCard('journal','award',T('系列与成就','Collections & titles'),T('图鉴、等级、称号和豆子材质','Sets, levels and bead finishes'))+
+actionCard('profile','person',T('经典档案','Classic profile'),T('头像、每日印章与背包','Avatar, stamps and badges'))+'</div>'+
+'<h2>'+T('存档与设置','Saves & settings')+'</h2><div class="gameList slim">'+
+actionCard('archive','save',T('场景备份','Scene backup'),T('六幅场景、变奏与布置','Scenes, remixes and layouts'))+
+actionCard('backup','save',T('其他拼豆备份','Other bead saves'),T('含航线、照片和挑战，不含场景及 3D','Voyage, photos & puzzles. Excludes scenes and 3D.'))+
+actionCard('settings','gear',T('设置','Settings'),T('语言、音效与玩法说明','Language, sound and help'))+
+'</div><p class="localNote">'+T('进度留在当前浏览器。3D 工坊独立存档。','Saved in this browser. 3D Studio saves separately.')+'</p>';
+categories().forEach(([key])=>click('cat-'+key,()=>{category=key;portfolio()}));
+portfolio();connectActions();
+}
+function sceneEntries(){
+const recentRank=k=>{const i=recent.findIndex(x=>x.kind==='scene'&&x.id===k);return i>=0?i:100};
+return Object.entries(ledger.data.records).filter(([,r])=>beads(r)).map(([key,r])=>{
+const [id,t]=key.split('/');return {w:list.find(w=>w.id===id),t:+t,r,rank:recentRank(key)};
+}).sort((a,b)=>a.rank-b.rank||b.t-a.t||list.indexOf(a.w)-list.indexOf(b.w));
+}
+function otherWorks(){
+const base=Voyage10.works();
+for(const t of all8()){
+const r=rec8(t),a=r[r.method],done=complete8(t);
+if(!done&&!a.order.length&&!r.trace.order.length&&!r.bare.order.length)continue;
+base.push({id:t.id,kind:'paper',photo:custom8.includes(t),art:t,done,title:t.name,
+run:()=>done?display8(t,true):start8(t,a.order.length?r.method:r.bare.order.length?'bare':'trace')});
+}
+drafts.forEach((d,i)=>{
+if(d.order.length)base.push({id:String(i),kind:'free',title:T('自由画板 ','Free board ')+(i+1),
+art:{map:d.cells,n:15,pal:freePalette},run:()=>{draftId=i;openDrawing()}});
+});
+for(let i=0;i<patterns.length;i++){
+if(!acquired(i))continue;
+for(const kind of ['blank','paint']){
+const guide=kind==='paint';
+const played=guide?pages[i].strokes.flat().length:sheets[i].order.length;
+if(!played)continue;
+const done=guide?played===patterns[i].slots.length:sheetStatus(i).done;
+base.push({kind,id:String(i),title:patterns[i].name,sub:guide?T('跟图填豆','Guided'):T('白板起拼','Blank board'),
+done,draw:c=>artwork(c.getContext('2d'),patterns[i],8,8,c.width-16,0),
+run:()=>{journey=false;level=i;switchPlay(kind);if(done)postcard(i)}});
+}
+}
+return base;
+}
+function portfolio(){
+for(const [k] of categories())$('#cat-'+k).setAttribute('aria-pressed',String(category===k));
+const box=$('#portfolio'),sc=category==='scenes',lab=category==='bricks',pic=category==='photos';
+if(lab){
+const build=recent.find(x=>x.kind==='build'&&validBuild(x.id));
+box.innerHTML='<div class="gameList">'+actionCard('lab','cube',T('继续搭建','Keep building'),T('航线进度与自由草稿','Stages and free drafts'))+
+actionCard('rack','award',T('3D 作品架','3D collection'),T('回看已完成的模型','Revisit finished models'))+'</div>';
+connectActions();if(build)$('#mode-lab').onclick=()=>workshop(false,build.id);return;
+}
+const list=sc?sceneEntries().map(({w,t,r})=>({title:worldTitle(w,t),done:placed(r)===6,run:()=>selectWorld(w,t),
+sub:placed(r)+' / 6 · '+number(beads(r)),draw:c=>picture(c,w,t,r,!placed(r))})):
+otherWorks().filter(x=>!!x.photo===pic);
+const complete=list.filter(x=>x.done),ongoing=list.filter(x=>!x.done);
+if(!(shelf==='working'?ongoing:complete).length&&list.length)shelf=ongoing.length?'working':'done';
+const show=shelf==='working'?ongoing:complete;
+const more=sc?'collection':pic?'papers':'drafts';
+const labelMore=sc?T('场景作品集','Scene album'):pic?T('我的图纸','My patterns'):T('航线草稿','Voyage drafts');
+box.innerHTML='<div class="between">'+button('working',T('在拼 ','In progress ')+ongoing.length)+button('done',T('已完成 ','Finished ')+complete.length)+
+button('mode-'+more,labelMore+rightArrow(),'textlink')+'</div>'+
+(list.length?'<div class="rail">'+show.map((x,i)=>button('work'+i,cv('workArt'+i,270,'')+'<b></b><small></small>','work')).join('')+'</div>':
+button('newWork',icon('plus',21)+(sc?T('去拼第一件场景物件','Make your first motif'):pic?T('制作照片图纸','Make a photo pattern'):T('去选一张图纸','Pick a pattern')),'newWork'))+
+(!sc&&!pic?button('mode-wall',T('经典作品墙','Classic collection')+rightArrow(),'textlink'):'');
+for(const [id,a] of [['working',ongoing],['done',complete]]){
+const b=$('#'+id);b.disabled=!a.length;b.setAttribute('aria-pressed',String(id===shelf));
+b.onclick=()=>{shelf=id;portfolio()};
+}
+if(!list.length)click('newWork',()=>sc?resumeLedger():launch(pic?'photo':'gallery'));
+show.forEach((x,i)=>{
+const b=$('#work'+i),c=$('#workArt'+i);
+b.querySelector('b').textContent=window.IBText(x.title);
+b.querySelector('small').textContent=x.sub||x.art.n+' × '+x.art.n;
+if(x.draw)x.draw(c);else front8(x.art,null,c,-1,-1,x.kind==='free');
+b.onclick=x.run;
+});
+connectActions();
+}
+function carryOver(primary){
+const latest=recent[0],m=recentScene();
+let fn,title,art;
+if(latest?.kind==='build'){
+const target=validBuild(latest.id);
+if(target){title=target;fn=()=>workshop(false,latest.id)}
+}else if(latest&&latest.kind!=='scene'){
+art=otherWorks().find(x=>x.kind===latest.kind&&x.id===latest.id&&!x.done);
+if(art){title=window.IBText(art.title);fn=art.run}
+}
+if(fn&&primary){
+const go=$('#go'),start=go.onclick;
+const thumb=$('#upNext');
+thumb.setAttribute('aria-label',title);
+if(art?.kind==='free')thumb.outerHTML=icon('pen',25);
+else if(art?.draw)art.draw(thumb);
+else if(art)front8(art.art,null,thumb);
+else thumb.outerHTML=icon('cube',27);
+$('.upcoming span').textContent=T('上次在做 · ','Last project · ')+title;
+go.textContent=art?T('继续拼','Resume project'):T('继续搭建','Continue building');
+go.onclick=fn;
+title=label(world.name);fn=start;
+}else primary=false;
+if(!fn&&m&&m.id!==world.id+'/'+trip&&placed(ledger.data.records[m.id])<6){
+const [id,t]=m.id.split('/'),w=list.find(x=>x.id===id);
+title=worldTitle(w,+t);fn=()=>{bindRecord(id,+t);openPart(preferred())};
+}
+if(!fn)return;
+const b=document.createElement('button');b.type='button';b.id='resumeLast';b.className='textlink';
+b.textContent=(primary?T('拼这幅场景 · ','Make this scene · '):T('接着上次 · ','Resume · '))+title+' ›';b.onclick=fn;
+$('#carry').append(b);main.classList.add('hasCarry');
+}
+
+function validBuild(id){
+try{
+const save=JSON.parse(storage.getItem('ib.bricks.v4.1'));
+if(id==='free'&&save.free?.length)return T('3D 自由搭建','Free build');
+if(/^(?:[0-9]|1[01])$/.test(id)&&save.runs?.[id]?.arr?.length)return T('3D 立体工坊','3D Studio');
+}catch{}
+}
+
+;
+const original=byId8('harbor');
+const originalNav=original.querySelector('.vNav');
+originalNav.hidden=true;
+const site=new URL(sceneOriginalURL);
+let origin='games',lastRemote='',prevScreen='',onReturn=null;
+
+function showAt(key){
 hub.hidden=false;original.inert=true;document.body.classList.add('withScenes');
-try{storage?.setItem('ib.front','scenes')}catch{}
-resumeLedger();
+hub.removeAttribute('data-remote');
+if(!world)bindRecord(ledger.data.active,ledger.data.trip);
+(sections().find(x=>x[0]===key)||sections()[0])[3]();
 }
-function leaveScenes(key){
-hub.hidden=true;original.inert=false;document.body.classList.remove('withScenes');
-try{storage?.setItem('ib.front','voyage')}catch{}
-if(['route','book','challenge','blocks','gallery'].includes(key)){Voyage10.home(key);return}
-Voyage10.home('route');
-if(key==='lab')original.querySelector('.labDoor31').click();
-if(key==='photo')document.getElementById('v-photo').click();
-if(key==='daily')document.getElementById('daily31').click();
+function returnTo(key=origin){
+Voyage10.exitStudio();lastRemote=prevScreen='';onReturn=null;showAt(key);
 }
-const door=document.createElement('button');
-door.id='scenesDoor';door.type='button';door.className='vNavBtn';
-door.innerHTML=icon('home',24)+'<span>场景拼豆</span>';door.onclick=showScenes;
-original.querySelector('.vNav').prepend(door);
+function activeBoard(){
+if(!hub.hidden&&page!=='remote'){
+origin=page==='album'?'mine':page==='map'?'home':page;
+onReturn=null;
+}
+closePop();hub.hidden=true;original.inert=false;document.body.classList.remove('withScenes');
+
+}
+function showRemote(key){
+if(!hub.hidden&&page!=='remote'){
+origin=page==='album'?'mine':page==='map'?'home':page;
+prevScreen='';lastRemote='';
+}
+if(lastRemote!==key){prevScreen=lastRemote;lastRemote=key}
+activeBoard();
+const focus=['blocks','challenge'].includes(key);
+page='remote';drawMode=null;
+original.classList.toggle('immersive',focus);
+if(!focus){
+hub.hidden=false;hub.setAttribute('data-remote','');
+app.dataset.view='remote';app.lang=T('zh-CN','en');
+$('nav').hidden=false;navBar(key==='book'?'mine':key==='gallery'?'create':'games');
+}
+const text={blocks:T('经典拼块','Tile puzzles'),challenge:byId8('dailyHead41')?T('今日同题','Daily puzzle'):T('谜画挑战','Picture logic'),book:T('我的岛册','Voyage album'),route:T('无限航线','Endless voyage'),post:T('海风邮局','Sea mail')};
+byId8('studioBack').hidden=key==='gallery';
+byId8('studioBack').innerHTML=icon('prev',17)+(text[key]||T('返回','Back'));
+const b=byId8('shelfBack');
+if(b&&prevScreen!=='route'&&prevScreen!=='post'&&prevScreen!=='book')b.onclick=()=>returnTo();
+}
+function openDrawing(){
+activeBoard();Voyage10.hide();switchPlay('creative');
+}
+function workshop(rack,build=''){
+const door=originalNav.querySelector('.labDoor31');
+const from=page==='mine'?'mine':page==='home'?'home':'games';
+door.dataset.rack=rack?'yes':'no';door.dataset.build=build;
+const u=new URL(door.href);
+if(!door.onclick){
+u.searchParams.set('from',from);u.searchParams.set('v','compass1');
+if(build)u.searchParams.set('build',build);else u.searchParams.delete('build');
+if(rack)u.searchParams.set('rack','1');else u.searchParams.delete('rack');
+door.href=u.href;
+try{history.replaceState({...history.state,studioTab:from},'')}catch{}
+}
+door.click();
+}
+function launch(k){
+const modal={
+photo:newPhoto8,papers:()=>hub8(1),classic:()=>hub8(0),wall:()=>hub8(2),
+originals:openGallery,
+creative:openDrawing,settings,collection:()=>{albumPage=0;album()},archive:()=>{albumPage=0;album()},
+lab:()=>workshop(false),rack:()=>workshop(true),profile:profile9,
+journal:()=>Voyage10.journal('sets'),drafts:()=>Voyage10.journal('drafts'),
+isle:()=>Voyage10.islet20.open(),backup:()=>Voyage10.backup20.open(),
+daily:()=>Voyage10.daily.open(),code:()=>Voyage10.daily.enter(),week:()=>Voyage10.daily.week()
+};
+if(modal[k])return modal[k]();
+if(['route','post','book','challenge','blocks','gallery'].includes(k))Voyage10.home(k,false);
+}
+studioBridge={
+remote:showRemote,activeBoard,
+afterBuild(){
+loadRecent();
+if(page==='home')resumeLedger();
+if(page==='mine')mine();
+},
+bead(t){
+const kind=!t.voyage?'paper':t.mosaic?'region':t.extra20?'extra':t.post?'post':'route';
+remember({kind,id:t.mosaic||t.extra20?t.key:t.id});
+},
+classic(){
+if(!hub.hidden){activeBoard();Voyage10.hide()}
+},
+desk:(index,kind)=>remember({kind,id:String(index)}),
+free:i=>remember({kind:'free',id:String(i)}),
+home:()=>returnTo('home'),
+started(){
+const remote=page==='remote'&&!original.hidden;
+if(remote)onReturn=lastRemote;
+activeBoard();
+}
+};
+const back=document.createElement('button');
+back.id='studioBack';back.type='button';back.onclick=()=>returnTo();
+original.querySelector('.vTop').prepend(back);
+const classicExit=byId8('world8');
+classicExit.innerHTML=icon('prev',18)+'<span>返回</span>';
+classicExit.onclick=()=>{if(gesture)endStroke();returnTo()};
+const exitBoard=byId8('return8'),defaultExit=exitBoard.onclick;
+exitBoard.onclick=()=>{
+if(!active8)return defaultExit();
+if(onReturn&&['route','gallery','post','book'].includes(onReturn)){
+const to=onReturn;onReturn=null;
+Voyage10.home(to);return;
+}
+returnTo();
+};
+document.addEventListener('DOMContentLoaded',()=>{
+byId8('ibLang')?.addEventListener('click',()=>{if(page==='remote')showRemote(lastRemote)});
+});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!hub.hidden)drawMode?.flush?.()});
 window.addEventListener('pagehide',()=>{if(!hub.hidden)drawMode?.flush?.()});
 ui.addEventListener('keydown',event=>{
 event.stopPropagation();
 if(event.key==='Escape'&&!mod.open){
-if($('#back'))$('#back').click();else if(page!=='home')home();
+if($('#back')&&page!=='remote')$('#back').click();
+else if(page==='remote')returnTo();
+else if(page==='album')mine();else if(page!=='home')resumeLedger();
 }
 });
-let front=null;
-try{front=storage?.getItem('ib.front')}catch{}
-const urlScene=new URL(sceneOriginalURL);
-const goDefault=!urlScene.hash&&!['photo','tide','me','blocks','challenge','gallery','puzzle'].some(k=>urlScene.searchParams.has(k));
-if(!document.getElementById('dialog').open&&!original.hidden&&
-(urlScene.searchParams.get('scenes')==='1'||(goDefault&&front!=='voyage'&&!history.state?.view41&&!Voyage10.state.playing&&
-(front==='scenes'||Voyage10.state.screen==='route'))))showScenes();
+const explicit=site.searchParams.get('tab');
+const goDefault=!site.hash&&!['photo','tide','me','blocks','challenge','gallery','puzzle'].some(k=>site.searchParams.has(k));
+const tab=explicit||history.state?.studioTab;
+if(tab){
+try{const state={...history.state};delete state.studioTab;const u=new URL(location.href);u.searchParams.delete('tab');history.replaceState(state,'',u.href)}catch{}
+}
+if(!dialog.open&&!original.hidden&&(site.searchParams.get('scenes')==='1'||goDefault&&!history.state?.view41)){
+if(tab==='mine')category='bricks';
+showAt(tab||'home');
+}else if(!original.hidden){
+const key=byId8('dailyHead41')?'challenge':Voyage10.state.screen;
+origin=site.searchParams.has('photo')||key==='gallery'?'create':key==='book'?'mine':'games';
+showRemote(key);
+}else{
+origin=target?.photo||target?.mosaic||!target?.voyage?'create':'games';
+if(active8)exitBoard.textContent=window.IBText('返回');
+}
 
 })();}
 
