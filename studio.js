@@ -12888,7 +12888,7 @@ const from=page==='mine'?'mine':page==='home'?'home':'games';
 door.dataset.rack=rack?'yes':'no';door.dataset.build=build;
 const u=new URL(door.href);
 if(!door.onclick){
-u.searchParams.set('from',from);u.searchParams.set('v','compass1');
+u.searchParams.set('from',from);u.searchParams.set('v','workshop51');
 if(build)u.searchParams.set('build',build);else u.searchParams.delete('build');
 if(rack)u.searchParams.set('rack','1');else u.searchParams.delete('rack');
 door.href=u.href;
