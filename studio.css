@@ -1682,6 +1682,12 @@ dialog:has(#isleEditor,#isleExport) #ttl{font-size:21px;margin:0 0 11px}
 
 .account20 p.sceneStats20{white-space:pre-line;line-height:1.65}
 
+#resumeBackup20 article>div{display:grid;gap:10px;margin:13px 0 10px}
+#resumeBackup20 article>div label{margin:0}
+#resumeBackup20 article>div a.soft20{display:flex;align-items:center;justify-content:center}
+#resumeBackup20 article>div+button{background:transparent;box-shadow:none;color:#166b62}
+#resumeBackup20 #keepOther61:enabled{background:#08766a;color:white;box-shadow:0 3px #075c53}
+
 .day41{width:100%;margin:0 auto 4px;color:#17455f}
 .dayTitle41,.dayFoot41{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .dayTitle41 b{font-size:clamp(14px,4.2vw,19px);font-weight:900}
