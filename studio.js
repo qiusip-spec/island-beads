@@ -3,103 +3,98 @@
 const IB=(()=>{const sources={"core/board":function(module,load){
 'use strict';
 function strokeOn(s,k,ink,line){
- if(s.cells[k]===ink)return false;
- const index=s.order.indexOf(k);
- line.push([k,s.cells[k],ink,index]);s.cells[k]=ink;
- if(index>=0)s.order.splice(index,1);
- if(ink>=0)s.order.push(k);
- return true
+if(s.cells[k]===ink)return false;
+const index=s.order.indexOf(k);
+line.push([k,s.cells[k],ink,index]);s.cells[k]=ink;
+if(index>=0)s.order.splice(index,1);
+if(ink>=0)s.order.push(k);
+return true
 }
 function settleLine(s,line){
- if(!line.length)return;
- s.past.push(line);if(s.past.length>225)s.past.shift()
+if(!line.length)return;
+s.past.push(line);if(s.past.length>225)s.past.shift()
 }
 function undoPaper(s){
- if(!s.past.length)return;
- const line=s.past.pop();
- for(let i=line.length-1;i>=0;i--){
-  const [k,old,ink,at]=line[i],j=s.order.indexOf(k);
-  s.cells[k]=old;if(j>=0)s.order.splice(j,1);
-  if(old>=0)s.order.splice(at<0?s.order.length:at,0,k)
- }
+if(!s.past.length)return;
+const line=s.past.pop();
+for(let i=line.length-1;i>=0;i--){
+const [k,old,ink,at]=line[i],j=s.order.indexOf(k);
+s.cells[k]=old;if(j>=0)s.order.splice(j,1);
+if(old>=0)s.order.splice(at<0?s.order.length:at,0,k)
+}
 }
 const counts8=t=>t.map.reduce((s,v)=>s+(v>=0),0);
 const zone8=(t,k)=>Math.floor(k*3/(t.n*t.n));
 const work8=(t)=>({cells:t.map.map(()=>-1),order:[],past:[],ink:0,zone:Math.max(0,zone8(t,t.map.findIndex(v=>v>=0))),assist:false});
-// Map a physical peg to the chart after q clockwise quarter turns. The camera
-// is deliberately not part of the answer. A single transform covers the board.
 function chartIndex(i,n,q){
- const x=i%n,y=Math.floor(i/n);
- return q===1?x*n+n-1-y:q===2?n*n-1-i:q===3?(n-1-x)*n+y:i
+const x=i%n,y=Math.floor(i/n);
+return q===1?x*n+n-1-y:q===2?n*n-1-i:q===3?(n-1-x)*n+y:i
 }
 function align8(n,chart,cells,empty=-1){
- let turn=0,best=-1,spill=Infinity;
- for(let q=0;q<4;q++){
-  let ok=0,extra=0,bad=0;
-  for(let i=0;i<chart.length;i++){
-   if(cells[i]===empty)continue;
-   const v=chart[chartIndex(i,n,q)];
-   if(cells[i]===v)ok++;else{bad++;if(v===empty)extra++}
-  }
-  // On partial work, prefer more matching beads, then fewer on blank pegs.
-  // Ties keep the earlier direction. With no bad beads we cannot improve.
-  if(ok>best||ok===best&&extra<spill){turn=q;best=ok;spill=extra}
-  if(!bad)break
- }
- return {turn,goal:turn?chart.map((_,i)=>chart[chartIndex(i,n,turn)]):chart}
+let turn=0,best=-1,spill=Infinity;
+for(let q=0;q<4;q++){
+let ok=0,extra=0,bad=0;
+for(let i=0;i<chart.length;i++){
+if(cells[i]===empty)continue;
+const v=chart[chartIndex(i,n,q)];
+if(cells[i]===v)ok++;else{bad++;if(v===empty)extra++}
 }
-// Reorient completed tiles only for assembly. Never rewrite strokes or saves.
+if(ok>best||ok===best&&extra<spill){turn=q;best=ok;spill=extra}
+if(!bad)break
+}
+return {turn,goal:turn?chart.map((_,i)=>chart[chartIndex(i,n,turn)]):chart}
+}
 function canonical8(t,s,a){
- if(!a.done||!a.turn)return s.cells;
- return s.cells.map((_,i)=>s.cells[chartIndex(i,t.n,4-a.turn)])
+if(!a.done||!a.turn)return s.cells;
+return s.cells.map((_,i)=>s.cells[chartIndex(i,t.n,4-a.turn)])
 }
 function stat8(t,s){
- const {turn,goal}=align8(t.n,t.map,s.cells);
- const left=t.pal.map(()=>0),toDo=[],errors=[],total=[0,0,0],valid=[true,true,true];let ok=0;
- for(let k=0;k<t.map.length;k++){
-  const a=goal[k],v=s.cells[k],z=zone8(t,k);
-  if(a>=0)total[z]++;
-  if(a===v){ok+=a>=0;continue}
-  valid[z]=false;
-  if(a>=0)left[a]++;
-  (v<0?toDo:errors).push(k)
- }
- return {left,toDo,errors,total,valid,ok,turn,goal,done:!toDo.length&&!errors.length}
+const {turn,goal}=align8(t.n,t.map,s.cells);
+const left=t.pal.map(()=>0),toDo=[],errors=[],total=[0,0,0],valid=[true,true,true];let ok=0;
+for(let k=0;k<t.map.length;k++){
+const a=goal[k],v=s.cells[k],z=zone8(t,k);
+if(a>=0)total[z]++;
+if(a===v){ok+=a>=0;continue}
+valid[z]=false;
+if(a>=0)left[a]++;
+(v<0?toDo:errors).push(k)
+}
+return {left,toDo,errors,total,valid,ok,turn,goal,done:!toDo.length&&!errors.length}
 }
 function pick8(t,s,method,index,ink,line){
- if(index<0||index>=t.map.length||ink< -1||ink>=t.pal.length)return false;
- if(method==='trace'&&(ink<0||t.map[index]!==ink))return false;
- return strokeOn(s,index,ink,line)
+if(index<0||index>=t.map.length||ink< -1||ink>=t.pal.length)return false;
+if(method==='trace'&&(ink<0||t.map[index]!==ink))return false;
+return strokeOn(s,index,ink,line)
 }
 function sheetFrom8(t,raw,mode){
- let s=work8(t);
- const ix=k=>Number.isInteger(k)&&k>=0&&k<t.map.length;
- const val=v=>Number.isInteger(v)&&v>=-1&&v<t.pal.length;
- if(!raw||!Array.isArray(raw.cells)||raw.cells.length!==t.map.length||!raw.cells.every((v,i)=>val(v)&&(mode==='bare'||v===-1||t.map[i]===v)))return s;
- s.cells=raw.cells.slice();
- const order=new Set(Array.isArray(raw.order)?raw.order.filter(i=>ix(i)&&s.cells[i]>=0):[]);
- s.cells.forEach((v,i)=>{if(v>=0)order.add(i)});
- s.order=[...order];
- if([0,1,2].includes(raw.zone))s.zone=raw.zone;
- if(val(raw.ink)&&raw.ink>=0)s.ink=raw.ink;
- s.assist=!!raw.assist;
- if(Array.isArray(raw.past)){
-  const copy=s.cells.slice();
-  for(const line of raw.past.slice(-225).reverse()){
-   if(!Array.isArray(line)||!line.length||line.length>t.n*t.n)break;
-   const visited=new Set();
-   if(!line.every(op=>{
-    if(!Array.isArray(op)||op.length!==4)return false;
-    const [i,old,v,pos]=op;
-    if(visited.has(i)||!ix(i)||!val(old)||!val(v)||copy[i]!==v||!(pos===-1||ix(pos)))return false;
-    if(mode==='trace'&&old!==-1&&t.map[i]!==old)return false;
-    visited.add(i);return true
-   }))break;
-   for(const [i,old] of line)copy[i]=old;
-   s.past.unshift(line)
-  }
- }
- return s
+let s=work8(t);
+const ix=k=>Number.isInteger(k)&&k>=0&&k<t.map.length;
+const val=v=>Number.isInteger(v)&&v>=-1&&v<t.pal.length;
+if(!raw||!Array.isArray(raw.cells)||raw.cells.length!==t.map.length||!raw.cells.every((v,i)=>val(v)&&(mode==='bare'||v===-1||t.map[i]===v)))return s;
+s.cells=raw.cells.slice();
+const order=new Set(Array.isArray(raw.order)?raw.order.filter(i=>ix(i)&&s.cells[i]>=0):[]);
+s.cells.forEach((v,i)=>{if(v>=0)order.add(i)});
+s.order=[...order];
+if([0,1,2].includes(raw.zone))s.zone=raw.zone;
+if(val(raw.ink)&&raw.ink>=0)s.ink=raw.ink;
+s.assist=!!raw.assist;
+if(Array.isArray(raw.past)){
+const copy=s.cells.slice();
+for(const line of raw.past.slice(-225).reverse()){
+if(!Array.isArray(line)||!line.length||line.length>t.n*t.n)break;
+const visited=new Set();
+if(!line.every(op=>{
+if(!Array.isArray(op)||op.length!==4)return false;
+const [i,old,v,pos]=op;
+if(visited.has(i)||!ix(i)||!val(old)||!val(v)||copy[i]!==v||!(pos===-1||ix(pos)))return false;
+if(mode==='trace'&&old!==-1&&t.map[i]!==old)return false;
+visited.add(i);return true
+}))break;
+for(const [i,old] of line)copy[i]=old;
+s.past.unshift(line)
+}
+}
+return s
 }
 
 module.exports = { strokeOn,settleLine,undoPaper,counts8,zone8,work8,stat8,pick8,sheetFrom8,align8,canonical8,chartIndex };
@@ -107,22 +102,20 @@ module.exports = { strokeOn,settleLine,undoPaper,counts8,zone8,work8,stat8,pick8
 },
 "core/input":function(module,load){
 'use strict';
-// Convert an absolute hit to a grid index. Keep the far edge outside to
-// prevent a finger leaving the board from wrapping onto the next line.
 function hit(x,y,n,view=[0,0,n]){
- const [left,top,cells]=view;
- if(![x,y].every(Number.isFinite)||x<left||x>=left+cells||y<top||y>=top+cells)return -1;
- return Math.floor(y)*n+Math.floor(x);
+const [left,top,cells]=view;
+if(![x,y].every(Number.isFinite)||x<left||x>=left+cells||y<top||y>=top+cells)return -1;
+return Math.floor(y)*n+Math.floor(x);
 }
 function trace(from,to,n,view){
- const [x,y]=from,dx=to[0]-x,dy=to[1]-y;
- const count=Math.max(1,Math.min(300,Math.ceil(Math.hypot(dx,dy)*3)));
- const seen=new Set();
- for(let i=1;i<=count;i++){
-  const k=hit(x+dx*i/count,y+dy*i/count,n,view);
-  if(k>=0)seen.add(k);
- }
- return [...seen];
+const [x,y]=from,dx=to[0]-x,dy=to[1]-y;
+const count=Math.max(1,Math.min(300,Math.ceil(Math.hypot(dx,dy)*3)));
+const seen=new Set();
+for(let i=1;i<=count;i++){
+const k=hit(x+dx*i/count,y+dy*i/count,n,view);
+if(k>=0)seen.add(k);
+}
+return [...seen];
 }
 module.exports={hit,trace};
 
@@ -130,57 +123,57 @@ module.exports={hit,trace};
 "core/protocol":function(module,load){
 'use strict';
 function beadProtocol(){
- const prefix='island-beads.';
- const core=['cat','melon','whale','flower','beacon','island','peach','cloud','staff'];
- const charts=Array.from({length:12},(_,i)=>'isle'+i).concat(Array.from({length:7},(_,i)=>'post9-'+i));
- const fields=['v2','studio.v1','paper.8','mystery.v1','blocks.v1','restore.v1','tide.v1','calendar.9'];
- const member=(x,list,def)=>list.includes(x)?x:def;
- const range=(x,min,max,def=0)=>Number.isSafeInteger(x)&&x>=min&&x<=max?x:def;
- const mode=x=>member(x,['paint','blank','flow','restore','blocks'],'paint');
- const list=(x,n)=>Array.isArray(x)?x.slice(0,n):[];
- const nums=(x,n,max=999)=>list(x,n).map(v=>range(v,-1,max,-1));
- function board(v){
-  return {cells:nums(v?.cells,441,12),order:nums(v?.order,441,440),ink:range(v?.ink,0,11),zone:range(v?.zone,0,2),assist:v?.assist===true};
- }
- function pack(o){
-  const data={},main=o?.v2||{},studio=o?.['studio.v1']||{},album=o?.['paper.8']||{},logic=o?.['mystery.v1']||{};
-  const drawings={},boards={},save={};
-  let completed=0;
-  for(const key of core){
-   const d=main.drawings?.[key];
-   if(d){
-    const seen=new Set();
-    const strokes=list(d.strokes,225).map(s=>nums(s,225,224).filter(i=>i>=0&&!seen.has(i)&&seen.add(i))).filter(s=>s.length);
-    drawings[key]={won:d.won===true,tone:range(d.tone,0,3),theme:range(d.theme,0,2),strokes};
-    if(drawings[key].won)completed++
-   }
-   if(studio.boards?.[key])boards[key]=board(studio.boards[key])
-  }
-  data.v2={current:member(main.current,core,'cat'),drawings,journey:main.journey!==false,skin:range(main.skin,0,3),titleId:range(main.titleId,-1,12,-1),trailOn:main.trailOn!==false};
-  data['studio.v1']={mode:mode(studio.mode),boards};
-  for(const key of charts){
-   const v=album.save?.[key];if(!v)continue;
-   save[key]={method:member(v.method,['trace','bare'],'trace'),medal:range(v.medal,0,3),stamp:range(v.stamp,-1,2,-1),trace:board(v.trace),bare:board(v.bare)};
-   if(key.startsWith('isle')&&save[key].medal)completed++
-  }
-  data['paper.8']={current:member(album.current,charts,null),chapter:range(album.chapter,0,2),save};
-  data['mystery.v1']={at:range(logic.at,0,11),games:list(logic.games,12).map(g=>({marks:typeof g?.marks==='string'&&/^[012]{1,400}$/.test(g.marks)?g.marks:'',best:range(g?.best,0,3),miss:g?.miss===true,help:g?.help===true}))};
-  for(const sub of ['blocks.v1','restore.v1','tide.v1']){
-   const v=o?.[sub]||{},out={};
-   for(const key of core){
-    const b=v.boards?.[key];if(!b)continue;
-    out[key]=sub==='tide.v1'?{idx:range(b.idx,0,5),path:nums(b.path,4096,40),moves:range(b.moves,0,10000000),used:b.used===true,best:range(b.best,0,3),record:range(b.record,0,10000000)}:
-       sub==='restore.v1'?{slots:nums(b.slots,225),order:nums(b.order,225),won:b.won===true,solved:b.solved===true}:
-       {loc:nums(b.loc,50),won:b.won===true};
-   }
-   data[sub]={mode:mode(v.mode),boards:out}
-  }
-  const calendar=o?.['calendar.9']||{};
-  const dates=[...new Set(list(calendar.dates,730).filter(d=>typeof d==='string'&&/^20\d\d-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d))].sort();
-  data['calendar.9']={dates};
-  return {data,completed,marks:dates.length}
- }
- return {pack,fields,prefix,charts}
+const prefix='island-beads.';
+const core=['cat','melon','whale','flower','beacon','island','peach','cloud','staff'];
+const charts=Array.from({length:12},(_,i)=>'isle'+i).concat(Array.from({length:7},(_,i)=>'post9-'+i));
+const fields=['v2','studio.v1','paper.8','mystery.v1','blocks.v1','restore.v1','tide.v1','calendar.9'];
+const member=(x,list,def)=>list.includes(x)?x:def;
+const range=(x,min,max,def=0)=>Number.isSafeInteger(x)&&x>=min&&x<=max?x:def;
+const mode=x=>member(x,['paint','blank','flow','restore','blocks'],'paint');
+const list=(x,n)=>Array.isArray(x)?x.slice(0,n):[];
+const nums=(x,n,max=999)=>list(x,n).map(v=>range(v,-1,max,-1));
+function board(v){
+return {cells:nums(v?.cells,441,12),order:nums(v?.order,441,440),ink:range(v?.ink,0,11),zone:range(v?.zone,0,2),assist:v?.assist===true};
+}
+function pack(o){
+const data={},main=o?.v2||{},studio=o?.['studio.v1']||{},album=o?.['paper.8']||{},logic=o?.['mystery.v1']||{};
+const drawings={},boards={},save={};
+let completed=0;
+for(const key of core){
+const d=main.drawings?.[key];
+if(d){
+const seen=new Set();
+const strokes=list(d.strokes,225).map(s=>nums(s,225,224).filter(i=>i>=0&&!seen.has(i)&&seen.add(i))).filter(s=>s.length);
+drawings[key]={won:d.won===true,tone:range(d.tone,0,3),theme:range(d.theme,0,2),strokes};
+if(drawings[key].won)completed++
+}
+if(studio.boards?.[key])boards[key]=board(studio.boards[key])
+}
+data.v2={current:member(main.current,core,'cat'),drawings,journey:main.journey!==false,skin:range(main.skin,0,3),titleId:range(main.titleId,-1,12,-1),trailOn:main.trailOn!==false};
+data['studio.v1']={mode:mode(studio.mode),boards};
+for(const key of charts){
+const v=album.save?.[key];if(!v)continue;
+save[key]={method:member(v.method,['trace','bare'],'trace'),medal:range(v.medal,0,3),stamp:range(v.stamp,-1,2,-1),trace:board(v.trace),bare:board(v.bare)};
+if(key.startsWith('isle')&&save[key].medal)completed++
+}
+data['paper.8']={current:member(album.current,charts,null),chapter:range(album.chapter,0,2),save};
+data['mystery.v1']={at:range(logic.at,0,11),games:list(logic.games,12).map(g=>({marks:typeof g?.marks==='string'&&/^[012]{1,400}$/.test(g.marks)?g.marks:'',best:range(g?.best,0,3),miss:g?.miss===true,help:g?.help===true}))};
+for(const sub of ['blocks.v1','restore.v1','tide.v1']){
+const v=o?.[sub]||{},out={};
+for(const key of core){
+const b=v.boards?.[key];if(!b)continue;
+out[key]=sub==='tide.v1'?{idx:range(b.idx,0,5),path:nums(b.path,4096,40),moves:range(b.moves,0,10000000),used:b.used===true,best:range(b.best,0,3),record:range(b.record,0,10000000)}:
+sub==='restore.v1'?{slots:nums(b.slots,225),order:nums(b.order,225),won:b.won===true,solved:b.solved===true}:
+{loc:nums(b.loc,50),won:b.won===true};
+}
+data[sub]={mode:mode(v.mode),boards:out}
+}
+const calendar=o?.['calendar.9']||{};
+const dates=[...new Set(list(calendar.dates,730).filter(d=>typeof d==='string'&&/^20\d\d-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d))].sort();
+data['calendar.9']={dates};
+return {data,completed,marks:dates.length}
+}
+return {pack,fields,prefix,charts}
 }
 
 module.exports = { beadProtocol };
@@ -188,32 +181,30 @@ module.exports = { beadProtocol };
 },
 "core/calendar":function(module,load){
 'use strict';
-// Calendar arithmetic uses explicit UTC offsets, independent of device timezone.
 const day = 86400000, offset = 8*3600000, revision='1';
 const today = (ms=Date.now())=>Math.floor((ms+offset)/day);
 const encode = d=>new Date(d*day).toISOString().slice(0,10).replace(/-/g,'');
 const date = d=>encode(d).slice(4,6)+' 月 '+encode(d).slice(6)+' 日';
 function decode(key,now=today()){
-  if(typeof key!=='string'||!/^20\d{6}$/.test(key))return null;
-  const n=Date.UTC(+key.slice(0,4),+key.slice(4,6),1)/day;
-  const d=Date.UTC(+key.slice(0,4),+key.slice(4,6)-1,+key.slice(6))/day;
-  if(d>=n||!Number.isInteger(d)||encode(d)!==key||d>now||d<=now-31)return null;
-  return d;
+if(typeof key!=='string'||!/^20\d{6}$/.test(key))return null;
+const n=Date.UTC(+key.slice(0,4),+key.slice(4,6),1)/day;
+const d=Date.UTC(+key.slice(0,4),+key.slice(4,6)-1,+key.slice(6))/day;
+if(d>=n||!Number.isInteger(d)||encode(d)!==key||d>now||d<=now-31)return null;
+return d;
 }
 function ticket(d,slot){
-  if(!Number.isInteger(d)||![0,1,2].includes(slot))throw Error('题号无效');
-  const key=encode(d),part=slot+1;
-  return {code:key+'-'+part,query:'tide='+key+'&round='+part+'&deck='+revision};
+if(!Number.isInteger(d)||![0,1,2].includes(slot))throw Error('题号无效');
+const key=encode(d),part=slot+1;
+return {code:key+'-'+part,query:'tide='+key+'&round='+part+'&deck='+revision};
 }
-// Old 8-digit codes still point to the set. New codes also include the slot.
 function invitation(value,round,deck,now=today()){
-  if(deck!=null&&String(deck)!==revision)return {error:'题库版本不同，请与好友使用同一版本。'};
-  const m=/^(20\d{6})(?:[- ]?([123]))?$/.exec(String(value||'').trim());
-  const d=m&&decode(m[1],now);
-  if(d==null)return {error:'题码无效或已过期，请核对最近 31 天的日期。'};
-  if(round!=null&&(!/^[123]$/.test(String(round))||m[2]&&m[2]!==String(round)))return {error:'题号应为 1、2 或 3。'};
-  const r=m[2]||round;
-  return {d,slot:r==null?undefined:Number(r)-1};
+if(deck!=null&&String(deck)!==revision)return {error:'题库版本不同，请与好友使用同一版本。'};
+const m=/^(20\d{6})(?:[- ]?([123]))?$/.exec(String(value||'').trim());
+const d=m&&decode(m[1],now);
+if(d==null)return {error:'题码无效或已过期，请核对最近 31 天的日期。'};
+if(round!=null&&(!/^[123]$/.test(String(round))||m[2]&&m[2]!==String(round)))return {error:'题号应为 1、2 或 3。'};
+const r=m[2]||round;
+return {d,slot:r==null?undefined:Number(r)-1};
 }
 module.exports={day,offset,today,encode,decode,date,revision,ticket,invitation};
 
@@ -222,26 +213,26 @@ module.exports={day,offset,today,encode,decode,date,revision,ticket,invitation};
 'use strict';
 const fresh = art=>({art,marks:'0'.repeat(art.n**2),past:[],brush:'1',help:false,miss:false,best:0,finished:false});
 function select(p,slot){
-  if([0,1,2].includes(slot))return slot;
-  const last=p?.last??0,items=p?.items||[];
-  if(!items[last]?.finished)return last;
-  const n=items.findIndex(it=>!it?.best);
-  return n<0?last:n;
+if([0,1,2].includes(slot))return slot;
+const last=p?.last??0,items=p?.items||[];
+if(!items[last]?.finished)return last;
+const n=items.findIndex(it=>!it?.best);
+return n<0?last:n;
 }
 function summary(p){
-  const items=p?.items||[];
-  return {solved:items.filter(it=>it?.best).length,
-    stars:items.reduce((n,it)=>n+(it?.best||0),0),
-    pending:items.some(it=>it&&!it.finished&&/[12]/.test(it.marks))};
+const items=p?.items||[];
+return {solved:items.filter(it=>it?.best).length,
+stars:items.reduce((n,it)=>n+(it?.best||0),0),
+pending:items.some(it=>it&&!it.finished&&/[12]/.test(it.marks))};
 }
 function snapshot(g,started=false){
-  const {marks,brush,help,miss,best,finished}=g;
-  return {marks,brush,help,miss,best,finished,started:started||g.past.length>0||best>0,past:g.past.slice(-24)};
+const {marks,brush,help,miss,best,finished}=g;
+return {marks,brush,help,miss,best,finished,started:started||g.past.length>0||best>0,past:g.past.slice(-24)};
 }
 function complete(g){
-  if(g.finished)return false;
-  g.best=Math.max(g.best,3-Number(g.help)-Number(g.miss));g.finished=true;g.past=[];
-  return true;
+if(g.finished)return false;
+g.best=Math.max(g.best,3-Number(g.help)-Number(g.miss));g.finished=true;g.past=[];
+return true;
 }
 module.exports={fresh,select,summary,snapshot,complete};
 
@@ -249,9 +240,9 @@ module.exports={fresh,select,summary,snapshot,complete};
 "core/random":function(module,load){
 'use strict';
 function mix(seed,i,j=0){
- let x=(seed^Math.imul(i|0,0x9e3779b1)^Math.imul(j|0,0x51ed2705)^Math.floor(i/4294967296))>>>0;
- x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);
- return (x^(x>>>16))>>>0
+let x=(seed^Math.imul(i|0,0x9e3779b1)^Math.imul(j|0,0x51ed2705)^Math.floor(i/4294967296))>>>0;
+x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);
+return (x^(x>>>16))>>>0
 }
 
 module.exports = { mix };
@@ -261,57 +252,56 @@ module.exports = { mix };
 'use strict';
 const {mix}=load("core/random");
 const palette={D:'#173c54',C:'#fff2cf',W:'#fffefa',Y:'#ffcf48',O:'#ff982e',o:'#e96c24',R:'#ff6049',r:'#d94147',P:'#ff93ab',p:'#ff5884',B:'#2ba6dc',b:'#22619d',A:'#91e4ee',G:'#65c447',g:'#16876a',M:'#46d8b5',V:'#8c77de',v:'#cab5fb',N:'#ab5a36',n:'#dd9054'};
-    const art={
-      cat:['.....WWWWW.....','....WWBWBWW....','.O..bbbbbbb..O.','.OO..DDDDD..OO.','.OPOOOOOOOOOPO.','.OOoOOoOoOOoOO.','.OOOOOOoOOOOOO.','OOODDOOOOODDOOO','oOODDOWWWODDOOo','OPPOOWWDWWOOPPO','OOOOWWDWDWWOOOO','.OOWWWWWWWWWOO.','...BBWWWWWBB...','..WBBWBRBWBBW..','..WWBBBRBBBWW..','..WWWWRRRWWWW..'],
-      tower:['.......R.......','......RRR......','.....RRRRR.....','....rrrrrrr....','.....DYYYD.....','.....DYWYD.....','....DDDDDDD....','.....WWWWC.....','.....RRRRr.....','.....RRRRr.....','....WWWDWWC....','....WWWWWWC....','....RRRRRRr....','...RRRRRRRrr...','...WWWDDDWWC...','...WWWDDDWWC...','..bbbbbbbbbbb..'],
-      boat:['.......RRRR...','.......NR.....','......WNY.....','.....WWNYY....','....WWWNYYY...','...WWWWNYYYY..','..WWWWWNYYYYY.','.CCCCCCNYYYYY.','.......N......','RRDRRRRRDRRRDR','CRRRDRRRRRDRRC','.GCCCCCCCCCCG.','..ggGGGGGGgg..','....gggggg....'],
-      palm:['.........GGG..','...GGG..GGGGG.','..GGGGGGGG..G.','.GG..GGgGGGG..','....GgnNgggGGG','..GGgNNN.Gg.GG','..Gg..nN..gg.G','.Gg...Nn...g..','.g....nN......','......Nn......','.....nN.......','.....Nn.......','....nN........','....Nn......G.','..GGNn.G..GG..','.GGGNnGGGgg...'],
-      moon:['....YYY........','..YYYY.........','.YYYY.....Y....','.YYY.....YYY...','YYYY......Y....','YYYY...........','YYYD...........','YYYY......Y..YY','.YYYO....YYY.YY','.YYYYYO...YYYY.','..YYYYYYYYYYYY.','...OYYYYYYYYY..','.....OOOOOO....'],
-      blossom:['....PP...PP....','...PWWP.PWWP...','...PWWPWPWWP...','.PPPPWWWWWPPPP.','PWWWWYYOYYWWWWP','PWWWWYOYOYWWWWP','.PPPPYYOYYPPPP.','...PPWWWWWPP...','...PWWPPPWWP...','....PP.g.PP....','..GG...g...GG..','..GGGG.g.GGGG..','...ggGGgGGgg...','.....ggggg.....','.......g.......'],
-      balloon:['....RRRRR....','..RRYWWWYRR..','.RRYWWWWWYRR.','.RRYWWWWWYRR.','RRYYBBABBYYRR','RRYYBBBBBYYRR','RRYYWWWWWYYRR','.RRYWWWWWYRR.','.RRYWWWWWYRR.','..RRYYWYYRR..','...RRYWYRR...','....rrrrr....','....N...N....','....nnnnn....','....NNNNN....','.....NNN.....'],
-      ice:['....WWW....','..WWWWW....','..WMWMMWW..','.MMMMMMMMW.','..MMMMMMW..','.WWRWWWWWW.','WWRWWWYWWPW','PPPPPPPPPPP','.pPpPpPpPp.','.nYnYnYnYn.','..YnYnYnY..','..nYnYnYn..','...YnYnY...','...nYnYn...','....YnY....','.....n.....'],
-      rocket:['......R......','.....RRR.....','....RRRRR....','...WWWWWWW...','...WWbbbWW...','...WbAABbW...','...WbABBbW...','...WWbbbWW...','..RWWWWWWWR..','.RRWWWDWWWRR.','.RRWWWDWWWRR.','RRRbbbbbbbRRR','RR..OOOOO..RR','R...OYYYO...R','.....OYO.....','......O......'],
-      whale:['....A.A..........','...A.A.A.........','.....A...........','...BBBBB.........','.BBBBBBBBB....B.B','BBBBBBBBBBB...BBB','BBDDBBBBBBBB...B.','BBDDBBBBBBBBBBBB.','BBPPBBBBbBBbBBB..','WWWCCCCBBBBBBB...','.WWWWWWWWWWW.....','...AAAAAAA.......'],
-      turtle:['........GGG...','...ggggGGGGG..','..gMGGMgGGDG..','.gGMggGMgPPG..','gGggYYggGg....','gGgYYYYgGgGG..','gGggYYggGgGGG.','.gGMggGMg..G..','..gMGGMg......','.GGggggGG.....','GGG....GG.....'],
-      jelly:['....vvv....','..vWWvvvV..','.vWWvvvvvV.','.vvvPPvvvvV','vvvvvvvvvvV','vvDvvvvvDvV','vPPvvvvvPPV','VVVVVVVVVVV','.v.P.v.P.v.','.v..Pv.P..v','v..P.v..P.v','.v.P..v.P..','...P.v.....'],
-      crab:['RR.R.......R.RR','RRRR..W.W..RRRR','.RR..WD.DW..RR.','..RRRRRRRRRRR..','...RRRRRRRRR...','.RRRPRRRRRPRRR.','R..RRRRDRRRR..R','..RRrRRRRRrRR..','.R..rrrrrrr..R.','...RR.....RR...'],
-      shell:['....PP.PP....','..PPWWPWWPP..','.PWWPWPWPWWP.','PWPWPWPWPWPWP','PWPWPWPWPWPWP','PWPWPWWWpWPWP','.PWPWWWWWpWP.','..PpWWWWCpP..','...pWWWCWp...','..PPPCCCpPP..','.pPPPPPPPPPp.','...ppppppp...'],
-      bunny:['..WW.....WW..','.WPPW...WPPW.','.WPPW...WPPW.','.WPPW...WPPW.','..WWWWWWWWW..','.WWWWWWWWWWW.','WWWDWWWWWDWWW','WWWPWWDWWPWWW','.WWWWWWWWWWW.','..CCWWWWWWW..','...RRYRRRR...','..WWWRCWWWW..','..WWWWWWWWW..']
-    };
-    const guides={
-      cat:['橘猫船长','橘子港',['tower','boat']],
-      whale:['海湾鲸鱼','鲸歌湾',['balloon','moon','palm','rocket']],
-      crab:['浪花小蟹','潮汐滩',['ice','blossom','palm','boat']],
-      jelly:['泡泡水母','夜光湾',['moon','rocket','balloon','tower']],
-      turtle:['珊瑚海龟','椰风屿',['palm','blossom','boat','tower']],
-      shell:['珍珠贝','珠光礁',['tower','ice','moon','blossom']],
-      bunny:['软糖小兔','蜜糖岛',['ice','balloon','blossom','rocket']]
-    };
-    const places={
-      tower:['灯塔守望','照亮夜海','灯塔亮了，光里游来了谁？',['jelly','turtle','shell','whale']],
-      boat:['西瓜小船','驶向外海','小船扬帆了，谁来带路？',['whale','crab','turtle','jelly']],
-      palm:['落日棕榈','留片树荫','谁在树荫下等潮水？',['turtle','crab','bunny','shell']],
-      moon:['晚安月牙','等月亮升起','月光落进海里，照到了谁？',['whale','shell','jelly','turtle']],
-      blossom:['花间来信','种下海岛花','谁捎来了一封花信？',['bunny','shell','turtle','crab']],
-      balloon:['云上热气球','飞往云端','从云上看，谁在向你招手？',['crab','whale','turtle','bunny']],
-      ice:['薄荷甜筒','开家冰店','冰店开张，第一位客人是谁？',['bunny','crab','turtle','shell']],
-      rocket:['星际火箭','点亮星空','火箭划过夜空，谁在追光？',['jelly','whale','bunny','shell']]
-    };
-    
-// Four postal portraits. A dot is an empty position. The grid is the source of truth.
+const art={
+cat:['.....WWWWW.....','....WWBWBWW....','.O..bbbbbbb..O.','.OO..DDDDD..OO.','.OPOOOOOOOOOPO.','.OOoOOoOoOOoOO.','.OOOOOOoOOOOOO.','OOODDOOOOODDOOO','oOODDOWWWODDOOo','OPPOOWWDWWOOPPO','OOOOWWDWDWWOOOO','.OOWWWWWWWWWOO.','...BBWWWWWBB...','..WBBWBRBWBBW..','..WWBBBRBBBWW..','..WWWWRRRWWWW..'],
+tower:['.......R.......','......RRR......','.....RRRRR.....','....rrrrrrr....','.....DYYYD.....','.....DYWYD.....','....DDDDDDD....','.....WWWWC.....','.....RRRRr.....','.....RRRRr.....','....WWWDWWC....','....WWWWWWC....','....RRRRRRr....','...RRRRRRRrr...','...WWWDDDWWC...','...WWWDDDWWC...','..bbbbbbbbbbb..'],
+boat:['.......RRRR...','.......NR.....','......WNY.....','.....WWNYY....','....WWWNYYY...','...WWWWNYYYY..','..WWWWWNYYYYY.','.CCCCCCNYYYYY.','.......N......','RRDRRRRRDRRRDR','CRRRDRRRRRDRRC','.GCCCCCCCCCCG.','..ggGGGGGGgg..','....gggggg....'],
+palm:['.........GGG..','...GGG..GGGGG.','..GGGGGGGG..G.','.GG..GGgGGGG..','....GgnNgggGGG','..GGgNNN.Gg.GG','..Gg..nN..gg.G','.Gg...Nn...g..','.g....nN......','......Nn......','.....nN.......','.....Nn.......','....nN........','....Nn......G.','..GGNn.G..GG..','.GGGNnGGGgg...'],
+moon:['....YYY........','..YYYY.........','.YYYY.....Y....','.YYY.....YYY...','YYYY......Y....','YYYY...........','YYYD...........','YYYY......Y..YY','.YYYO....YYY.YY','.YYYYYO...YYYY.','..YYYYYYYYYYYY.','...OYYYYYYYYY..','.....OOOOOO....'],
+blossom:['....PP...PP....','...PWWP.PWWP...','...PWWPWPWWP...','.PPPPWWWWWPPPP.','PWWWWYYOYYWWWWP','PWWWWYOYOYWWWWP','.PPPPYYOYYPPPP.','...PPWWWWWPP...','...PWWPPPWWP...','....PP.g.PP....','..GG...g...GG..','..GGGG.g.GGGG..','...ggGGgGGgg...','.....ggggg.....','.......g.......'],
+balloon:['....RRRRR....','..RRYWWWYRR..','.RRYWWWWWYRR.','.RRYWWWWWYRR.','RRYYBBABBYYRR','RRYYBBBBBYYRR','RRYYWWWWWYYRR','.RRYWWWWWYRR.','.RRYWWWWWYRR.','..RRYYWYYRR..','...RRYWYRR...','....rrrrr....','....N...N....','....nnnnn....','....NNNNN....','.....NNN.....'],
+ice:['....WWW....','..WWWWW....','..WMWMMWW..','.MMMMMMMMW.','..MMMMMMW..','.WWRWWWWWW.','WWRWWWYWWPW','PPPPPPPPPPP','.pPpPpPpPp.','.nYnYnYnYn.','..YnYnYnY..','..nYnYnYn..','...YnYnY...','...nYnYn...','....YnY....','.....n.....'],
+rocket:['......R......','.....RRR.....','....RRRRR....','...WWWWWWW...','...WWbbbWW...','...WbAABbW...','...WbABBbW...','...WWbbbWW...','..RWWWWWWWR..','.RRWWWDWWWRR.','.RRWWWDWWWRR.','RRRbbbbbbbRRR','RR..OOOOO..RR','R...OYYYO...R','.....OYO.....','......O......'],
+whale:['....A.A..........','...A.A.A.........','.....A...........','...BBBBB.........','.BBBBBBBBB....B.B','BBBBBBBBBBB...BBB','BBDDBBBBBBBB...B.','BBDDBBBBBBBBBBBB.','BBPPBBBBbBBbBBB..','WWWCCCCBBBBBBB...','.WWWWWWWWWWW.....','...AAAAAAA.......'],
+turtle:['........GGG...','...ggggGGGGG..','..gMGGMgGGDG..','.gGMggGMgPPG..','gGggYYggGg....','gGgYYYYgGgGG..','gGggYYggGgGGG.','.gGMggGMg..G..','..gMGGMg......','.GGggggGG.....','GGG....GG.....'],
+jelly:['....vvv....','..vWWvvvV..','.vWWvvvvvV.','.vvvPPvvvvV','vvvvvvvvvvV','vvDvvvvvDvV','vPPvvvvvPPV','VVVVVVVVVVV','.v.P.v.P.v.','.v..Pv.P..v','v..P.v..P.v','.v.P..v.P..','...P.v.....'],
+crab:['RR.R.......R.RR','RRRR..W.W..RRRR','.RR..WD.DW..RR.','..RRRRRRRRRRR..','...RRRRRRRRR...','.RRRPRRRRRPRRR.','R..RRRRDRRRR..R','..RRrRRRRRrRR..','.R..rrrrrrr..R.','...RR.....RR...'],
+shell:['....PP.PP....','..PPWWPWWPP..','.PWWPWPWPWWP.','PWPWPWPWPWPWP','PWPWPWPWPWPWP','PWPWPWWWpWPWP','.PWPWWWWWpWP.','..PpWWWWCpP..','...pWWWCWp...','..PPPCCCpPP..','.pPPPPPPPPPp.','...ppppppp...'],
+bunny:['..WW.....WW..','.WPPW...WPPW.','.WPPW...WPPW.','.WPPW...WPPW.','..WWWWWWWWW..','.WWWWWWWWWWW.','WWWDWWWWWDWWW','WWWPWWDWWPWWW','.WWWWWWWWWWW.','..CCWWWWWWW..','...RRYRRRR...','..WWWRCWWWW..','..WWWWWWWWW..']
+};
+const guides={
+cat:['橘猫船长','橘子港',['tower','boat']],
+whale:['海湾鲸鱼','鲸歌湾',['balloon','moon','palm','rocket']],
+crab:['浪花小蟹','潮汐滩',['ice','blossom','palm','boat']],
+jelly:['泡泡水母','夜光湾',['moon','rocket','balloon','tower']],
+turtle:['珊瑚海龟','椰风屿',['palm','blossom','boat','tower']],
+shell:['珍珠贝','珠光礁',['tower','ice','moon','blossom']],
+bunny:['软糖小兔','蜜糖岛',['ice','balloon','blossom','rocket']]
+};
+const places={
+tower:['灯塔守望','照亮夜海','灯塔亮了，光里游来了谁？',['jelly','turtle','shell','whale']],
+boat:['西瓜小船','驶向外海','小船扬帆了，谁来带路？',['whale','crab','turtle','jelly']],
+palm:['落日棕榈','留片树荫','谁在树荫下等潮水？',['turtle','crab','bunny','shell']],
+moon:['晚安月牙','等月亮升起','月光落进海里，照到了谁？',['whale','shell','jelly','turtle']],
+blossom:['花间来信','种下海岛花','谁捎来了一封花信？',['bunny','shell','turtle','crab']],
+balloon:['云上热气球','飞往云端','从云上看，谁在向你招手？',['crab','whale','turtle','bunny']],
+ice:['薄荷甜筒','开家冰店','冰店开张，第一位客人是谁？',['bunny','crab','turtle','shell']],
+rocket:['星际火箭','点亮星空','火箭划过夜空，谁在追光？',['jelly','whale','bunny','shell']]
+};
+
 Object.assign(palette,{H:'#532f35',T:'#2db7ac',t:'#126871',F:'#ffcab8',X:'#ffafc0',K:'#303352',L:'#9588c5',Q:'#ffdc9a',U:'#65cde8'});
 Object.assign(guides,{
-  cappy:['橘泡水豚','橘汤岛',['ice','boat','palm','blossom']],
-  panda:['潜水熊猫','蓝洞湾',['boat','tower','balloon','palm']],
-  post:['桃鳃邮差','珊瑚邮港',['blossom','balloon','ice','moon']],
-  star:['星汐领航员','星潮岬',['moon','rocket','tower','boat']]
+cappy:['橘泡水豚','橘汤岛',['ice','boat','palm','blossom']],
+panda:['潜水熊猫','蓝洞湾',['boat','tower','balloon','palm']],
+post:['桃鳃邮差','珊瑚邮港',['blossom','balloon','ice','moon']],
+star:['星汐领航员','星潮岬',['moon','rocket','tower','boat']]
 });
 const cast=['cappy','panda','post','star'];
 const letters=[
-  ['橘泡','大海也会退潮，今天就慢慢来。','橘汤岛的温泉管理员'],
-  ['阿潜','浪底下藏着一条会发光的小路！','蓝洞湾的探险队长'],
-  ['桃鳃','这封信从一座还没有名字的岛寄来。','珊瑚邮港的送信员'],
-  ['星汐','我听见下一座岛的电台了。要一起去吗？','星潮岬的领航员']
+['橘泡','大海也会退潮，今天就慢慢来。','橘汤岛的温泉管理员'],
+['阿潜','浪底下藏着一条会发光的小路！','蓝洞湾的探险队长'],
+['桃鳃','这封信从一座还没有名字的岛寄来。','珊瑚邮港的送信员'],
+['星汐','我听见下一座岛的电台了。要一起去吗？','星潮岬的领航员']
 ];
 const rows=s=>s.trim().split(/\s+/);
 art.cappy=rows(`
@@ -395,161 +385,159 @@ KKLKKYWFFFKYFFFtTQYQT
 ..TTTTTRRQRRtTTTT....
 `);
 const minis={
- tower:rows(`....R.... ...RRR... ..RRRRR.. ...DYD... ..DDDDD.. ...WWW... ...RRR... ..WWDWW.. .bbbbbB..`),
- boat:rows(`....RR... ...WN.... ..WWHY... .WWWHYY.. CCCCHYYY. ....H.... RRRRRRRRR .GGGGGGG. ..ggggg..`),
- palm:rows(`..GG.GGG. .GGGGGGGG G..gng..G ..ggngg.. .G.nN.GG. ...Nn.... ...nN.... ..nN..... .YYYYYY..`),
- moon:rows(`..YYY.... .YYY..... YYY...Y.. YY...YYY. YD....Y.. YY.....Y. .YY...YY. ..YYYYY.. ...OOO...`),
- blossom:rows(`..PP.PP.. .PWWPWWP. .PWWWWWP. PPWYYYWPP PWWYOYWWP .PPYYYPP. ..PWWWP.. G..PPP..G .GGgggGG.`),
- balloon:rows(`...RRR... ..RYWYR.. .RYYWYYR. .RRRRRRR. .BBABABB. ..BBABB.. ...NbN... ...NNN... ...nnn...`),
- ice:rows(`...WWW... ..WMMMW.. .WMMMWMW. ..WWWWW.. .RRPRRPR. ..RRRRR.. ..nYnYn.. ...nYn... ....n....`),
- rocket:rows(`....R.... ...RRR... ...WWW... ..WbAbW.. ..WbbbW.. .RRWWWRR. .R.DDD.R. ...OYO... ....Y....`),
- whale:rows(`..A.A.... ...A..... ..BBB.... .BBBBB..B BDBBBB.BB BPBBBBBB. .WWWWBb.. ..WWW....`),
- turtle:rows(`......GG. ..gggGgDG .gGGMgGGG GgMGMgG.. .gGGMg... ggggggg.. .G..GG... .G..G....`),
- jelly:rows(`...vvv... ..vWWvv.. .vWvvvvV. .vDvvvDV. .vPPvPPV. .VVVVVVV. .v.P.v.V. ..v.P.v.. ...P...V.`),
- crab:rows(`RR.....RR RRR...RRR .R.RRR.R. ..RRRRR.. RRDRRRDRR .RRRDRRR. R.RRRRR.R .R.R.R.R.`),
- shell:rows(`..PP.PP.. .PWWPWWP. PWPWPWPWP PWPWPWPWP PWPWPWPWP .PWPWPWP. ..PWWWP.. ...ppp...`),
- bunny:rows(`.WW...WW. .WPW.WPW. .WPW.WPW. .WWWWWWW. WWWWWWWWW WWDWWWDWW WWPWDWPWW .WWWWWWW. ..RRYRR..`),
- cat:rows(`...WWW... ..WWBWW.. .ObbbbbO. .OOOOOOO. OODOOODOO OOPWWWPOO .WWWNWWW. ..BBRBB..`)
+tower:rows(`....R.... ...RRR... ..RRRRR.. ...DYD... ..DDDDD.. ...WWW... ...RRR... ..WWDWW.. .bbbbbB..`),
+boat:rows(`....RR... ...WN.... ..WWHY... .WWWHYY.. CCCCHYYY. ....H.... RRRRRRRRR .GGGGGGG. ..ggggg..`),
+palm:rows(`..GG.GGG. .GGGGGGGG G..gng..G ..ggngg.. .G.nN.GG. ...Nn.... ...nN.... ..nN..... .YYYYYY..`),
+moon:rows(`..YYY.... .YYY..... YYY...Y.. YY...YYY. YD....Y.. YY.....Y. .YY...YY. ..YYYYY.. ...OOO...`),
+blossom:rows(`..PP.PP.. .PWWPWWP. .PWWWWWP. PPWYYYWPP PWWYOYWWP .PPYYYPP. ..PWWWP.. G..PPP..G .GGgggGG.`),
+balloon:rows(`...RRR... ..RYWYR.. .RYYWYYR. .RRRRRRR. .BBABABB. ..BBABB.. ...NbN... ...NNN... ...nnn...`),
+ice:rows(`...WWW... ..WMMMW.. .WMMMWMW. ..WWWWW.. .RRPRRPR. ..RRRRR.. ..nYnYn.. ...nYn... ....n....`),
+rocket:rows(`....R.... ...RRR... ...WWW... ..WbAbW.. ..WbbbW.. .RRWWWRR. .R.DDD.R. ...OYO... ....Y....`),
+whale:rows(`..A.A.... ...A..... ..BBB.... .BBBBB..B BDBBBB.BB BPBBBBBB. .WWWWBb.. ..WWW....`),
+turtle:rows(`......GG. ..gggGgDG .gGGMgGGG GgMGMgG.. .gGGMg... ggggggg.. .G..GG... .G..G....`),
+jelly:rows(`...vvv... ..vWWvv.. .vWvvvvV. .vDvvvDV. .vPPvPPV. .VVVVVVV. .v.P.v.V. ..v.P.v.. ...P...V.`),
+crab:rows(`RR.....RR RRR...RRR .R.RRR.R. ..RRRRR.. RRDRRRDRR .RRRDRRR. R.RRRRR.R .R.R.R.R.`),
+shell:rows(`..PP.PP.. .PWWPWWP. PWPWPWPWP PWPWPWPWP PWPWPWPWP .PWPWPWP. ..PWWWP.. ...ppp...`),
+bunny:rows(`.WW...WW. .WPW.WPW. .WPW.WPW. .WWWWWWW. WWWWWWWWW WWDWWWDWW WWPWDWPWW .WWWWWWW. ..RRYRR..`),
+cat:rows(`...WWW... ..WWBWW.. .ObbbbbO. .OOOOOOO. OODOOODOO OOPWWWPOO .WWWNWWW. ..BBRBB..`)
 };
 
-// Stable v1 rules. A saved voyage stores choices + the seed, never a bitmap.
 const tinyPlaces=Object.keys(places);
 const animals=Object.keys(guides).filter(k=>!cast.includes(k));
 Object.assign(places,{
-  butterfly:['海风蝶','追随翅膀','是谁在追海风蝶？',['bunny','crab','cat','jelly']],
-  castle:['流沙城堡','堆座小城','谁在城门边探头？',['turtle','shell','bunny','crab']],
-  kite:['晴空风筝','让风带路','谁接住了风筝线？',['whale','cat','jelly','turtle']],
-  bloom:['潮汐花','等一朵花开','谁收到了这朵花？',['shell','bunny','crab','cat']]
+butterfly:['海风蝶','追随翅膀','是谁在追海风蝶？',['bunny','crab','cat','jelly']],
+castle:['流沙城堡','堆座小城','谁在城门边探头？',['turtle','shell','bunny','crab']],
+kite:['晴空风筝','让风带路','谁接住了风筝线？',['whale','cat','jelly','turtle']],
+bloom:['潮汐花','等一朵花开','谁收到了这朵花？',['shell','bunny','crab','cat']]
 });
 const freeform=['butterfly','castle','kite','bloom'];
 const allKeys=[...Object.keys(places),...Object.keys(guides)];
 function generated(k,n,seed){
- let t=0;
- const rand=m=>mix(seed,n,t++)%m;
- const draw=(w,h)=>Array.from({length:h},()=>Array(w).fill('.'));
- const picks=[['V','v','Y','b'],['p','P','W','r'],['g','M','Y','D'],['b','A','W','V'],['o','Y','W','r'],['V','P','C','D']];
- const [a,b,c,d]=picks[rand(picks.length)];
- let mat=draw(15,15);
- const put=(x,y,ch)=>{if(mat[y]&&x>=0&&x<mat[y].length)mat[y][x]=ch};
- const pair=(x,y,ch)=>{put(7+x,y,ch);put(7-x,y,ch)};
- if(k==='butterfly'){
-   const tip=rand(3),bottom=rand(2),stripes=rand(3);
-   for(let j=0;j<11;j++){
-     let span=[6,7,7,7,6,4,5,6,6,5,3][j];
-     if(j<2||j>=7)span-=rand(2);
-     const start=[5,4,3,2,1,1,1,1,2,2,3][j];
-     for(let x=start;x<=span;x++){
-       const eye=Math.abs(x-5)+Math.abs(j-3),tail=Math.abs(x-4)+Math.abs(j-8);
-       let h=x===span||x===start||!j||j===10?d:(j+x+stripes)%4<2?a:b;
-       if(eye<=1&&x!==span)h=eye?c:a;
-       if(tail===0||bottom&&tail===1&&x<span)h=c;
-       pair(x,j+1,h)
-     }
-   }
-   for(let y=4;y<13;y++)put(7,y,y===4?'D':y%2?'N':'Y');
-   pair(1,3,'D');pair(2,2,tip?d:'D');pair(1,5,d);pair(1,7,d);
-   if(tip===2){pair(4,12,a);pair(5,13,d)}
- }else if(k==='castle'){
-   const top=2+rand(3),side=top+2+rand(3),flag=rand(2),gate=1+rand(2),stripe=rand(3);
-   for(let y=top;y<=13;y++)for(let x=0;x<=6;x++){
-     const t=x<=2?top:side;
-     if(y<t||(y===t&&x%2))continue;
-     const ch=y===t||y===t+1?b:y===t+2?a:(x===2||x===6?'n':(x+y+stripe)%5===1?'Y':'Q');
-     pair(x,y,ch)
-   }
-   for(let y=top-3;y<top;y++)put(7,y,'N');
-   for(let x=1;x<=3;x++)put(7+(flag?x:-x),top-2,a);
-   put(7+(flag?1:-1),top-1,b);
-   for(let y=10;y<=13;y++)for(let x=0;x<=gate;x++)if(y>10||x<gate)pair(x,y,'N');
-   pair(4,side+3,'D');pair(4,side+4,'D');put(7,top+3,'D');
-   for(let x=1;x<14;x++)put(x,14,x%3?'n':'Y')
- }else if(k==='kite'){
-   const w=4+rand(3),h=8+rand(3),style=rand(4),corner=rand(2);
-   for(let y=0;y<=h;y++){
-     const high=3+corner,l=Math.round(w*(y<high?y/high:(h-y)/(h-high)));
-     for(let x=-l;x<=l;x++){
-       const u=[Math.abs(x)+y,Math.max(Math.abs(x),Math.abs(y-high)),Math.abs(x-y),x+y][style];
-       put(x+7,y,Math.abs(x)===l?d:x===0||y===high?c:Math.abs(u)%4<2?a:b)
-     }
-   }
-   let x=7;
-   for(let y=h+1;y<15;y++){x+=rand(3)-1;put(x,y,'N');if(y%2===0){put(x-1,y,a);put(x+1,y,b)}}
- }else{
-   const petals=4+rand(4),phase=rand(16)*Math.PI/8,center=1.1+rand(4)*.31;
-   for(let y=-7;y<=7;y++)for(let x=-7;x<=7;x++){
-     const r=Math.hypot(x,y),edge=5.45+1.55*Math.cos(phase+Math.atan2(y,x)*petals);
-     if(r<=edge)put(x+7,y+7,r<center?c:r<center+1?d:r>edge-.92?a:r<edge*.72?b:c);
-   }
-   put(7,7,'Y')
- }
- return mat.filter(row=>row.some(x=>x!=='.')).map(row=>row.join(''))
+let t=0;
+const rand=m=>mix(seed,n,t++)%m;
+const draw=(w,h)=>Array.from({length:h},()=>Array(w).fill('.'));
+const picks=[['V','v','Y','b'],['p','P','W','r'],['g','M','Y','D'],['b','A','W','V'],['o','Y','W','r'],['V','P','C','D']];
+const [a,b,c,d]=picks[rand(picks.length)];
+let mat=draw(15,15);
+const put=(x,y,ch)=>{if(mat[y]&&x>=0&&x<mat[y].length)mat[y][x]=ch};
+const pair=(x,y,ch)=>{put(7+x,y,ch);put(7-x,y,ch)};
+if(k==='butterfly'){
+const tip=rand(3),bottom=rand(2),stripes=rand(3);
+for(let j=0;j<11;j++){
+let span=[6,7,7,7,6,4,5,6,6,5,3][j];
+if(j<2||j>=7)span-=rand(2);
+const start=[5,4,3,2,1,1,1,1,2,2,3][j];
+for(let x=start;x<=span;x++){
+const eye=Math.abs(x-5)+Math.abs(j-3),tail=Math.abs(x-4)+Math.abs(j-8);
+let h=x===span||x===start||!j||j===10?d:(j+x+stripes)%4<2?a:b;
+if(eye<=1&&x!==span)h=eye?c:a;
+if(tail===0||bottom&&tail===1&&x<span)h=c;
+pair(x,j+1,h)
+}
+}
+for(let y=4;y<13;y++)put(7,y,y===4?'D':y%2?'N':'Y');
+pair(1,3,'D');pair(2,2,tip?d:'D');pair(1,5,d);pair(1,7,d);
+if(tip===2){pair(4,12,a);pair(5,13,d)}
+}else if(k==='castle'){
+const top=2+rand(3),side=top+2+rand(3),flag=rand(2),gate=1+rand(2),stripe=rand(3);
+for(let y=top;y<=13;y++)for(let x=0;x<=6;x++){
+const t=x<=2?top:side;
+if(y<t||(y===t&&x%2))continue;
+const ch=y===t||y===t+1?b:y===t+2?a:(x===2||x===6?'n':(x+y+stripe)%5===1?'Y':'Q');
+pair(x,y,ch)
+}
+for(let y=top-3;y<top;y++)put(7,y,'N');
+for(let x=1;x<=3;x++)put(7+(flag?x:-x),top-2,a);
+put(7+(flag?1:-1),top-1,b);
+for(let y=10;y<=13;y++)for(let x=0;x<=gate;x++)if(y>10||x<gate)pair(x,y,'N');
+pair(4,side+3,'D');pair(4,side+4,'D');put(7,top+3,'D');
+for(let x=1;x<14;x++)put(x,14,x%3?'n':'Y')
+}else if(k==='kite'){
+const w=4+rand(3),h=8+rand(3),style=rand(4),corner=rand(2);
+for(let y=0;y<=h;y++){
+const high=3+corner,l=Math.round(w*(y<high?y/high:(h-y)/(h-high)));
+for(let x=-l;x<=l;x++){
+const u=[Math.abs(x)+y,Math.max(Math.abs(x),Math.abs(y-high)),Math.abs(x-y),x+y][style];
+put(x+7,y,Math.abs(x)===l?d:x===0||y===high?c:Math.abs(u)%4<2?a:b)
+}
+}
+let x=7;
+for(let y=h+1;y<15;y++){x+=rand(3)-1;put(x,y,'N');if(y%2===0){put(x-1,y,a);put(x+1,y,b)}}
+}else{
+const petals=4+rand(4),phase=rand(16)*Math.PI/8,center=1.1+rand(4)*.31;
+for(let y=-7;y<=7;y++)for(let x=-7;x<=7;x++){
+const r=Math.hypot(x,y),edge=5.45+1.55*Math.cos(phase+Math.atan2(y,x)*petals);
+if(r<=edge)put(x+7,y+7,r<center?c:r<center+1?d:r>edge-.92?a:r<edge*.72?b:c);
+}
+put(7,7,'Y')
+}
+return mat.filter(row=>row.some(x=>x!=='.')).map(row=>row.join(''))
 }
 function pattern(k,num,seed){
- const order=allKeys.indexOf(k);
- const s=mix(seed,num,order+21);
- const small=tinyPlaces.includes(k)||(animals.includes(k)&&num>0&&num%4!==0);
- let g=freeform.includes(k)?generated(k,num,s).slice():(small?minis[k]:art[k]).slice();
- const tones={...palette};
- if(num>1&&!cast.includes(k)&&!freeform.includes(k)){
-   if(s%2===1)g=g.map(r=>[...r].reverse().join(''));
-   const swaps=[{}, {R:'#e5558e',r:'#943457',B:'#26a6a3',b:'#285691',G:'#4cc894',P:'#bb9de7',Y:'#ffb437'},
-     {R:'#9471e5',r:'#6545a8',B:'#738be8',b:'#3b559e',M:'#9ce8c1',G:'#7cb94e',P:'#fca981',Y:'#ffd872'},
-     {R:'#f1803f',r:'#c7483a',P:'#e178bb',v:'#92ddf5',V:'#4996c9',Y:'#fbb352',B:'#55cbbb',g:'#417693'}];
-   Object.assign(tones,swaps[(s>>>1)%swaps.length])
- }
- g.tones=tones;return g
+const order=allKeys.indexOf(k);
+const s=mix(seed,num,order+21);
+const small=tinyPlaces.includes(k)||(animals.includes(k)&&num>0&&num%4!==0);
+let g=freeform.includes(k)?generated(k,num,s).slice():(small?minis[k]:art[k]).slice();
+const tones={...palette};
+if(num>1&&!cast.includes(k)&&!freeform.includes(k)){
+if(s%2===1)g=g.map(r=>[...r].reverse().join(''));
+const swaps=[{}, {R:'#e5558e',r:'#943457',B:'#26a6a3',b:'#285691',G:'#4cc894',P:'#bb9de7',Y:'#ffb437'},
+{R:'#9471e5',r:'#6545a8',B:'#738be8',b:'#3b559e',M:'#9ce8c1',G:'#7cb94e',P:'#fca981',Y:'#ffd872'},
+{R:'#f1803f',r:'#c7483a',P:'#e178bb',v:'#92ddf5',V:'#4996c9',Y:'#fbb352',B:'#55cbbb',g:'#417693'}];
+Object.assign(tones,swaps[(s>>>1)%swaps.length])
+}
+g.tones=tones;return g
 }
 function grid(k,num,seed){
- const g=pattern(k,num,seed),w=Math.max(...g.map(x=>x.length)),n=Math.ceil(Math.max(g.length,w)/3)*3;
- const map=Array(n*n).fill(-1),keys=[...new Set(g.join('').replace(/\./g,''))],pal=keys.map(c=>g.tones[c]);
- g.forEach((row,y)=>[...row].forEach((v,x)=>{map[(y+Math.floor((n-g.length)/2))*n+x+Math.floor((n-row.length)/2)]=keys.indexOf(v)}));
- if(n>21||pal.length>10||!pal.length||pal.includes(undefined))throw Error('图纸规格异常 '+k);
- return {n,pal,map,name:(places[k]||guides[k])[0],parts:['上部','中部','下部'],key:k}
+const g=pattern(k,num,seed),w=Math.max(...g.map(x=>x.length)),n=Math.ceil(Math.max(g.length,w)/3)*3;
+const map=Array(n*n).fill(-1),keys=[...new Set(g.join('').replace(/\./g,''))],pal=keys.map(c=>g.tones[c]);
+g.forEach((row,y)=>[...row].forEach((v,x)=>{map[(y+Math.floor((n-g.length)/2))*n+x+Math.floor((n-row.length)/2)]=keys.indexOf(v)}));
+if(n>21||pal.length>10||!pal.length||pal.includes(undefined))throw Error('图纸规格异常 '+k);
+return {n,pal,map,name:(places[k]||guides[k])[0],parts:['上部','中部','下部'],key:k}
 }
 function choose(s){
- const {i,seed,guide,place,recent}=s;
- const pick=(pool,priority,field,salt)=>{
-   const last=recent.map(r=>r[field]);
-   const allowed=pool.filter(k=>k!==guide);
-   const list=allowed.filter(k=>!last.includes(k));
-   const possible=list.length?list:allowed.filter(k=>k!==last[last.length-1]);
-   const top=possible.filter(k=>priority.includes(k));
-   const options=top.length?top:possible;
-   return options[mix(seed,i,allKeys.indexOf(place||guide)+salt)%options.length]
- };
- if(s.friend)return [];
- if(!place){
-   if(i===1)return ['tower','boat'];
-   return [pick(tinyPlaces,guides[guide][2],'place',91),pick(freeform,[],'place',51)]
- }
- // Keep a short alternative. A different landmark can bring a different visitor.
- if(Array.isArray(s.visitors)&&s.visitors.length===2&&animals.includes(s.visitors[0])&&cast.includes(s.visitors[1]))return s.visitors.slice();
- const guest=pick(animals,places[place][3],'friend',70);
- const rare=i===1?(place==='tower'?'cappy':'panda'):pick(cast,cast.filter(k=>!s.cards[k]),'friend',230);
- return [guest,rare]
+const {i,seed,guide,place,recent}=s;
+const pick=(pool,priority,field,salt)=>{
+const last=recent.map(r=>r[field]);
+const allowed=pool.filter(k=>k!==guide);
+const list=allowed.filter(k=>!last.includes(k));
+const possible=list.length?list:allowed.filter(k=>k!==last[last.length-1]);
+const top=possible.filter(k=>priority.includes(k));
+const options=top.length?top:possible;
+return options[mix(seed,i,allKeys.indexOf(place||guide)+salt)%options.length]
+};
+if(s.friend)return [];
+if(!place){
+if(i===1)return ['tower','boat'];
+return [pick(tinyPlaces,guides[guide][2],'place',91),pick(freeform,[],'place',51)]
+}
+if(Array.isArray(s.visitors)&&s.visitors.length===2&&animals.includes(s.visitors[0])&&cast.includes(s.visitors[1]))return s.visitors.slice();
+const guest=pick(animals,places[place][3],'friend',70);
+const rare=i===1?(place==='tower'?'cappy':'panda'):pick(cast,cast.filter(k=>!s.cards[k]),'friend',230);
+return [guest,rare]
 }
 function islandName(s){
- return (s.i<=1?'':['','晨雾','落霞','星月','南风','薄荷','晴空','微光'][mix(s.seed,s.i,80)%8])+guides[s.guide][1]
+return (s.i<=1?'':['','晨雾','落霞','星月','南风','薄荷','晴空','微光'][mix(s.seed,s.i,80)%8])+guides[s.guide][1]
 }
 function advance(s){
- if(!s.friend||!s.place||!guides[s.friend])return false;
- const old={i:s.i,guide:s.guide,place:s.place,friend:s.friend,badges:s.badges};
- s.recent=s.recent.concat(old).slice(-3);
- s.i++;s.visitors=null;s.guide=s.friend;s.friend=s.place=null;s.badges=[];s.drafts={};return true
+if(!s.friend||!s.place||!guides[s.friend])return false;
+const old={i:s.i,guide:s.guide,place:s.place,friend:s.friend,badges:s.badges};
+s.recent=s.recent.concat(old).slice(-3);
+s.i++;s.visitors=null;s.guide=s.friend;s.friend=s.place=null;s.badges=[];s.drafts={};return true
 }
 function errand(item){
- const {i,badges,friend,place}=item;
- if(i===1)return null;
- const tasks=[
-  ['浪花','用白板拼好任意一幅',badges.some(v=>v>=2),'#176584'],
-  ['花语','选择右侧的花样图',freeform.includes(place),'#943b64'],
-  ['星光','白板不使用辅助拼好一幅',badges.includes(3),'#554199'],
-  ['来信','邀请一位邮局伙伴',cast.includes(friend),'#b54e2f'],
-  ['晴风','用跟图填豆拼好两幅',badges.length===2&&badges.every(v=>v===1),'#097966'],
-  ['双帆','用白板拼好两幅',badges.length===2&&badges.every(v=>v>=2),'#8e4b24']
- ];
- const [title,request,done,ink]=tasks[(i-2)%tasks.length];
- return {title:title+'章',request,done,ink}
+const {i,badges,friend,place}=item;
+if(i===1)return null;
+const tasks=[
+['浪花','用白板拼好任意一幅',badges.some(v=>v>=2),'#176584'],
+['花语','选择右侧的花样图',freeform.includes(place),'#943b64'],
+['星光','白板不使用辅助拼好一幅',badges.includes(3),'#554199'],
+['来信','邀请一位邮局伙伴',cast.includes(friend),'#b54e2f'],
+['晴风','用跟图填豆拼好两幅',badges.length===2&&badges.every(v=>v===1),'#097966'],
+['双帆','用白板拼好两幅',badges.length===2&&badges.every(v=>v>=2),'#8e4b24']
+];
+const [title,request,done,ink]=tasks[(i-2)%tasks.length];
+return {title:title+'章',request,done,ink}
 }
 
 module.exports = { palette,art,guides,places,cast,letters,rows,minis,tinyPlaces,animals,freeform,allKeys,generated,pattern,grid,choose,islandName,advance,errand };
@@ -562,26 +550,26 @@ const {counts8}=load("core/board");
 const quadrants8=['左上','右上','左下','右下'];
 const regionNames = ['左上','中上','右上','左中','中心','右中','左下','中下','右下'];
 function partition11(spec) {
- const {art,id,version}=spec,side=27,span=art.n/side;
- if(!Number.isInteger(span)||span<1||span>3||art.map.length!==art.n**2 ||
-    !art.map.every(i=>Number.isInteger(i)&&i>=-1&&i<art.pal.length)||
-    !art.pal.every(v=>/^#[a-f\d]{6}$/i.test(v)))throw Error('Invalid master '+id);
- const list=Array.from({length:span**2},(_,zone)=>{
-  const x0=zone%span*side,y0=Math.floor(zone/span)*side;
-  const globalIndex=Array.from({length:side*side},(_,j)=>(y0+Math.floor(j/side))*art.n+x0+j%side);
-  const raw=globalIndex.map(i=>art.map[i]);
-  const inks=Array.from(new Set(raw.filter(i=>i>=0))).sort((a,b)=>a-b);
-  if(!inks.length)return null;
-  if(inks.length>10)throw Error('Use no more than ten colors in region '+zone);
-  const pal=inks.map(i=>art.pal[i]),map=raw.map(v=>inks.indexOf(v));
-  const label=span===1?'整图':(span===3?regionNames:quadrants8)[zone];
-  return {voyage:true,mosaic:true,photo:!!spec.photo,simple:span===1,key:id,id:'mosaic-'+id+'-'+version+'-'+zone,post:false,
-   masterName:art.name,segmentCount:span**2,name:span===1?'轻松拼 · 27×27':spec.short+' · '+label,n:side,pal,map,globalIndex,inks,segment:zone,
-   labels:inks.map((v,j)=>art.colorNames?.[v]||photoLabels8(pal)[j]),parts:['上部','中部','下部']};
- });
- const tiles=list.filter(Boolean);
- if(!tiles.length)throw Error('Empty master');
- return {...spec,list,span,tiles,total:counts8(art),disk:'sail.1.mosaic.'+id+'.'+version+'.'};
+const {art,id,version}=spec,side=27,span=art.n/side;
+if(!Number.isInteger(span)||span<1||span>3||art.map.length!==art.n**2 ||
+!art.map.every(i=>Number.isInteger(i)&&i>=-1&&i<art.pal.length)||
+!art.pal.every(v=>/^#[a-f\d]{6}$/i.test(v)))throw Error('Invalid master '+id);
+const list=Array.from({length:span**2},(_,zone)=>{
+const x0=zone%span*side,y0=Math.floor(zone/span)*side;
+const globalIndex=Array.from({length:side*side},(_,j)=>(y0+Math.floor(j/side))*art.n+x0+j%side);
+const raw=globalIndex.map(i=>art.map[i]);
+const inks=Array.from(new Set(raw.filter(i=>i>=0))).sort((a,b)=>a-b);
+if(!inks.length)return null;
+if(inks.length>10)throw Error('Use no more than ten colors in region '+zone);
+const pal=inks.map(i=>art.pal[i]),map=raw.map(v=>inks.indexOf(v));
+const label=span===1?'整图':(span===3?regionNames:quadrants8)[zone];
+return {voyage:true,mosaic:true,photo:!!spec.photo,simple:span===1,key:id,id:'mosaic-'+id+'-'+version+'-'+zone,post:false,
+masterName:art.name,segmentCount:span**2,name:span===1?'轻松拼 · 27×27':spec.short+' · '+label,n:side,pal,map,globalIndex,inks,segment:zone,
+labels:inks.map((v,j)=>art.colorNames?.[v]||photoLabels8(pal)[j]),parts:['上部','中部','下部']};
+});
+const tiles=list.filter(Boolean);
+if(!tiles.length)throw Error('Empty master');
+return {...spec,list,span,tiles,total:counts8(art),disk:'sail.1.mosaic.'+id+'.'+version+'.'};
 }
 
 module.exports = { partition11,regionNames,quadrants8 };
@@ -590,107 +578,105 @@ module.exports = { partition11,regionNames,quadrants8 };
 "core/colors":function(module,load){
 'use strict';
 const dyes8={
- R:['珊瑚','#ff6560'],r:['莓红','#c7394e'],P:['桃粉','#ff8ca3'],p:['樱粉','#ffc5cf'],
- O:['蜜橘','#ff953e'],Y:['金黄','#ffc638'],y:['杏黄','#ffe594'],C:['奶白','#fff0cc'],W:['珍白','#fffdf1'],
- G:['叶绿','#4db964'],g:['松绿','#147969'],M:['薄荷','#53d7b2'],m:['浅青','#a2f0d8'],
- B:['湖蓝','#2caad8'],b:['海蓝','#3671bc'],A:['冰蓝','#94e4fc'],D:['藏蓝','#233751'],
- V:['紫藤','#865fc9'],v:['香芋','#bd9af0'],L:['浅紫','#e2d0ff'],N:['栗棕','#8c492e'],n:['焦糖','#c87b40'],H:['可可','#563144']
+R:['珊瑚','#ff6560'],r:['莓红','#c7394e'],P:['桃粉','#ff8ca3'],p:['樱粉','#ffc5cf'],
+O:['蜜橘','#ff953e'],Y:['金黄','#ffc638'],y:['杏黄','#ffe594'],C:['奶白','#fff0cc'],W:['珍白','#fffdf1'],
+G:['叶绿','#4db964'],g:['松绿','#147969'],M:['薄荷','#53d7b2'],m:['浅青','#a2f0d8'],
+B:['湖蓝','#2caad8'],b:['海蓝','#3671bc'],A:['冰蓝','#94e4fc'],D:['藏蓝','#233751'],
+V:['紫藤','#865fc9'],v:['香芋','#bd9af0'],L:['浅紫','#e2d0ff'],N:['栗棕','#8c492e'],n:['焦糖','#c87b40'],H:['可可','#563144']
 };
 const close8=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
 function percept8(rgb){
- const [r,g,b]=rgb.map(v=>v<=10.31475?v/3294.6:((v/255+.055)/1.055)**2.4);
- const a=Math.cbrt(.41222147*r+.53633254*g+.05144599*b),
-       d=Math.cbrt(.21190350*r+.68069955*g+.10739696*b),
-       e=Math.cbrt(.08830246*r+.28171884*g+.62997870*b);
- return [(.210454*a+.793618*d-.004072*e)*100,(1.977998*a-2.428592*d+.450594*e)*123,(.025904*a+.782772*d-.808676*e)*123]
+const [r,g,b]=rgb.map(v=>v<=10.31475?v/3294.6:((v/255+.055)/1.055)**2.4);
+const a=Math.cbrt(.41222147*r+.53633254*g+.05144599*b),
+d=Math.cbrt(.21190350*r+.68069955*g+.10739696*b),
+e=Math.cbrt(.08830246*r+.28171884*g+.62997870*b);
+return [(.210454*a+.793618*d-.004072*e)*100,(1.977998*a-2.428592*d+.450594*e)*123,(.025904*a+.782772*d-.808676*e)*123]
 }
 function dist8(a,b){return (a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2}
 function nearest8(a,set){
- let k=0,best=Infinity;
- for(let i=0;i<set.length;i++){const d=dist8(a,set[i]);if(d<best){best=d;k=i}}
- return k
+let k=0,best=Infinity;
+for(let i=0;i<set.length;i++){const d=dist8(a,set[i]);if(d<best){best=d;k=i}}
+return k
 }
 const hex8=rgb=>'#'+rgb.map(v=>close8(Math.round(v),0,255).toString(16).padStart(2,'0')).join('');
 const asRgb8=hex=>[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16));
 function photoLabels8(pal){
- const inks=Object.values(dyes8).concat([['雾灰','#afaeab'],['岩灰','#646266'],['墨黑','#161923'],['青灰','#7793a0'],['杏色','#ffd1aa'],['紫红','#bd4279'],['草黄','#abb437']]);
- const past=[],set=inks.map(a=>percept8(asRgb8(a[1])));
- return pal.map(h=>{
-  const base=inks[nearest8(percept8(asRgb8(h)),set)][0],count=past.filter(b=>b===base).length;
-  past.push(base);return base+(count?String.fromCharCode(64+count):'')
- })
+const inks=Object.values(dyes8).concat([['雾灰','#afaeab'],['岩灰','#646266'],['墨黑','#161923'],['青灰','#7793a0'],['杏色','#ffd1aa'],['紫红','#bd4279'],['草黄','#abb437']]);
+const past=[],set=inks.map(a=>percept8(asRgb8(a[1])));
+return pal.map(h=>{
+const base=inks[nearest8(percept8(asRgb8(h)),set)][0],count=past.filter(b=>b===base).length;
+past.push(base);return base+(count?String.fromCharCode(64+count):'')
+})
 }
 function neighbors8(k,n){
- const a=[];
- if(k%n)a.push(k-1);if(k%n<n-1)a.push(k+1);if(k>=n)a.push(k-n);if(k<n*(n-1))a.push(k+n);
- return a
+const a=[];
+if(k%n)a.push(k-1);if(k%n<n-1)a.push(k+1);if(k>=n)a.push(k-n);if(k<n*(n-1))a.push(k+n);
+return a
 }
 function crop8(w,h,zoom,x,y){
- const side=Math.min(w,h)/zoom;
- return [close8(w*x-side/2,0,w-side),close8(h*y-side/2,0,h-side),side]
+const side=Math.min(w,h)/zoom;
+return [close8(w*x-side/2,0,w-side),close8(h*y-side/2,0,h-side),side]
 }
 function sample8(rgba,n,k,mask,boost){
- // A 5x5 sample footprint per bead limits noise and respects transparent edges.
- const z=5,colors=[],lab=[],use=[];
- for(let i=0;i<n*n;i++){
-  let sum=[0,0,0],alpha=0;
-  for(let y=0;y<z;y++)for(let x=0;x<z;x++){
-   const ptr=((Math.floor(i/n)*z+y)*n*z+(i%n)*z+x)*4,a=rgba[ptr+3]/255;
-   for(let t=0;t<3;t++)sum[t]+=rgba[ptr+t]*a;
-   alpha+=a
-  }
-  const rgb=sum.map(v=>v/Math.max(alpha,.001)),m=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
-  const col=boost?rgb.map(v=>close8((v-m)*1.34+(m-128)*1.17+128,0,255)):rgb;
-  colors.push(col);lab.push(percept8(col));use.push(alpha>=z*z*.42)
- }
- if(mask){
-  // A single flat background connected to the border. Do not remove matching holes inside a motif.
-  const rim=lab.map((_,i)=>i).filter(i=>use[i]&&(i<n||i>=n*(n-1)||i%n===0||i%n===n-1));
-  if(rim.length>=n){
-   let mode=rim[0],best=0;
-   for(const a of rim){
-    const near=rim.filter(i=>dist8(lab[i],lab[a])<42).length;
-    if(near>best){best=near;mode=a}
-   }
-   const q=rim.slice();
-   for(let t=0;t<q.length;t++){
-    const i=q[t];
-    if(use[i]&&dist8(lab[i],lab[mode])<=105){
-     use[i]=false;q.push(...neighbors8(i,n))
-    }
-   }
-  }
- }
- const ids=lab.map((_,i)=>i).filter(i=>use[i]);
- if(!ids.length)return null;
- let center=[ids.reduce((a,b)=>lab[a][0]<lab[b][0]?a:b)].map(i=>lab[i]);
- while(center.length<k){
-  let far=0,idx=-1;
-  for(const i of ids){
-   const d=dist8(lab[i],center[nearest8(lab[i],center)]);
-   if(d>far){far=d;idx=i}
-  }
-  if(idx<0||far<13)break;
-  center.push(lab[idx])
- }
- for(let t=0;t<14;t++){
-  const sum=center.map(()=>[0,0,0,0]);
-  for(const i of ids){
-   const j=nearest8(lab[i],center),s=sum[j];
-   for(let a=0;a<3;a++)s[a]+=colors[i][a];
-   s[3]++
-  }
-  center=sum.filter(s=>s[3]).map(s=>percept8(s.slice(0,3).map(v=>v/s[3])))
- }
- const groups=center.map(()=>[]);
- for(const i of ids)groups[nearest8(lab[i],center)].push(i);
- const map=lab.map(()=>-1),pal=[];
- for(const group of groups.filter(g=>g.length).sort((a,b)=>b.length-a.length)){
-  const color=hex8([0,1,2].map(c=>group.reduce((sum,i)=>sum+colors[i][c],0)/group.length));
-  const j=pal.indexOf(color)<0?pal.push(color)-1:pal.indexOf(color);
-  for(const i of group)map[i]=j
- }
- return {n,pal,map,labels:photoLabels8(pal),parts:['上部','中部','下部']}
+const z=5,colors=[],lab=[],use=[];
+for(let i=0;i<n*n;i++){
+let sum=[0,0,0],alpha=0;
+for(let y=0;y<z;y++)for(let x=0;x<z;x++){
+const ptr=((Math.floor(i/n)*z+y)*n*z+(i%n)*z+x)*4,a=rgba[ptr+3]/255;
+for(let t=0;t<3;t++)sum[t]+=rgba[ptr+t]*a;
+alpha+=a
+}
+const rgb=sum.map(v=>v/Math.max(alpha,.001)),m=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+const col=boost?rgb.map(v=>close8((v-m)*1.34+(m-128)*1.17+128,0,255)):rgb;
+colors.push(col);lab.push(percept8(col));use.push(alpha>=z*z*.42)
+}
+if(mask){
+const rim=lab.map((_,i)=>i).filter(i=>use[i]&&(i<n||i>=n*(n-1)||i%n===0||i%n===n-1));
+if(rim.length>=n){
+let mode=rim[0],best=0;
+for(const a of rim){
+const near=rim.filter(i=>dist8(lab[i],lab[a])<42).length;
+if(near>best){best=near;mode=a}
+}
+const q=rim.slice();
+for(let t=0;t<q.length;t++){
+const i=q[t];
+if(use[i]&&dist8(lab[i],lab[mode])<=105){
+use[i]=false;q.push(...neighbors8(i,n))
+}
+}
+}
+}
+const ids=lab.map((_,i)=>i).filter(i=>use[i]);
+if(!ids.length)return null;
+let center=[ids.reduce((a,b)=>lab[a][0]<lab[b][0]?a:b)].map(i=>lab[i]);
+while(center.length<k){
+let far=0,idx=-1;
+for(const i of ids){
+const d=dist8(lab[i],center[nearest8(lab[i],center)]);
+if(d>far){far=d;idx=i}
+}
+if(idx<0||far<13)break;
+center.push(lab[idx])
+}
+for(let t=0;t<14;t++){
+const sum=center.map(()=>[0,0,0,0]);
+for(const i of ids){
+const j=nearest8(lab[i],center),s=sum[j];
+for(let a=0;a<3;a++)s[a]+=colors[i][a];
+s[3]++
+}
+center=sum.filter(s=>s[3]).map(s=>percept8(s.slice(0,3).map(v=>v/s[3])))
+}
+const groups=center.map(()=>[]);
+for(const i of ids)groups[nearest8(lab[i],center)].push(i);
+const map=lab.map(()=>-1),pal=[];
+for(const group of groups.filter(g=>g.length).sort((a,b)=>b.length-a.length)){
+const color=hex8([0,1,2].map(c=>group.reduce((sum,i)=>sum+colors[i][c],0)/group.length));
+const j=pal.indexOf(color)<0?pal.push(color)-1:pal.indexOf(color);
+for(const i of group)map[i]=j
+}
+return {n,pal,map,labels:photoLabels8(pal),parts:['上部','中部','下部']}
 }
 
 module.exports = { dyes8,close8,percept8,dist8,nearest8,hex8,asRgb8,photoLabels8,neighbors8,crop8,sample8 };
@@ -701,239 +687,228 @@ module.exports = { dyes8,close8,percept8,dist8,nearest8,hex8,asRgb8,photoLabels8
 const {mix}=load("core/random");
 const lCache=new Map();
 function possibilities(n,clue){
- const key=n+':'+clue.join();
- if(lCache.has(key))return lCache.get(key);
- const list=[];
- for(let mask=0;mask<(1<<n);mask++){
-   const bits=mask.toString(2).padStart(n,'0'),runs=bits.match(/1+/g);
-   if((runs?runs.map(s=>s.length).join():'0')===clue.join())list.push(bits.replace(/0/g,'2'))
- }
- lCache.set(key,list);return list
+const key=n+':'+clue.join();
+if(lCache.has(key))return lCache.get(key);
+const list=[];
+for(let mask=0;mask<(1<<n);mask++){
+const bits=mask.toString(2).padStart(n,'0'),runs=bits.match(/1+/g);
+if((runs?runs.map(s=>s.length).join():'0')===clue.join())list.push(bits.replace(/0/g,'2'))
+}
+lCache.set(key,list);return list
 }
 function lMatch(line,marks){
- return line.opts.filter(p=>line.cells.every((i,k)=>marks[i]==='0'||marks[i]===p[k]))
+return line.opts.filter(p=>line.cells.every((i,k)=>marks[i]==='0'||marks[i]===p[k]))
 }
 function lAnalysis(lines,marks){
- const temp=marks.split('');let move=null;
- // Propagate compulsory positions first, so a contradiction never produces a misleading hint.
- for(let round=0;round<=marks.length;round++){
-   let progress=false;
-   for(const line of lines){
-     const opts=lMatch(line,temp);
-     if(!opts.length)return {fail:line,round};
-     line.cells.forEach((i,k)=>{
-       if(temp[i]!=='0'||!opts.every(o=>o[k]===opts[0][k]))return;
-       const v=opts[0][k];temp[i]=v;progress=true;
-       if(!move)move={line,i,k,v,count:opts.length};
-     })
-   }
-   if(!progress)return {move,solution:temp.join('')};
- }
+const temp=marks.split('');let move=null;
+for(let round=0;round<=marks.length;round++){
+let progress=false;
+for(const line of lines){
+const opts=lMatch(line,temp);
+if(!opts.length)return {fail:line,round};
+line.cells.forEach((i,k)=>{
+if(temp[i]!=='0'||!opts.every(o=>o[k]===opts[0][k]))return;
+const v=opts[0][k];temp[i]=v;progress=true;
+if(!move)move={line,i,k,v,count:opts.length};
+})
+}
+if(!progress)return {move,solution:temp.join('')};
+}
 }
 function lSolved(lines,marks){const a=marks.replace(/0/g,'2');return lines.every(l=>l.opts.includes(l.cells.map(i=>a[i]).join('')))}
 const riddleInk={
- R:'#f86862',O:'#f59834',Y:'#ffce59',W:'#fffaea',P:'#ffabb1',T:'#23b5ae',
- B:'#42a0d1',D:'#204565',G:'#66b967',L:'#9b7bda',A:'#ab633e',M:'#80d9d7'
+R:'#f86862',O:'#f59834',Y:'#ffce59',W:'#fffaea',P:'#ffabb1',T:'#23b5ae',
+B:'#42a0d1',D:'#204565',G:'#66b967',L:'#9b7bda',A:'#ab633e',M:'#80d9d7'
 };
 const riddleCards=[
- ['珊瑚心','.R.R./RPPRR/RRRRR/.RRR./..R..'],
- ['日落帆船','...R../..YR../.YYRW./YYYRWW/.AAAA./..DD..'],
- ['青柠树','..G.../.GGG../GGLGG./GGGGG./..A.../.AAA..'],
- ['潮汐钻石','..YY../.YWYY./YYOOYY/.YOOY./..YY../..Y...'],
- ['小丑鱼','...OO../.OOOWO./OODOWOO/.OOOWOO/...OO../..O....'],
- ['星光蘑菇','..RRR../.RRWRR./RWRRRWR/RRRRRRR/..YWY../..YWY../..YYY..'],
- ['橘猫船长','.O...O./.OO.OO./.OOOOO./.ODODO./.WWRWW./..OOO../...Y...'],
- ['浪花','...BBB./..BMMBB/.BMMMM./.MM..M./BBB..../BMMMMMB/MMMBBB.'],
- ['风筝','...Y.../..YRR../.YYYRR./..BBR../...B.../..L..../...P...'],
- ['海上灯塔','....R.../...RRR../..RRRRR./...WYW../...DRD../...WWW../..RRRRR./.DDDDDDD'],
- ['月牙湾','...YYY../..YYY.../.YYY..../.YYY..../.YYY...Y/..YYYYYY/...YYYY./....YY..'],
- ['椰子树','..GG.GG./.GGGGGGG/GG.GGG.G/G..AA..G/....A.../....A.../...AA.../..YYYYY.'],
- ['小水母','...LL.../..LLLL../.LPLPLL./.LDLLDL./LLLLLLLL/.L.L..L./.P..P.P./..P.P..P'],
- ['企鹅来信','...DD.../..DDDD../..DWWD../.DWOOWD./.DWWWWD./DDWWWWDD/..WWWW../.OO..OO.'],
- ['桃子汽水','...GG.../....G.../.PPP.PP./PRPPPPPR/PRPPPPPR/.PPPPPR./..RRRR../...RR...'],
- ['海港小屋','....R.../...RRR../..RRRRR./.RRRRRRR/..WWWWW./..WWDDW./..WYDDW./..WWDDW.'],
- ['雨后彩虹','...RR.../..ROOR../.ROYYOR./ROYGGYOR/OYG..GYO/YG....GY/G......G/........'],
- ['启航船锚','....Y..../...Y.Y.../....D..../..DDDDD../....D..../D...D...D/DD..D..DD/.DDDDDDD./...DDD...'],
- ['捕梦蝴蝶','L......L./LL.DD.LL./LPLDDLLL./.LLDDLL../..LYYL.../.LLDDLL../LTLDDLTL./LL.DD.LL./...DD....'],
- ['招潮蟹','RR.....RR/R.R...R.R/RRR...RRR/.RD...DR./..RRRRR../.RRORORR./RRRRRRRRR/.R.R.R.R./R.R...R.R'],
- ['北极鲸','......BB./....BBBBB/B..BBBWDB/BBBBBBBBB/.BBWWWWB./..WWWWW../....B..../...BB..../.........'],
- ['花园小伞','....P..../..PPPPR../.PRPPRRR./PPPPPRRRR/P.P.P.P.R/....D..../....D..../..D.D..../...D.....'],
- ['灯笼鱼','....YYY../...Y..Y../..B...Y../.BBBDD.BB/BBBBWWBBB/BBWDDBB.B/.BBBBB.../...BB..../....B....'],
- ['红瓦城堡','R...R...R/RR.RRR.RR/DD.DDD.DD/WWWWWWWWW/WDDWWWDDW/WWWWWWWWW/WWWDDDWWW/WWWDDDWWW/DDD...DDD'],
- ['水晶雪花','....T..../.T..T..T./..T.T.T../...MWM.../TTTWWWTTT/...MWM.../..T.T.T../.T..T..T./....T....'],
- ['晴天向日葵','...YY..../..YYYY.../.YYOOYY../.YOOOOY../..YYYY.../...GG..G./.GGGGGG../...GG..../...GG....'],
- ['海螺小屋','...PPP.../..PPRPP../.PPRRRPP./.PRPWWRP./.PRPRWRP./.PPRRRP../..PPPPP../...POOOO./..OOYYYYY'],
- ['樱桃冰沙','.....R.../....R..../...PPP.../..PWWPP../.PPPPPPP./.YYYYYYY./..OOOOO../...AAA.../....A....']
+['珊瑚心','.R.R./RPPRR/RRRRR/.RRR./..R..'],
+['日落帆船','...R../..YR../.YYRW./YYYRWW/.AAAA./..DD..'],
+['青柠树','..G.../.GGG../GGLGG./GGGGG./..A.../.AAA..'],
+['潮汐钻石','..YY../.YWYY./YYOOYY/.YOOY./..YY../..Y...'],
+['小丑鱼','...OO../.OOOWO./OODOWOO/.OOOWOO/...OO../..O....'],
+['星光蘑菇','..RRR../.RRWRR./RWRRRWR/RRRRRRR/..YWY../..YWY../..YYY..'],
+['橘猫船长','.O...O./.OO.OO./.OOOOO./.ODODO./.WWRWW./..OOO../...Y...'],
+['浪花','...BBB./..BMMBB/.BMMMM./.MM..M./BBB..../BMMMMMB/MMMBBB.'],
+['风筝','...Y.../..YRR../.YYYRR./..BBR../...B.../..L..../...P...'],
+['海上灯塔','....R.../...RRR../..RRRRR./...WYW../...DRD../...WWW../..RRRRR./.DDDDDDD'],
+['月牙湾','...YYY../..YYY.../.YYY..../.YYY..../.YYY...Y/..YYYYYY/...YYYY./....YY..'],
+['椰子树','..GG.GG./.GGGGGGG/GG.GGG.G/G..AA..G/....A.../....A.../...AA.../..YYYYY.'],
+['小水母','...LL.../..LLLL../.LPLPLL./.LDLLDL./LLLLLLLL/.L.L..L./.P..P.P./..P.P..P'],
+['企鹅来信','...DD.../..DDDD../..DWWD../.DWOOWD./.DWWWWD./DDWWWWDD/..WWWW../.OO..OO.'],
+['桃子汽水','...GG.../....G.../.PPP.PP./PRPPPPPR/PRPPPPPR/.PPPPPR./..RRRR../...RR...'],
+['海港小屋','....R.../...RRR../..RRRRR./.RRRRRRR/..WWWWW./..WWDDW./..WYDDW./..WWDDW.'],
+['雨后彩虹','...RR.../..ROOR../.ROYYOR./ROYGGYOR/OYG..GYO/YG....GY/G......G/........'],
+['启航船锚','....Y..../...Y.Y.../....D..../..DDDDD../....D..../D...D...D/DD..D..DD/.DDDDDDD./...DDD...'],
+['捕梦蝴蝶','L......L./LL.DD.LL./LPLDDLLL./.LLDDLL../..LYYL.../.LLDDLL../LTLDDLTL./LL.DD.LL./...DD....'],
+['招潮蟹','RR.....RR/R.R...R.R/RRR...RRR/.RD...DR./..RRRRR../.RRORORR./RRRRRRRRR/.R.R.R.R./R.R...R.R'],
+['北极鲸','......BB./....BBBBB/B..BBBWDB/BBBBBBBBB/.BBWWWWB./..WWWWW../....B..../...BB..../.........'],
+['花园小伞','....P..../..PPPPR../.PRPPRRR./PPPPPRRRR/P.P.P.P.R/....D..../....D..../..D.D..../...D.....'],
+['灯笼鱼','....YYY../...Y..Y../..B...Y../.BBBDD.BB/BBBBWWBBB/BBWDDBB.B/.BBBBB.../...BB..../....B....'],
+['红瓦城堡','R...R...R/RR.RRR.RR/DD.DDD.DD/WWWWWWWWW/WDDWWWDDW/WWWWWWWWW/WWWDDDWWW/WWWDDDWWW/DDD...DDD'],
+['水晶雪花','....T..../.T..T..T./..T.T.T../...MWM.../TTTWWWTTT/...MWM.../..T.T.T../.T..T..T./....T....'],
+['晴天向日葵','...YY..../..YYYY.../.YYOOYY../.YOOOOY../..YYYY.../...GG..G./.GGGGGG../...GG..../...GG....'],
+['海螺小屋','...PPP.../..PPRPP../.PPRRRPP./.PRPWWRP./.PRPRWRP./.PPRRRP../..PPPPP../...POOOO./..OOYYYYY'],
+['樱桃冰沙','.....R.../....R..../...PPP.../..PWWPP../.PPPPPPP./.YYYYYYY./..OOOOO../...AAA.../....A....']
 ].map(([name,pattern])=>({name,rows:pattern.split('/')}));
 const riddleDifficulty=i=>i===1?5:i<=3?6:i<=6?7:i<=10?8:i<=15?9:[8,9,9,10,8,10,9,10][(i-16)%8];
 function riddleLines(art){
- const n=art.n,mask=art.dots;
- return Array.from({length:2*n},(_,j)=>{
-  const cells=Array.from({length:n},(_,k)=>j<n?j*n+k:k*n+j-n);
-  const groups=cells.map(i=>mask[i]==='.'?'0':'1').join('').match(/1+/g);
-  const nums=groups?groups.map(a=>a.length):[0];
-  return {nums,id:j,name:'第 '+(j%n+1)+(j<n?' 行':' 列'),opts:possibilities(n,nums),cells}
- })
+const n=art.n,mask=art.dots;
+return Array.from({length:2*n},(_,j)=>{
+const cells=Array.from({length:n},(_,k)=>j<n?j*n+k:k*n+j-n);
+const groups=cells.map(i=>mask[i]==='.'?'0':'1').join('').match(/1+/g);
+const nums=groups?groups.map(a=>a.length):[0];
+return {nums,id:j,name:'第 '+(j%n+1)+(j<n?' 行':' 列'),opts:possibilities(n,nums),cells}
+})
 }
 function riddleProof(art){
- const result=lAnalysis(riddleLines(art),'0'.repeat(art.n**2));
- return result.solution===art.dots.replace(/[^.]/g,'1').replace(/\./g,'2')
+const result=lAnalysis(riddleLines(art),'0'.repeat(art.n**2));
+return result.solution===art.dots.replace(/[^.]/g,'1').replace(/\./g,'2')
 }
 const riddleKey=art=>art.dots.replace(/[^.]/g,'1');
 function riddleSignature(art){
- const rows=riddleKey(art).match(new RegExp('.{'+art.n+'}','g'));
- const mirror=rows.map(line=>[...line].reverse().join(''));
- return [rows.join(''),mirror.join(''),rows.reverse().join(''),mirror.reverse().join('')].sort()[0]
+const rows=riddleKey(art).match(new RegExp('.{'+art.n+'}','g'));
+const mirror=rows.map(line=>[...line].reverse().join(''));
+return [rows.join(''),mirror.join(''),rows.reverse().join(''),mirror.reverse().join('')].sort()[0]
 }
 function riddleRng(seed,i){
- let v=mix(seed,i,8391)>>>0;
- return n=>{v=(v+0x6D2B79F5)>>>0;let a=v;a=Math.imul(a^a>>>15,a|1);a^=a+Math.imul(a^a>>>7,a|61);return ((a^a>>>14)>>>0)%n}
+let v=mix(seed,i,8391)>>>0;
+return n=>{v=(v+0x6D2B79F5)>>>0;let a=v;a=Math.imul(a^a>>>15,a|1);a^=a+Math.imul(a^a>>>7,a|61);return ((a^a>>>14)>>>0)%n}
 }
 function riddleCardArt(t,n,r,plain){
- let rows=t.rows.slice(),width=rows[0].length;
- if(!plain&&r(2))rows=rows.map(a=>[...a].reverse().join(''));
- while(width<n){
-  const ix=r(width);
-  rows=rows.map(a=>a.slice(0,ix)+a[ix]+a.slice(ix));width++
- }
- while(rows.length<n){const iy=r(rows.length);rows.splice(iy,0,rows[iy])}
- if(!plain){
-  // Sparkles, foam, or a companion star in the negative space.
-  const accents=1+r(3);
-  for(let j=0;j<accents;j++){
-   const x=r(n),y=r(n);
-   if(rows[y][x]==='.'&&[rows[y]?.[x-1],rows[y]?.[x+1],rows[y-1]?.[x],rows[y+1]?.[x]].filter(k=>k&&k!=='.').length<2)
-    rows[y]=rows[y].slice(0,x)+'YWMT'[r(4)]+rows[y].slice(x+1)
-  }
- }
- return {n,dots:rows.join(''),name:t.name}
+let rows=t.rows.slice(),width=rows[0].length;
+if(!plain&&r(2))rows=rows.map(a=>[...a].reverse().join(''));
+while(width<n){
+const ix=r(width);
+rows=rows.map(a=>a.slice(0,ix)+a[ix]+a.slice(ix));width++
 }
-// Symmetry, shell ridges, wings and changing island profiles supply new masks
-// even after the illustrated motif deck has been seen.
+while(rows.length<n){const iy=r(rows.length);rows.splice(iy,0,rows[iy])}
+if(!plain){
+const accents=1+r(3);
+for(let j=0;j<accents;j++){
+const x=r(n),y=r(n);
+if(rows[y][x]==='.'&&[rows[y]?.[x-1],rows[y]?.[x+1],rows[y-1]?.[x],rows[y+1]?.[x]].filter(k=>k&&k!=='.').length<2)
+rows[y]=rows[y].slice(0,x)+'YWMT'[r(4)]+rows[y].slice(x+1)
+}
+}
+return {n,dots:rows.join(''),name:t.name}
+}
 function riddlePattern(n,r,family){
- const schemes=['TPYDG','LPMYD','BMTWY','ROYWG','DTPMW','GPYRO'];
- const tones=schemes[r(schemes.length)],dots=Array(n*n).fill('.');
- const set=(x,y,v)=>{if(x>=0&&x<n&&y>=0&&y<n)dots[y*n+x]=tones[v%5]};
- const c=(n-1)/2,sign=r(2),half=Math.ceil(n/2);
- let name;
- if(family===0){
-  name=['彩贝','扇贝','珍珠贝'][r(3)];
-  for(let x=0;x<half;x++){
-   const top=Math.max(0,Math.round(Math.abs(c-x)*.8)-r(3)),bottom=n-1-Math.floor((c-x)*.7)-r(2);
-   for(let y=top;y<=bottom;y++){const b=y===bottom?3:((x+y)%4===0?2:x%2);set(x,y,b);set(n-1-x,y,b)}
-  }
- }else if(family===1){
-  name=['花窗','星芒','海盐结晶'][r(3)];
-  for(let y=0;y<half;y++)for(let x=0;x<half;x++){
-   const d=Math.hypot(x-c,y-c);
-   if(d>c+.7||d>1&&r(100)<(d>c-1?45:24))continue;
-   for(const u of [x,n-1-x])for(const v of [y,n-1-y])set(u,v,Math.floor(d)%4);
-  }
- }else if(family===2){
-  name=['小海蛾','流光蝶','斑点蝶'][r(3)];
-  for(let y=0;y<n;y++){
-   const edge=y===0||y===n-1||Math.abs(y-c)<.6;
-   const from=edge?Math.max(0,half-2-r(2)):r(2);
-   for(let x=from;x<half;x++){
-    if(x<half-1&&r(9)===0)continue;
-    const b=x===half-1?3:y%2===x%2?0:1;
-    set(x,y,b);set(n-1-x,y,b)
-   }
-  }
- }else if(family===3){
-  name=['珊瑚林','海底花园','潮间带'][r(3)];
-  for(let x=1;x<n-1;x+=2){
-   const y0=r(half);
-   for(let y=y0;y<n-1;y++){
-    set(x,y,y<y0+2?0:1);
-    if(r(3)===0)set(x+(r(2)?1:-1),y,2)
-   }
-  }
-  for(let x=0;x<n;x++)set(x,n-1,3)
- }else{
-  name=['夕照群山','雨后小岛','晨光山岬'][r(3)];
-  const peak=1+r(n-2);
-  for(let x=0;x<n;x++){
-   const y0=Math.min(n-2,1+r(3)+Math.floor(Math.abs(x-peak)*.63));
-   for(let y=y0;y<n;y++)set(x,y,y===n-1?0:(y===y0&&y<4?2:4))
-  }
-  set(sign?n-2:1,0,2)
- }
- return {n,dots:dots.join(''),name}
+const schemes=['TPYDG','LPMYD','BMTWY','ROYWG','DTPMW','GPYRO'];
+const tones=schemes[r(schemes.length)],dots=Array(n*n).fill('.');
+const set=(x,y,v)=>{if(x>=0&&x<n&&y>=0&&y<n)dots[y*n+x]=tones[v%5]};
+const c=(n-1)/2,sign=r(2),half=Math.ceil(n/2);
+let name;
+if(family===0){
+name=['彩贝','扇贝','珍珠贝'][r(3)];
+for(let x=0;x<half;x++){
+const top=Math.max(0,Math.round(Math.abs(c-x)*.8)-r(3)),bottom=n-1-Math.floor((c-x)*.7)-r(2);
+for(let y=top;y<=bottom;y++){const b=y===bottom?3:((x+y)%4===0?2:x%2);set(x,y,b);set(n-1-x,y,b)}
+}
+}else if(family===1){
+name=['花窗','星芒','海盐结晶'][r(3)];
+for(let y=0;y<half;y++)for(let x=0;x<half;x++){
+const d=Math.hypot(x-c,y-c);
+if(d>c+.7||d>1&&r(100)<(d>c-1?45:24))continue;
+for(const u of [x,n-1-x])for(const v of [y,n-1-y])set(u,v,Math.floor(d)%4);
+}
+}else if(family===2){
+name=['小海蛾','流光蝶','斑点蝶'][r(3)];
+for(let y=0;y<n;y++){
+const edge=y===0||y===n-1||Math.abs(y-c)<.6;
+const from=edge?Math.max(0,half-2-r(2)):r(2);
+for(let x=from;x<half;x++){
+if(x<half-1&&r(9)===0)continue;
+const b=x===half-1?3:y%2===x%2?0:1;
+set(x,y,b);set(n-1-x,y,b)
+}
+}
+}else if(family===3){
+name=['珊瑚林','海底花园','潮间带'][r(3)];
+for(let x=1;x<n-1;x+=2){
+const y0=r(half);
+for(let y=y0;y<n-1;y++){
+set(x,y,y<y0+2?0:1);
+if(r(3)===0)set(x+(r(2)?1:-1),y,2)
+}
+}
+for(let x=0;x<n;x++)set(x,n-1,3)
+}else{
+name=['夕照群山','雨后小岛','晨光山岬'][r(3)];
+const peak=1+r(n-2);
+for(let x=0;x<n;x++){
+const y0=Math.min(n-2,1+r(3)+Math.floor(Math.abs(x-peak)*.63));
+for(let y=y0;y<n;y++)set(x,y,y===n-1?0:(y===y0&&y<4?2:4))
+}
+set(sign?n-2:1,0,2)
+}
+return {n,dots:dots.join(''),name}
 }
 function riddleGenerate(seed,level,history=[],randomDeck=false){
- const r=riddleRng(seed,level),n=riddleDifficulty(level);
- const excluded=new Set(history.map(riddleSignature)),prev=new Set(history.slice(-4).map(a=>a.name));
- const choices=riddleCards.filter(t=>t.rows.length<=n&&t.rows[0].length<=n&&t.rows.length>=Math.max(5,n-3));
- const curated=!randomDeck&&level<=riddleCards.length?riddleCards[level-1]:null;
- let best=null,bestScore=-Infinity;
- for(let j=0;j<42;j++){
-  const intro=j===0&&curated&&curated.rows.length<=n&&curated.rows[0].length<=n;
-  const candidate=intro?riddleCardArt(curated,n,r,true):level<5||r(10)<6?riddleCardArt(choices[r(choices.length)],n,r,false):riddlePattern(n,r,r(5));
-  if(candidate.dots.length!==n*n||excluded.has(riddleSignature(candidate))||prev.has(candidate.name))continue;
-  const lines=riddleLines(candidate);
-  if(lines.some(l=>l.nums.length>4)||!riddleProof(candidate))continue;
-  if(intro||level<=5)return candidate;
-  const many=lines.filter(l=>l.nums.length>1).length,free=lines.filter(l=>l.opts.length===1).length;
-  const count=candidate.dots.replace(/\./g,'').length;
-  const score=2*many-2*free-Math.abs(count/(n*n)-.51)*12;
-  if(score>bestScore){bestScore=score;best=candidate}
-  if(score>=n*.9||j>=9&&best)break
- }
- if(best)return best;
- // Monotone staircases have a forced full line at each elimination step.
- // The number of non-rectangular candidates exceeds the same-size history possible at every stage.
- const start=r(1<<(n-1));
- for(let k=0;k<(1<<(n-1));k++){
-  const v=(k+start)%(1<<(n-1)),rows=[];let len=n;
-  for(let y=0;y<n;y++){
-   if(y&&v&(1<<(y-1)))len--;
-   rows.push('TBGY'[y%4].repeat(len)+'.'.repeat(n-len))
-  }
-  if(len===n)continue;
-  const a={n,dots:rows.join(''),name:'潮汐阶梯'};
-  if(!excluded.has(riddleSignature(a))&&riddleProof(a))return a
- }
- throw Error('No valid puzzle')
+const r=riddleRng(seed,level),n=riddleDifficulty(level);
+const excluded=new Set(history.map(riddleSignature)),prev=new Set(history.slice(-4).map(a=>a.name));
+const choices=riddleCards.filter(t=>t.rows.length<=n&&t.rows[0].length<=n&&t.rows.length>=Math.max(5,n-3));
+const curated=!randomDeck&&level<=riddleCards.length?riddleCards[level-1]:null;
+let best=null,bestScore=-Infinity;
+for(let j=0;j<42;j++){
+const intro=j===0&&curated&&curated.rows.length<=n&&curated.rows[0].length<=n;
+const candidate=intro?riddleCardArt(curated,n,r,true):level<5||r(10)<6?riddleCardArt(choices[r(choices.length)],n,r,false):riddlePattern(n,r,r(5));
+if(candidate.dots.length!==n*n||excluded.has(riddleSignature(candidate))||prev.has(candidate.name))continue;
+const lines=riddleLines(candidate);
+if(lines.some(l=>l.nums.length>4)||!riddleProof(candidate))continue;
+if(intro||level<=5)return candidate;
+const many=lines.filter(l=>l.nums.length>1).length,free=lines.filter(l=>l.opts.length===1).length;
+const count=candidate.dots.replace(/\./g,'').length;
+const score=2*many-2*free-Math.abs(count/(n*n)-.51)*12;
+if(score>bestScore){bestScore=score;best=candidate}
+if(score>=n*.9||j>=9&&best)break
+}
+if(best)return best;
+const start=r(1<<(n-1));
+for(let k=0;k<(1<<(n-1));k++){
+const v=(k+start)%(1<<(n-1)),rows=[];let len=n;
+for(let y=0;y<n;y++){
+if(y&&v&(1<<(y-1)))len--;
+rows.push('TBGY'[y%4].repeat(len)+'.'.repeat(n-len))
+}
+if(len===n)continue;
+const a={n,dots:rows.join(''),name:'潮汐阶梯'};
+if(!excluded.has(riddleSignature(a))&&riddleProof(a))return a
+}
+throw Error('No valid puzzle')
 }
 
-// The challenge has its own journal. Browsing a route, a classic mystery or a
-// large chart must never advance (or reset) this independent sequence.
-// Shared deck 1. Only the Beijing calendar day affects the draw. Never use account state.
 function dailySet41(d){
- // Anchor even dates. When sampling odd dates, exclude the silhouettes on both sides.
- if(!(d%2))return makeDeck41(d);
- const neighbours=makeDeck41(d-1).concat(makeDeck41(d+1)).map(t=>t.art);
- return makeDeck41(d,neighbours)
+if(!(d%2))return makeDeck41(d);
+const neighbours=makeDeck41(d-1).concat(makeDeck41(d+1)).map(t=>t.art);
+return makeDeck41(d,neighbours)
 }
 function makeDeck41(d,neighbours=[]){
- const seed=mix(0x571abc70,d,41),choose=riddleRng(seed,203),history=[];
- return [[8,9,10],[13,14,15,17,18,22],[19,21,23,27]].map((pool,i)=>{
-  const level=pool[choose(pool.length)],excluded=neighbours.filter(a=>a.n===8+i);
-  let art=null,score=-Infinity;
-  for(let k=0;k<10;k++){
-   const a=riddleGenerate(mix(seed,i,k),level,[...excluded.map(a=>({...a,name:""})),...history],true);
-   if(history.some(b=>b.name===a.name||riddleSignature(b)===riddleSignature(a))||!riddleProof(a))continue;
-   const lines=riddleLines(a),splits=lines.filter(l=>l.nums.length>1).length;
-   // Favour intersections of multi-run clues over large filled rectangles.
-   const forced=lines.filter(l=>l.opts.length===1).length,value=2*splits-forced;
-   if(value>score){art=a;score=value}
-   if(splits>=4+i&&forced<=3)break
-  }
-  if(!art)throw Error('未生成有效谜画');
-  history.push(art);
-  return {level,art}
- })
+const seed=mix(0x571abc70,d,41),choose=riddleRng(seed,203),history=[];
+return [[8,9,10],[13,14,15,17,18,22],[19,21,23,27]].map((pool,i)=>{
+const level=pool[choose(pool.length)],excluded=neighbours.filter(a=>a.n===8+i);
+let art=null,score=-Infinity;
+for(let k=0;k<10;k++){
+const a=riddleGenerate(mix(seed,i,k),level,[...excluded.map(a=>({...a,name:""})),...history],true);
+if(history.some(b=>b.name===a.name||riddleSignature(b)===riddleSignature(a))||!riddleProof(a))continue;
+const lines=riddleLines(a),splits=lines.filter(l=>l.nums.length>1).length;
+const forced=lines.filter(l=>l.opts.length===1).length,value=2*splits-forced;
+if(value>score){art=a;score=value}
+if(splits>=4+i&&forced<=3)break
+}
+if(!art)throw Error('未生成有效谜画');
+history.push(art);
+return {level,art}
+})
 }
 function validTide41(x){
- if(x===undefined)return true;
- if(!x||x.v!==1||!x.days||typeof x.days!=='object'||Array.isArray(x.days)||Object.keys(x.days).length>31)return false;
- return Object.entries(x.days).every(([code,p])=>/^20\d{6}$/.test(code)&&p&&[0,1,2].includes(p.last)&&Array.isArray(p.items)&&p.items.length===3&&p.items.every((item,j)=>{
-  if(item===null)return true;
-  const isGrid=t=>typeof t==='string'&&t.length===(j+8)**2&&/^[012]+$/.test(t);
-  return !!item&&(item.started===undefined||typeof item.started==='boolean')&&isGrid(item.marks)&&Array.isArray(item.past)&&item.past.length<=24&&item.past.every(isGrid)&&['1','2'].includes(item.brush)&&
-   ['help','miss','finished'].every(k=>typeof item[k]==='boolean')&&[0,1,2,3].includes(item.best)&&(!item.finished||item.best>0)
- }))
+if(x===undefined)return true;
+if(!x||x.v!==1||!x.days||typeof x.days!=='object'||Array.isArray(x.days)||Object.keys(x.days).length>31)return false;
+return Object.entries(x.days).every(([code,p])=>/^20\d{6}$/.test(code)&&p&&[0,1,2].includes(p.last)&&Array.isArray(p.items)&&p.items.length===3&&p.items.every((item,j)=>{
+if(item===null)return true;
+const isGrid=t=>typeof t==='string'&&t.length===(j+8)**2&&/^[012]+$/.test(t);
+return !!item&&(item.started===undefined||typeof item.started==='boolean')&&isGrid(item.marks)&&Array.isArray(item.past)&&item.past.length<=24&&item.past.every(isGrid)&&['1','2'].includes(item.brush)&&
+['help','miss','finished'].every(k=>typeof item[k]==='boolean')&&[0,1,2,3].includes(item.best)&&(!item.finished||item.best>0)
+}))
 }
 
 module.exports = { possibilities,lMatch,lAnalysis,lSolved,riddleInk,riddleCards,riddleDifficulty,riddleLines,riddleProof,riddleKey,riddleSignature,riddleRng,riddleCardArt,riddlePattern,riddleGenerate,dailySet41,makeDeck41,validTide41 };
@@ -941,22 +916,21 @@ module.exports = { possibilities,lMatch,lAnalysis,lSolved,riddleInk,riddleCards,
 },
 "platform/browser":function(module,load){
 'use strict';
-// Access storage lazily so denied storage cannot stop boot. Reads/writes may throw.
 const storage=()=>window.localStorage;
 function publicUrl(query){
-  if(!/^https?:$/.test(location.protocol)||/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/.test(location.hostname))return '';
-  return location.origin+location.pathname+'?'+query;
+if(!/^https?:$/.test(location.protocol)||/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/.test(location.hostname))return '';
+return location.origin+location.pathname+'?'+query;
 }
 const shareAvailable=()=>typeof navigator.share==='function';
 const canShare=data=>!!navigator.canShare?.(data);
 const share=data=>navigator.share(data);
 const copy=text=>navigator.clipboard.writeText(text);
 function lifecycle(pause,resume){
-  const flip=()=>document.hidden?pause():resume();
-  document.addEventListener('visibilitychange',flip);
-  window.addEventListener('pagehide',pause);
-  window.addEventListener('pageshow',resume);
-  return ()=>{document.removeEventListener('visibilitychange',flip);window.removeEventListener('pagehide',pause);window.removeEventListener('pageshow',resume)};
+const flip=()=>document.hidden?pause():resume();
+document.addEventListener('visibilitychange',flip);
+window.addEventListener('pagehide',pause);
+window.addEventListener('pageshow',resume);
+return ()=>{document.removeEventListener('visibilitychange',flip);window.removeEventListener('pagehide',pause);window.removeEventListener('pageshow',resume)};
 }
 module.exports={storage,publicUrl,shareAvailable,canShare,share,copy,lifecycle};
 
@@ -5726,7 +5700,7 @@ c.restore()
 
 
 
-const originals11={"peach":{"short":"仙桃","version":1,"series":"西游","sprite":0,"art":{"format":"island-beads/master-grid-81","name":"瑶池仙桃","n":81,"pal":["#480a29","#f63360","#fd5375","#ff8a9e","#ffbab1","#fff6d5","#ffd83b","#e98b12","#29bd6b","#066241"],"colorNames":["紫墨","桃红","玫红","粉桃","水蜜","奶白","明黄","琥珀","嫩绿","松绿"],"map":"A121B5A73B11A69B5CCB7A66B3C6D3B5A64BBC3B3D6B4A63BBC5BD7B4A62BBC5BBEED6B4A60B3CCB4EED7B4A60B7E4D7B4A59B7E4D8B4A59B5E6D8B3A57B6E7D9B3A53B7E9D10B3A50B7FE10D10B3A48B6FFE12D11B3A45B6FFE14D12BBA43B5F3E16D12B4A39B5F3E18D14B3A37B4F3E3G4E13D4ED10B3A34B4F3E3G6E13D3E3D10B4A31B4FFE3G8E13D3E5D9B3A30B3F3E3G8E13D3E8D8B3A28B3F3E3G8E14D3E10D7B3A26B3FFE4G8E14D3E13D6B3A24B3FFE4G8E15DDE15D5B4A22B3FFE4G8E15DDE17D5B3A21B3FFE4G8E16DE19D4B4A20B3FFEGEEG7E38D4B4A18B3FFEGGEEG5E40D5B3A17B3FFEG3E3G3E42D4B4A16B3FFG3E49D4B4A15B3F3G3E49D5B3A15B3FFG3EGGE48D4B4A13B3F3GGEEG3E47D4B4A13B3F5EG4E16CE21D14B3A12B3F6EG3E16CCE19D11CD4B3A12B3F6G4E15CCE18D13CCD3B3A12B3F6G3E15C3E17D14C3DDB3A12B3F7GE16CCE17D15C4DB4A11BBF9E15C3E16D15C5DB3A12BBF11E12C3E16D16C6B3A11B3F12E11C3E15D17C6B3A11B3F14E8C4E15D17C6B3A11B3F17E5C3E15D17C7B3A8BBAABBF3EF14E4C3FE11D20C7B3ABBA5B3ABBFFEEF15EEC4FFE8D21C7B3AB4A3B7FFEEF17C4F3E5D23C7B3AB4A3BBHB5E4F16C4F5EED23C8B5JBBA3BBJHB4E3DDF15C4F6D23C8B6JBBAABBJJHHB4ED3F15C3F6D23C8B6JJBBAABBJ3HHB4D5F13C3F5D21B15HHJJBBAABBJ4H3B6DEF12C4F3D18B17HHJ4BBAABBJ5H4B11F7C4F3EED14B5H15J5BBAABBJ7H7B9F4C4FFE3D12B4H15J8BBAABBJ9H11B5FFC4FFEED11B4H3J5H5J12BBAABBJ11H12B4C4FFEED10B3HJ9H5J12BBAABBJ11H6J6HHB3C4EED10B3J11H3J13B3AABBJ12H5J9B3C3EEB6D3B3J11H3J14B3AAB3J4KJ7H4J10BBC3B9DDBBJ20K3J6BBA4BBJ4KKJ8H3J10BBCB3H5B6J6KKJ7K7J7BBA4BBJ5KKJ9HJJKJ7B4HHGH6B3J6KKJ5K9J7B3A4B3J5K3J10KKJ7BBHHG3H6BBJ5K3J3K8J10BBA6BBJ6K7J6KKJ6BBHG3H7BBJ5KKJJK6J13B3A6B3J7K10JK3JB6HGGH4IIH3B5K9J15B3A7B3J9K10B8H5IB5HB7K5J16B3A9BBJ12K6B3G5BH4IB7H5B3K8J7KKJ3BBA10B3J8K8BBG4H8BBH4BBH6BBK16J3B3A11B3J5K9BBG4H9BH6BBH6BBK15JJB3A13B4JJK10BBHGGHHIIBH5BH6BBH6B5K11JJB3A15B5JK8BBH5IB5H7BHBBH7B7K8JJB3A17B9KB5H4IBBH3BBH6B4H7BBH4B3K5JB4A20B12H5IBH4BBH16BBH6BBK3JJB4A25B3H11BBH4BIH10IIB4I5H3B9A27B3H15BBIIH8IIBBI6B4HHB6A30B4H3B3H7BBI12BBI4B11A34B12HHB5I9B10A4B4A37B5AAB12I5B10A7BBA49BA5B10A74B4A118"},"small":{"format":"island-beads/1","name":"瑶池仙桃","n":27,"pal":["#480a29","#f63360","#fd5375","#ff8a9e","#ffbab1","#fff6d5","#ffd83b","#e98b12","#29bd6b","#066241"],"colorNames":["紫墨","桃红","玫红","粉桃","水蜜","奶白","明黄","琥珀","嫩绿","松绿"],"map":"A13B3A23BCDDBBA20BCCBDDBBA20BBEEDDBBA17B3E3D3BA15B3E5D4BA12BBFEGGE4D5BA10BBFG3E5DE3DDBA8BBEG3E5DE5DDBA7BFEGGE13DBBA5BFGE16DDBA4BBFEGE15DDBBA3BFFGGE11D5CBBA3BF3E5CE5D6CBBA3BF5EECCE5D5CCBBAABBF6ECFE3D7CCB4JBEDF5CFFD8C3B4JHB3F4CFFD5B6HJBBJ3H3BBFCFED4BJJHHJ4BBJ4HJ3BCCBBDDBJ3HJ5BBJJKJ6BBH3BJ4K3J3BABJJK5JBHGHHBBK3J5BAABBJJK3BGH7BK5JBBA3BBK3BHHBH4BHHBBK3BBA6B3H4BH4BBIHB4A9B6I3B7A17B3A12"}},"cloud":{"short":"祥云","version":1,"series":"西游","sprite":1,"art":{"format":"island-beads/master-grid-81","name":"七彩祥云","n":81,"pal":["#570827","#f72244","#b90d2d","#ffd228","#fff9ba","#ef8b0b","#05bc9f","#79fcd9","#005d54","#ffe370"],"colorNames":["绛紫","朱红","枣红","金黄","奶黄","橙金","青绿","薄荷","墨绿","蜜黄"],"map":"A126B9A70B5CCB6A67BBC9KB4A64BBC12KKB3A61BBC14K3B3A59BBC15K3B3A44B13ABBC15K4B3A40B7KB12C5B10K3CCBBA37B4K3C12B3C4BBA6B6KCCBBA34B3K4C20BBA10B4CCBBA33B3K3C15B9A12B3CCBBA31BBK3C14B14A11B3CCBA30BBKKC13B6FFK3E3B5A9BDDBCBA29BBKKC13B4F3E11B3A7BBDDB3A28BBKKC13B3F3E14B3A6BBD3BBA27BBKKC12B4FFEEF6E9B3A4BBD4BBA27BBKKCCB3C7BBF12E9GBBAAB3D5BBA26BBKKB10CCB3F11E10GGB5D5BBA27BKB3A7B6FFEF6E13GGB12A26B4A11B3FFEEF5E14GGB4K3B5A26BBA14BBFE3F3E19BK7B4A25BBA13BBFFE3FFE9G6E6K3E3K3B3A24BA8B8FFEFE10G9E14KB3A30B10FEEF3E7G9B5E11GBBA29B4F3K4E3F3E6G7B10E9GGBBA26B4FFE18G6B4F3E3B3E9GB4A23B3FFE20G5B3F4E6BBE8GB6A21B3FE21G4BBGEF3E8BBE7GBBEEB3A19B3FE6GGEEGGE10G3BBGEEFFE9BBE7GGBE3B3A16B4FEEG14E7G3BBGE8BE4BBE6G3BE4BBA12B8FG18E5G3BGE9BE4BBE6GGBBE5BBA10B4FEEBBG11B6G3E3G3BBGE9BBEEB3E5G3BE6BBA9B3FE6G8B11GGEG4BBGE9B6E4G5BE7BBA7BBFEEF4EEGE3G3BBF9B3G5BBGGE9B4E4G5BE8BBA6BBFEEF5E7B3F12BBG5BG3E15G6E9BBA6BBEEF5E8BBF3E8F3BBG4BBGGE14G12E5BBA4BBFEF4E9BBFFE12FFBBG3BBG4E11G14E4BBA4BBEEF3E10BFFE15FBBG3BBG6E5G10B7G3B3A4BBE15BFFE16B9G16B5E3B4GGBBA3BBKE15BFE4B3E11BBK5B3G11B4E10B4A4BBKE10GGE3BFE6BBE8GEBBK6B8G3B3E6C5E4BBA4B3E7G4E4BBE7BE8GGEBK8B10E4C13EBBA4BBGE5G5E4BBE6BBE8GGEBE5K4BG3B3E4C15DBBA4BBGGE3G6E5B3EEB4E7G3BE8KKBBGBBE3C18DDBA4B3G3EG6E6B7E7G4BE9KB4EEC20DDBBA4B3G7BBE18G6E11BBEEC22DDBBA5B3G7BGE13G9E11BBEC25DBBA6B5G3BBGGE12G8E10B3C27DBA8B10GGE10G7E6G5BBC15B7C7DBA11B4DDBBG4E4G6E9G5BBC11B7E3B5C4DBA10B3D5BBG14E7G4BBC11B4E9GBBDBBCCDBA8B3CD7B3G8BG13BBC9B4G3E9GBBDDBBCCBA7B3CCBD6B12G11B3C8B3G8E5GGB3D4BCBA7BBC4BD3B4AB10G9BBC7B3G18B3D4B3A6BBC5BBDB3A11B3G6BBC7B3G3B8G8B4D4B3A6BC7B4A13B9C6B3G3B3I5B3G5B3ABD5B3A5BBC8B3A14B6C6B3G4BBI9BBGGB4ABBD5BBA6BBC10B5A5B8KC7B8I12B5A3BBD4BBA7BBKC11B13KKC7B10I5H4I4BBA4BBD4B3A7BBKC21K3C7B4AAB5I5H7I3BBAABBD4B3A8BBEKKC16K3C8B4A7BBI4HJ3H4I3BBABBD3B3A11BBK3C12K3C9B4A9BBI7JJH4IIB4D3B3A13BBK7CK6C10B4AAB6A3BBI8JH4IIB3DB4A15B3K9C12B4AAB4IIB4ABBI7J3H4IB6A19B4C15B5A3BBI8BBABBI6J3H3IIBBA25B5C9B5A5BBI10BBAB7J3H3IIBBA27B14A7BBI5HI6BAAB6JJH4IIBBA27BBIIB8A7B3I4H5I4BBA5BJJH4IIBBA29BBIIH5B12I4BBH4I3BBA4BBJH4I3BBA30BBI4H12BBI5BBH3I3BBAAB3JHIHHI3BBA32BBI5H11BI5BBH3I3B6H3IHI3BBA34BBI7H8BBI4BH4I3B4H4I4B3A36B3I9H5B5H5IIBBH5I4B4A39BBI4H8J5H5I3BBI5B6A42B3I5H14I3B11A47B3I7H7I5BBA59B4I13B4A63B8IB7A68B11A122"},"small":{"format":"island-beads/1","name":"七彩祥云","n":27,"pal":["#570827","#f72244","#b90d2d","#ffd228","#fff9ba","#ef8b0b","#05bc9f","#79fcd9","#005d54","#ffe370"],"colorNames":["绛紫","朱红","枣红","金黄","奶黄","橙金","青绿","薄荷","墨绿","蜜黄"],"map":"A14B5A21BC5BA15B6CCB3KBBA11BBC6BBA3B3A10BKC4BBE3BBAAB3A8BKBBCCBF3E3B3DDBA8BBAABBF3E4GB4A12BBFE4G3E4KBA9BBE3FEEG3B3E3GBA7BBE7GBEFEEBEEGBBA4B3G6EEGBE4BEEGEEBAABFFEEGBF3BG3E3BEEGGEEBABEFE3BFE4BGBGE4G5BABE5BE6BKBG4BE4BABEEGGEBEEBEEGEEKB3EC6BABG3E6GGE4BC8BAAB3GE3G3EEGBC5BBC3BAABDDBBG7BC3BGE3BDCBABCCDBAB3GGBC3B4G3BDDBABC3B6CCB4I3B4DBAABC10BAABIIHHIBBDBA3BBKKC4B7IIJHHB3A6B6AABI3B3JHIBA9BIH3BBIIHIBABHHBA11BIIH3BBHIBBHBBA13B3IH3IB4A18B5A13"}},"staff":{"short":"金箍棒","version":1,"series":"西游","sprite":2,"art":{"format":"island-beads/master-grid-81","name":"如意金箍棒","n":81,"pal":["#4b0625","#f9243b","#b7072a","#ffd918","#e88904","#fff3c3","#044f55","#00a681","#3ce0ac","#a0ffcd"],"colorNames":["深绛","朱红","胭脂","明黄","琥珀","月白","墨绿","青绿","碧绿","浅玉"],"map":"A145B5A74B9A71BBEG3EEB4A32B12A24BBEEGGE5B3A28B7E3B7A22BEEB4E5B3A26B3E6C7B4A19BBDE3GEBBE3FB3A23B3E5C13B3A17BBE3G3EEBEEFFBBA22B3E4C13D4BBA15BBE3G3E4BF4BBA20BBE5C12D7B3A12BBE4GGE4FFBF3BBA19BBE5C13D8B3A9B4E9F4BF3BA19BBE4C13D11BBA7BBGEB7E3F4BF3BA18B8C11D13BBA5BBE3BGGE3BBEEFFE3BEEBA18B4AAB3C10D3C8D3BBA4BEEFEGGE5BBF3E3BFBBA18BBA6BC10DDB3C9B7EFBE3BFFEEFBF3E3DEBBA26BBC9BBA3B5C7B5FBEEBGE4FBF3E3B3A27BBC8BBA7B5C5BBEB4FBE5B5EEB3A28BBC7BBA8HBBDB3CCBE3GGEEB3EEFFBF3B4A30BC8BBA5BH4BBD4BBE3GE4B7FFEB3A19B8A3BBC6B3A4B3J5BD4BF5E5BBF3BF4BA18B15C4B5A4HBJ7BD3B7FE4BF7BBA17B3E10B8EBBA4HHJ9BDDBC5BBFE4BEFEEFFBBA15B3EEC10E7CBBABBAAHHJ4IIJ4BBCCEEC3BBF4B4FFBBA16BBEC19B8HHJ3I4J3BBCE3C3DBBF3EBFFB3A16BBEC19BBG8H3I7BBCE3C4DDBF3EBFBBA17BBEC18B3G11HHI5BBCCEEC5DDBBFFEB3A18BEC18BBG14HHI3BBCCEEC5D3BBFFB3HA17BBEC16B3G16HHIBBCCE3C4D3CBFFEBBJJBA16BBC10B8G19HBBCCE3C4D3CBBFB3J3BBA14BBC7B11G20HBCCE3C5DDCB5J6BBA13BBC5B3A7HBG21BCCE3C5DDCBBJ10BBA13BBC3BBDBBA7HHG10I3G7BBCCEEC5DDCBBJ11BBA13BC3BBCCBA5H5G8I7G4BBCCEEC5D3BBJ8H6A13BCCBBCCBBA3H4G9IIG6IIGGBBCCEEC5D3BBJ6H5GGH5A10BCBBC3BA3HHG12IG8HHBBCCEEC5D3BBJ6HHG9H3A9BCBC4BAAHHG13IG9BBC9D3CBJ6HHG12HHA8B3C4BBHHG14IG3IG4BBC9D3CBJ6HHG14HHA7BBC6BHG15I5G4BC9D3CBJ6HHG16HHA7BC6HHG9JJG5I3G4BC9D3CBIIJ5HG17HHA7BBC5HG8J4G11BC9D3CBBIH7G18HA8BBC4HG7J5G10BBC8D3CBBIH3GGH3G18HA9BBC3HG6J7G8BBC9D3BBHHG15I5G6HA10B4HG6J9G5BBC9D3BBHHG14I4GI4G4HA13BHHG5J13BBC9D3BBIHG15IIG5I3G4HHA12HHG7JGIIJ6BBC9D3BBIIG3J5G7IIG7IIJJG3HHA12HHG7HI6JBBC3EC5D3CBI3GJ8G6IIG8IJ3GGHHA12H4G3HHI8BC3EEC4D3CBI3J10G6IIG8IIJJG3HHA8H11JI7BC3EEC4D3CBBIIJ11G7I4G5IIJ3GGHHA6H4K7J9BBCCEEC4D4B9J8G15IIJ3GGHHA5H3K4J13BBCCEEC4D4BBC4EEB4J7G14IJ4GGHHA4HHK4J14BBCCE3C3D4BBC8EEB3J6G12IIJ4GGHHA4HHK3J13B5CEEC3D4BBC11EEBBJ7G10HIJ4GGHHA3HHKKJ7H6JBBEGGB3C3D4BBC13E3BBJ7G7HHJ4G3HHA3HK3J5H8BBEEGGEEBBCD5BC15EEB3J5G6H3J5GGHHA3HHKKJ4H3A6BBE3GE4BBD4B7C11EEBBJ3G6H4J5GGH3A3HHKJ4H3A6B7E5BBDDB4AB7C7EEDBH3GGH6J6GKH3A4HHKJ4HHA5B3E4GEBBE4BDBBA7BD3BBC6EDBBH8J7KGH3A5HHKJ4HA4B4E4BBE3BEEFB3A8BD5BC5EDBBH7J6KH5A7HKJ3HHA3BBEBBEEBE3BBEEBFFEBA9BD6BC4EDBH4AAH12A9HHJ4HAABBEEBBE7BEEBF3BA8BBD7BC3EBBHHA8H4A14HHJ3HHABBEEFBE4BEEFBFFBFFBA8BD8BCCEB3A8B9A12HHJ3HHBBEEFBBEEBE3FBFFBFBBA7BD9BBCB3A7B5E3B5A11H3B5E4B4E3FBFFBFBBA6BBD9B5A6B3E10B3A12B3EEGGBBE7FFBFFB3A6BBFD9B3A7BBE3C5E6BBA10BBE3G4EBBE3F3B5A3H5BBFD9BBA7BBEC10E5BBA8BBE4G4E3BBFBEEFFBBAAH3G4BEFD9BA6B3C13E4BBA8BBF6E6B3EF4BAHHG6BECFD8BBA4BBC16EB3A8BBFG4BBFFE5BBF5BHHG7BECFFD8B6C17BBA10BBEGE5BBFE5BF4BBHG6JJBBCCFFBD7B4C18BA11BBEEF5EEBFE3FBF4BHHG5J3BBC3FFB3DDB4C19BBA11BBEF8EBFEF3BFB3JHG4JIJ3BBC4F3B4C21BA12BBEF9EBF4B3KJJHG4I3J3BC32BA12BBF10EEBF3BBKKJJHG5IIJ4BBC15B7C8BA13BBF10EBF3BBKKJ3HG4IIJ4HBBC12B3A5B3C5BBA13B3F10BF3BK4J4HHIJ5HHB4C8B3A9BBC4BBA14B3F9BFFBBH5J11HHA3B10A12BBCCBBA16B3F6EEBFBBAAHHAHHJ8H3A6B6A15B4A19B3E5B5A6H4JJH5A28B4A20B10A10H6A32BA25B4A145"},"small":{"format":"island-beads/1","name":"如意金箍棒","n":27,"pal":["#4b0625","#f9243b","#b7072a","#ffd918","#e88904","#fff3c3","#044f55","#00a681","#3ce0ac","#a0ffcd"],"colorNames":["深绛","朱红","胭脂","明黄","琥珀","月白","墨绿","青绿","碧绿","浅玉"],"map":"A21B3A10B6A7BGEEBA8BEC5BA6BGEEFBA6BEC4D3BA3BBE3FFBA6B3C3BBCCB3E4FEEBA8BCCBAABBCCBGBEEBEBA5B5CCBABJJDBBFEBFFBA5BC6BBHJ4CECFFB3A4BC6BG4IIBECCBFBA5BC3B3G7BECCDBBJBA4BCBBAABG6BC3DBJ3HA4BCBAHG7BC3DBJJHG3HAABCCHG5IGGC3DBJJG6A3BCG3JG4C3DBH3G6HA3BGGJ5C3DBG8IGHA4HHGI3CECDDIJ3G6JGHAHKKJ4BECDDCCBBJJG5JGHHKJJHHJBBCCDC5EJ3GGHJGHHJJHABBE3DB3C3EBHGHHJJHAHJHABE4FBAABDDCCBH6A3HJBEBEEFFBAABDDB3AAB4A4BEGEEFBBHHBD3BAABBC3EBAABFGE3FFHGGBCD3BBC5BA3BF3BFBBGGJJCCBBC7BA3BF5BKJGIJBBC3B4CCBA4BFFEBBHHJ3HAB3A4BBA6B3A4HHA15"}},"monkey":{"short":"悟空","version":1,"series":"西游","sprite":3,"art":{"format":"island-beads/master-grid-81","name":"齐天小圣","n":81,"pal":["#490825","#a03c1c","#df5826","#ffc5a4","#ff836a","#fffcf0","#fc1b36","#ffc222","#158779","#b80a28"],"colorNames":["深栗","赭石","朱棕","杏仁","珊瑚","月白","朱红","金黄","青玉","枣红"],"map":"A115B6A74B3DDBBA73BBD3B3A8BBA62BBD3CCBBA7B6A58BBDCCDCCB4A6BBCB4A55BBDC7B5A5BC3B3A48B3AAB3DC10B6ABBC4BBA46B4AABBDC14B6C5BBA43B3DBBAABBC18B3C6B6A38BBDDBBAB3C19BC7B3CB3A36BBDDCB5C29BBCCB3A34BBD3CCB4C29B3C3BBA32BBDDCDDC3BC16B5C8B4C3B3A31BBDDCCDC7B4C6B4EIIB3C6B3C5BBA31BD3C8B8C4BBEI6BBC6BBC6BBA29BBD3C7BBGGI5BBCBBEEI7BBC5BC7BBA29BBDDC7BBG3I6B3EEI9BC13BBA24BBA3BBDDC6BBG3I8BBEEICCI6BBC12BBA23B4AABBDC7BBGGICBCCI4BIEIIBI7BBC13B4A19BBDB6DC7BI4CI3BI3BI4BI6DB5C10B5A18BBDDB5DCBC5BI4CI3BI8BI5DDBIIEB4C7BBCBBA18BBD8CBBC4BBI7BI3DI4BBI3DB3I3EEIIBBC8BBA18BBD8CB8I6BI4DBI5B5I5EEI4BBC6BBA18BBDDCD5C3B4GB3IB4I3DBBDI13E3I5BBC5BBA17B3DDC9BBGEI3B4I5DB3DI6D10I5BBC4BBA17B4DC7BBE3I11DDBBCBBD6B10D3I3BBC3BBA16BBCBBDDC5BBIIGEEI8DDB3C4B8E4C3B3DDI3BCCB3A16BBC3BC4BBEI4EED8B4C11BE6C4B3DDIB8A14BBDC6BBEI5D3B8C13BBE8C4BBDDB9A13BBDDC5BEI4DDB6C18BE10C4B4E6B3A12BBCDC4BEI3DDB3CDE3BC16BBE5BE4C4B3E9BBA11BBC3B4I3DDBBC3E5BC14BBE5BBE4C4BBE11BBA10B3C3BBI3DBBC3E8BBC12BE5B5E3C4E5B3E4BBA10B4CCBBIIDBBC4E9B3C5BC3BE5B7EEC4BEEBBF3BE4BBA7B4C4BIIDBBC4E3BBE8B3C3BECBE4B3G3B3EC3BBEBF7E3BBA6BBC4B4IDBBC4E5B4E6B4CBE6B6GGBBEEC3BBF8E3BBA5BBCCB4EEB5C4E5B6E5B6E4BBGGB3G3BBEC3BBF8E4BA5BCCBBE8B3C4E3B8E7B3E4BBGGB4GGBBEC3BF9E4BA4BBCBBE10BC5EEB4GGB5E11B9G3BEC3BBFBBF5E4BA4BCBBE11BC4E3BBG3B4GGBBE10B8G3EECCB6F5E3BBA4B3E4B6EEC5EEB3GGB5GGBE11B5CCBGGBEEC7BF4E4BBA4B3E3BF6BBC5EEBBG3B9E11BBC4BGGEEC7BBF4E4BBA4BBE4F8BC5EEBBG3B9E6CBE3C7GGE4C4B5E6BA5BBE3BF8BC5EEBBG3B9E4BBCE6C3BGE6C8BE5BBA5BBE3F6BFFBBC5EEBG3BBC6E7CE11F6EC6BBE4B3A5BBE3F6B5C5E3BG3BC6E12BE5F7EC6BE4B3A6BBE4F5BC10E3G4C5E10B4E5F7EC5BBE3B3A7BBE4F5BC10E5G3E10BBKFB4E5F6EEC3B8A10BBE4F5BC11EEF4E6B3KF6BBE6F4CEC5B5A12BBE5F5B3C7EEF6E6KBF8BE10C7B4A14BBE8BBC9EF8E5BF9BE10C7B4A14B3E6BC10EEF8E6F9E10BCCBC3BBABA16B3E6B3C9F7E7BF7BE9BCCBBCB3A19B6E4B4C7EEFFCFE9BF5BE8B3CB6A19B13C8B6E12BFFBE7B10A21BBH5B6C5B14E16B7H3B5A17BBH8B11H12B4E9B7KH5B6A16BBH9B6H19B11DB5H6BBH3BBA15BBH11B3H5B5H13B6D3B4H7BH4BBA15BBH12BBK3B4IIB4H11B3D5B3HKKH9B3A15BBH4K3H5B6I7B4H5K4HHBBDDB4K3H9B5A14BBHHK8H3B3J5BI5B3H5K5HB8KH8BBJ4B3A12BBHK3B10J9BI3BBDBH6K4HBBH4BBH5B4J6B3A11BBHK3BIIB5J13I3BDDBH8B3H6B7J9BIBBA10BBK3BBIIB3IBJ7BBJ4BIIBIIB3H7BH7B4IIBJJB3J4BIIBA11BBKKBI7J6BBE3BJJBIIBIIB7HBBH8B4IIBJBEIEBJ3I3BBA11B4I7J6BI5BBI3BIIBBJB7H8BHHBBIIJBI4JJBIIBBA13B4I7J4BI3BI6BBIIBBJ3BBHHBHHKH5BH4BBIBBI3JBI3BBA15BBIDBBI4J3BI3BI6BI3BJ3BH4BBHBH4B3H4BI5BBI3BBA17B6I4BJJBIIBI4BBI4BJJBH5B4H3B3KBH4BI8BBA18B6I5B6I3BBI4BBJBH5BKKB6HBKKBH3BBI6BBA21B5I12B3IIB3JBBH4K4BHHBBH3K3H4BBI3B3A23B6I9B7J3BH5K4HHB3H4KKH4B7A25B6I7BBJ8BBH5KH5B3H11B4A28B9IB3J9BH12B3H11BBA32B10J9BBH11B4H6B6A35B9J8BBH9B7H3B4A46B24A3B6A51B14A11B3A106"},"small":{"format":"island-beads/1","name":"齐天小圣","n":27,"pal":["#490825","#a03c1c","#df5826","#ffc5a4","#ff836a","#fffcf0","#fc1b36","#ffc222","#158779","#b80a28"],"colorNames":["深栗","赭石","朱棕","杏仁","珊瑚","月白","朱红","金黄","青玉","枣红"],"map":"A11BBA24BDCBAABBA16BABC4B3CBA14BDBBC9B3A11BC8BC3BCCBA9BDCCBGIBBEIIBC4BA7B3C3GI7BC4BBA6BDDCCBI7BI3BCCBA6BC3BI5BIID4IICBA5BC3IIEDDBC4BEECBDB3A4BCCIIBBEC6E4CBE3BA3BCBIBCE3BC3EEB3CEEFEBAABBEBBCEB3EEBBEBGBBCCF3EB3E4CEBBGBE4GBBECCBFFEBBEEFFBCEBGB3E3GCCEECBBEBABEFFBBCCBGCCE7FFCCEEBAABEFFC3EFFEEB3E3FCCB3A3BEEBC3F3EEBFBE4CCBBA4B5CCBBE4FE3B4A6BH3BBH6B6H3BA5BH4BBIIBHHKHBDBKH3BBA4BKB3J4IBH3BHHB3J3BA3BBIIJJBIBIIB3H3B3IJIBA5BBIJI5JHHB3KHBIIBA7BBI3B4HKKBH4BBA9B4J3H4BBHB3A14B7ABBA8"}},"luna":{"short":"月汐","version":1,"series":"星海","sprite":4,"art":{"format":"island-beads/master-grid-81","name":"月汐魔女","n":81,"pal":["#151337","#392071","#5935a2","#844ac3","#c68ef9","#ffdcce","#de8782","#fffcf5","#1ccedf","#ffd362"],"colorNames":["藏青","深紫","葡萄","紫罗兰","香芋","桃肤","玫瑰","雪白","湖蓝","星金"],"map":"A101B10A70B4EB10A65BBE11B7A60BBDED10E4B5A57BBED16E3B5A53BBED3BD16E3B3A51BBED4BD19EEB3A49BBD4BBD8B6D7EEB3A46BBD5BD7B3G4KBBD7EB6A41BBD5BBD5B3G3K3B4D6B3JJB3A39BBD6BBD4BBG3K3BBD8B3J6BBA38BBD5B3D3BBG3K3BD9BBJ9BA37BBD6BBD4BG4KKBD9BBJ10BBA13B7A15BBD6B3D3BG4KKBBD8BBJ12B3A8B12A13BBD5B4D3BG3K3BD8BBJ15BBA4B4DB11A11BBD4B6DDBBG3K3BD8BJ4C4J9B6DDB4E7B3A9BBD4B7DDBG4K3BD7BJ4C3J7B8DDB3E11BBA9BBDDB9DDBG3K4B9J3CCJ5B8D4B3E14BBA7BBDDB11DBG3K4BBJ5BJ3CCJ3B5D6EEB3E16BBA7BBDB12DBKKGK5BJ4CBJJCBJJB4D7E3BBE18BBA6B18KKGGK5BJ3C3B6D9EEB3E19BBA6B19KKGK6BBJB4KBBD9E3B5E18BBA5B9A5B6K11B3KKBBD9EEB3CCB4E16BBA5B7A8B5K16BD9EEB3C6BBE15BBA4B6A7B9K14BD8E3B3CCBDDC3B3E13BBA5B3A6B4J7BBK12BBD7E3B4C3BD3CCDBBE12BA13B3J10CB3K8BBD8EEB6C4BDCCDDCBBE10BBA12BBJ9C3BJJB10D7E3BBC3BHBC3BDDFE3DBBE9BBA12BBJ8C3BJ3B7D9E3BBC3DBHHBDCCBDDE5BE8BBA14BJ7C3BJ4BD14EEB3CCDEEBGGHBCDBD3EFEEBBE7BBA14BBJ5C3J6BD12E3B3CBDE3BG4BDCBD3FCDEBE7BA16BBJ4CCJ6BD12E3BBC3BE4B4GBBCBD3EBDDBE6BBA17BJ12BD10E3B5CD3EEDEBG4BBCD5BDBE5B3A16B3J10BD10E3B3CCD5EEDDG6BCD5BCBE5BBA15B6J8BBD8E3B6D6FD3G6B3D4B3E4BBA14B4EEDBBJ7BD7E4BBCCBHBD10G7BBD4B3E3B3A13B3E3D3BBJ5BBD5E4B3CB4GBD8BGGB4GBBD4B3E3BBA13BBE3D6BBJ3BBD4E4B3CCBDBG3BCD7BGB8D4BBE3BBA13BBE3D9B4D3FE3B4CCD3BG4BD7BGB3GB4D3BBDEEBBA13BBE6D8BBEFE4B3CBCCD3BG6DDBD4BGBCDBGB3D3BBEEBBA13BBE15FFE3B5CCBD5BG3HHGBDBD3BGBCIIBIB3DDB6A13BBEEB21CBBDDBD4BGB4G3BBD3BGBCIIDIGBBDB6A13B24C3BD3BD4B8GGBDDBG3CCJJIIB4DB3A14B4E12B7CCDBBD3BD3B4CCBIBGGBDDBG3DCJJIIB4DDBBA5BA8BBE14B7DDCBD4BDDB4CIIDGIGGBDBG4J4IGBBCBD3BBA4BBA7BBE10BE3B6D3BD5B6CCIIDBIGGBBG6J3GGBBCDBD3B7A7BBE10BBEEB5D3BFD6B4GC4JDIIG10JG4B3D9BBA7BBE10BDB6DDBBED6B5IC4JJBIG15B3DDBD6BA9BBE9BDDB7FEED5B6IBJJCJ3IG15B3D3BD3BBA11BBE8BBD5E4FD5BBDBGGBGGJ5BG16B4D3B4A13B3E7BD7EED4BBD4BGGBIBJ4G8HG8B4D3FBBA15B3E7BD5EED3BBHHD4BBG5BBG4HG3HBG7B6DDEEB3A15B4E4B4D3B5H3BD4BBG11H4G7B7DDE3B3A16B7CB10H3BD6B3G18B8DDE3BDBBA17B4D7B6HHBD7BBG17B9EFEDEEBDBBA15B3D8B8HHBD4EBBG16B11E3DDEBDDBBA13BBEED4BBDDB11EEDEEB4G13B12EED4BBDDBA12BBDED3B3DDB13E3DEB3HB23FEED4BBDDBBA10BBD4B4D3B13E3DDB3H6B12DB4EED6B3DDBA9BBD3B6DDB11D3BEEDDB4H6B4DEB6D11B4DDBA9BD3B4ABD3B8D5BBD4B6H4B5FB7D10B4DDBA8BBDDB4AABD3B4EED7BBD4BF4B3HHB4FFCB10D5B5DDBA8BBDDB4AABDDCBBE3D4BDDB3D3BBF6BBHHB3FBBF3B5D5B7DDBA8BBDB4A3BDBBDEED5B7D3BC4F4B3GBFFBF5B10A3B3DBBA8BBDB4A3BBDDCED5B3D7B3D4CF3BBGKBBF6B10A3B5A10BDB4AABBDDBED6B4D4BBF6BC3B3GK4BDDF3B7CBA3B4A11B9CCBD7B10F10BKG4K3BF6B7DBAB4A13B8CBBD6B5F16BBK6BCF8B5DB5A15B6DB3D6B4F14C4BBK5BFFCDF6B4DDBBA18B4DDB3D6B3F14CCDF3BK6BKFFCDKF4KBBDDBA21BBCB4D6BBF14CCF4KBKKB3KBBKF3GKF3KBBDDBA21BBCB4D6BK4F7KF8KBBKBBFFB4KKFFKFFKKBBCBBA22B6D6BK6F5K3F4KKB4CCBFFCEBBKKF3KKB5A25B5D5B5K4F9KKB3KC3BGFCCFBBK5B5A27B5D4B7K3F6KKB3CKKC4BFBCFB4KKB4A32B4D3B3FB4K8BBC3KKC4BKFBFB8A36B7FB6K5B3C4KBC5GFB7A43B18C3BKBCB9A53B22A110"},"small":{"format":"island-beads/1","name":"月汐魔女","n":27,"pal":["#151337","#392071","#5935a2","#844ac3","#c68ef9","#ffdcce","#de8782","#fffcf5","#1ccedf","#ffd362"],"colorNames":["藏青","深紫","葡萄","紫罗兰","香芋","桃肤","玫瑰","雪白","湖蓝","星金"],"map":"A6B5A21BD5B3A17BD9BBA15BDBDDGGBD3B3A12BDDBDGKBD3J4BA3B4A3BDDB3GKD3JJCJ3B4E3BAAB6GKBJBJJBBDDEBE5BAB7K3B3D3EBBE6BABBAAB3K5D3EBC3BE4BA3BBJJCJB3D3ECBBCDE4BA5BJCJJD4EBBEEGBDDBEEBA5BJ3BD3EBCDEDGGDDBEEBA3BBDBJJDDEB3D3B4DBEBA3BEEDDBEEBBCDGGDDIBJBDBBA3B3EB4CBDDB3GGIJJB3A4BE5BBD3BIBJG5BDDBBAABE3B3EDDBBIJJG5BBDDBA3BBEED4BDBG5HGGBBDBA6BBDDBBHDDBGGHHGGB3EEBBA3BDDBDB4EBBG3B5EDBBA3B3DB3D4BBHB4D4BBAABDBABBDDBBDBFFB3FFB6A3B4DDB4F3BGKBFB5A5B3DDBF5CBKKBF3BBA7BBDDBKFFKFFBBFBBFKBBA8B6KFKBKCCFB3A13B11A8"}},"jet":{"short":"疾风","version":1,"series":"星海","sprite":5,"art":{"format":"island-beads/master-grid-81","name":"疾风飞行员","n":81,"pal":["#16142f","#fe7228","#ba381a","#ffcc58","#1db6ce","#fcf8ed","#ffd6bb","#ef4853","#8f1329","#3f3f78"],"colorNames":["墨蓝","橘橙","栗棕","明黄","湖蓝","云白","蜜杏","朱红","绛红","宝蓝"],"map":"A112B5A73B4CCB6A70B3C6B4A5BA64B3C7B3A3B3A64BBC8BBAAB4A45BBA17BBC8BBAABCCBBA42B4A9B10C8BBABC3BBA41BBCB3A5B5C5B3C8B3C4BA41BC4B8C11BC7JBBC4BBA39BBJC30JBBC5BA39BBJC17JJC11JBC6BBA38BJJC11E6C3JJC8JC7BBA38BJJC9E5C15B11A38BJ3C6E6C15BE9B4A36BJ4C3E6C13JCCBEEBBF4BBEEB4A8BA25BBDJ3C10B7C4JB3EEF9BEEB11A18BBA5BBDJ4C7BBE7B8EEF8AFBEEBCCB4CCBA18B4A3BBDJC8BBEEBBF3BEEBK5BEEF7A3FFEEBC7BA18BCCB5C10BEEBF7BEEBK4BEEF8A3FBEBC6DBA18BC16BEEBF9EEBK5BEEF12BEBC4DBBA18BBC14BEBF11EEBK5BE3F11BEBC3DJBA20BC13BEEFA3F8EEBK3B4E3BF10EBCD3BBA20BBC12BEBFA3F7BEEB7JBE4BF7BEBD4BA21BBC11BEEFFAAF8EEBKB6J3BE5B5EEBBDDBBA22BBJC7JJBEBF11E3BKBC5BJ4BE9B6A23BBC7J3BEBF9BE3BKBBC6BBJ4B3E4B3KB3A22BBC7DJ3BEEF7BE4BJJBC8B3J9KBKKBDBBA21BC7JDDB3EEBF4BE4BJ3BBC8B6J6BBKKBDDBBA19BC7DJJBEEBBE3BE5BBJ3B3C9HEB11KKBD3B6A13BBC6D3BE3B3E6BBJ3B3EBC8BHEEBC4BBCB5D6B3A9BAABBC5JDDJBEBBEEB7J5BBEHHBC5ECCBH4BC8B3D7BA10B4C4DJ3DBEBKKBEBBJK5JJB3H5C4EECCBH4BBC8BBD6BA11BBC10BEBK4EB4JKB5JBH5BCCEEC3BHHBJBBC9BD4BBA13BDC9BEEK4BEB8HHBJ3BHHBCEEC4HHBJH3BC9B5A14BBDDC8BEBK3BEBC6BH4BJJBHBCEC4BHJJH4BC10BBA17BBDJDDC4BBEBKKBEBBC5BH7BJBBC6BBJH6BC4JC4BA19BBD3JJCB4EBBEBBC6BHB5H3BBC5BHBH7BC4BBC4BA19B3JDCCB4E3BBC4JCCB9HHBC5BH10BC3B3C3BA21B3CCB5EBBC5JCB5K3B3HBC4BH6B4HBC3B5CBA22BC3B7JC5JCBBGBKKGGKGBHBC4H5B8CCBJBBABCBBA20BBC3B6CJC5B4GBKKGGFGGHBC3BH4B4HB3HCCBJJBAAB3A19BBC4B5CCBC6BBGGBK4FBGHBCCBH5BH7BCBBJJBA3BA17B3C5JJB4CCBC6BBGGBKFKKFFGHBCBH14B3J3BA22BBDCJ5B3C4BC6HBGBF6GHBBH15B4JBBA23BBJ7BC4JBC6JHGGBF4BGH18B4JBA25B4JJB3C4JJBC6HHGGF4H20BBHHBBA27B6C4DDB3C5JH27BBHHBA6B10A15BBC3D3BBHHBCBBCCJH13B6H7BBHBBA4B4I6B4A12BBDCDDBDDBHHICBJJB3H9BBJ7BH7B4A3B3I12BBA11B6D3BHHCEEB3H11BI7JH8B3AAB3I13BBA13BA3BD3BHHE3DHBH11BCI6EH7BBA3BBI15BA17BBDDB3HHECEH13BCI6BH7BBAABBI15BBA17B5DBBH7BH10CI6BH6BBAABBI15BBA18BBAABDDBBH4B9H4JI5CH5B3AABBI16BA23BDB11E4BH5JI3CH5B3AABBI17BA22B4A3B4E6BBH13B4AABBI18BBA22BA3B3E4BBKBEB4H9B9I5J4I11BA24B3E3BK5EEB9HHB4J4IB3IJ8I10BA24BBEEK8EEBI7B6J6IIBBJ7I11BBA21B5K9EEBI11B8I3BJ5I14BA20B6K9EEBJI13BBI6BJ4I6B6I3BA21B6K8EEBBJ3I18BJ3I4B4J7IBA22B9K4EEBIBJ5I14BBJJIIB11J4BA20B3K4B3EBBKKEEBI4J4I12B7J3BBA4B4JJBA19BBK7B3EB3EEBI19JB4J8BA6B4A18BBK9B3EBKKB3I17JJB5J8BA7BA18BBK11B3EBK3B3I12J4IBEB4J7BBA24BBK12BBEEKBBKKB3I8J6IIBBEB4J7BBA23BK7BK5BEEKBE3KBHBBI15BKBEB4J6BBA22BBK5B4K3BEEBKBE3B3HB3I12BBEKBEB3J6BA23BBK3B6K4BEEBKE3BKBHB5I10BBEBBEB4J3BBA25B10K4BBEEBKBBKKBGHBBHB3I7BKKBBEEB4JJBBA27B10KKB4EEBK4BBHBBH3B4I3BBK3BEB8A30B8KKB5EEK5BGBBGGH4B5K4EEB6A34B6KB7EEK4BGHG4H4GB3K3BEB5A39B12EEK3BHG7HHGB3K3B5A44B10EBKKBBG10B8A51B26A64B7ABA116"},"small":{"format":"island-beads/1","name":"疾风飞行员","n":27,"pal":["#16142f","#fe7228","#ba381a","#ffcc58","#1db6ce","#fcf8ed","#ffd6bb","#ef4853","#8f1329","#3f3f78"],"colorNames":["墨蓝","橘橙","栗棕","明黄","湖蓝","云白","蜜杏","朱红","绛红","宝蓝"],"map":"A10B3A24BCCBBABA15BA3B3C3BCBA13BCB3C6JCCBA12BC3EEC5EB3A12BJC4EECBBF3B5A6BBC4EF3EKKF3ABCCBA6BC4EF4EBBEEF3BDBA6BC3JF4EKBCJJE3BBA7BCCDBEFFEJBC3BBJJKBBA4BBCCDB3EJJBHC3HBCCBDDBA3BC4KKB3HJHC3HHC3BBA5BDCBEBCCB4CCH4CBCBA6BCBBC3GBKGCCHB3CB3A5BCCBC4GBFGCH5BBA8BJBCJCCGFFH7BBA3BA5BBDBHJH4JBBJHHBAB3IBBA5BBH7IIJHBABI4BA7B4EBHHIIHB3I5BA8BEKKB3HBJJBIJJI3BA7BBK3BI4BIIJJI4BA7B4KBIJI5BBJB4A6BK3BKBI5JBBJ3BA7BK4EKEBBI4BEBJJBA7B4KBEKKBHBIBKB4A10B5KKGGHGB4A16B8A9"}},"kit":{"short":"绯羽","version":1,"series":"星海","sprite":6,"art":{"format":"island-beads/master-grid-81","name":"绯羽猫骑士","n":81,"pal":["#131637","#314a89","#a6bad8","#e3ecf7","#fff0dc","#573038","#fa5257","#9f152b","#fec34c"],"colorNames":["墨蓝","钴蓝","银蓝","雾蓝","奶油","栗色","朱红","枣红","金黄"],"map":"A126B5AB9A64B3HHB4H7B4A59BBH4BBH13B3A56BBH4BBH17BBA53BBH4BH20BBA49B4H21B3H3BBA47B4H23BI3HHBA46BBHBH24BI4HHBA45BHHBH24BI5HBA44BBHHBH24BBI5BA44BH3BH15BBH7B4I3BA44BH21B4HHBBA3BBIBA44BH22B6A5B3A43BBH7GH15BAABA7BBA27B3A13BBH7GH8B8A38B7A10BHBH5GH6B7A3BA6B5A27BF5B3A8BH7GH4I7BA8B9A25BBF7B3A6BBH5GB3I7BBA7B4F6BA25BF3GF6B3A5BH3B3EEDBBI4BBA6B3F9BA25BFFJHBF7B3A3B5E4DDBBIB3A5B3F8JFFBBA23BBFFH3GF8BBAAB3DDEB9A5B3F9HHJFBBA23BBFFH4BF8B4DDB3F3EDEEB4AB3F9BJJHHFBBA23BBFFH5BF8B5EED4ED4EEB4F9BHHJ3FBBA23BFFJJH5BF7BBE4D5EDDBD4EBBF8BH3J3FFBA23BFFJJH3GGHBF5BE4B3D4EDDB3D5BBF5BHHJH3JFFBA23BFFJJHJHGFFGBFFBBEDE3B3D7B4D5BBF4BG3H4FBBA22BBFFJ4HGF4BBED3E3B3D8B3DDBBD3BFFBF3H5FBBA22BBFFJJHJGGF3BBDDB3DEB4D8B3D3BBD3BBF3GHJH3FBBA22BBFFJJGF5BBD3BBD3B4D8B3D3B3D4BF4GHJFFBBA22BBFFJJGF4BD4B3D3B4D8B4DDB3D5BF4GHFFBBA22BBFFJHJGFFBD5B3D3B4D8B4DDB3D3BDDBFFGJJFFBA23BBFFJHHFFBDDBD3B3D3B3D15B3D3BBDDBFGHJFFBA23BBFFJHGFBDDBBD3B3D23BD3BBDDBFFJJFBBA24BF3HHBD3BBD3BD6E3CEED5EDCD9B3DDBHJFFBBA24BF3HHBDDB3D6EEC3B3C3E3CCB5CD6BBD3BBFFBA25BFFB3D3B3D4ECCB4GD3BBC3BBD4B4CD4BD3BJB3A25B3JJBD3BD5CB3F4GD5B3D4FDF4B3D6J3BBA25BBJ4D6EB3F12D6F10B3D4J3BBA25BJ5D5B3F4B5F7DDF8B4FFBBD3BJ3BA24BBJ5D3B3F4B8F15B7FFBBDBJGIBA24BBIIJJBDB3F5BBDB3EEBF14BBEEB5FFBBCBJJBA24BBJ4CB3F5BBDB4EEBBF13BBEEB3DBFFBBCBJJBA25BJ3B5F5BDDB8F13B7DBBFFBBCB3A25B3CCDBBF5BBFFB8F13B7FFBFFBBDDBBA25BDCCDDBBF5BBFFB8F7BF5B5GGFFBF3BBDBBA24BBD4B3F5BF3BGGB3GGF6B3F5GGBG3F6BBDDBBA22BBED4B3F9BG6BF14G6F6B3DDBBA20BBED4B4GF9G6F3BF4BBF3BFFG4F8BBDDEBBA18BBED4EB3F12G4F4B5GGB3F15B3DEEBBA16BBED5BBF23BH4G3BF8H5F4B4EBA16BE3B5F13HF10BH6GF9H6F4BBCCBA16BC6B3F7H7F9BH6BF18B3CBBA16BBC5B6F4H3F13BH6BF9HHF6B3CCBA18BBC5B4F10HHF10BH5BF9H4F4B3CBA20BBC5BBF9H4F10BH4BF12H3F3BBCBA22BBC4BBF8H3F13BH3F19B3A24B3CCBBF8HHF34B5A27B9F39B5A30B8F32B3FFB4A34B20F14B5HB5A35BBD6B4H8B5F8B3H6BBDBBA34BDDBCCBD3EBBH11B3DB6H8BBDBBA33BBC8BDDBBH12BBFFJ3BH8BDDCB3A30B3C10DDBBIH10BF3J4BH6BDDC4BBA28BBC13BDEBI6H4BJJFFJ4BH3GBBDBC5B3A25BBC15BDBBIBGI4BBJ9B6DBC8BBA23B3JJBBC12DDBBH3IGHHBBJ5IJJBH4BBC9BBA22BBJ8BC9BDBH9BJJGHIGJJBGH4BBC6BJJBBA21BJ11BC5BJ3BH9BBJ6BGIIH4BBC3BJ5BA20BBJB5J6BC3J5BH8B4J4BBHHIIH4BJBJ5B3A21B5CB4J5BJ5BBH6B3DCB6H9BJ5B4A23B4C4BBJ8B4H5B3DDC3B5H8BBJ3B4A25B3C6BBJ5B3CBH3B3DEEBC4B5H7BBJB4A29BBC6BBJ3B4DBHHB3DDEEC6B6H5B6A31B3C5BBJB4DDB4D3EEBC6BDBCCB5HB4A36B3C3B6D9EBC7DEBC5B5A41B8D9EEC8DEC4B4A47B8D6EBC7B8A56B19A112"},"small":{"format":"island-beads/1","name":"绯羽猫骑士","n":27,"pal":["#131637","#314a89","#a6bad8","#e3ecf7","#fff0dc","#573038","#fa5257","#9f152b","#fec34c"],"colorNames":["墨蓝","钴蓝","银蓝","雾蓝","奶油","栗色","朱红","枣红","金黄"],"map":"A14B7A19BH7BBA15BBH8IBA15BH9BIBA14BH7BBABA9B3AABH5IBBAABBA8BF3BBABHEBIBAB3FFBA7BFHF3BBEDDB3F3JJBA7BJHHFFEEBDDBDDFFBHHBA7BJJFBDDBBDDBDBDBFHHBA7BJFBDBDBBD4BDBBFFBA7BFBBD13BBA8BJD3BF3D3FFBDDJBA8BJDBFB3F5B3FDBA8BJBFFBEBF5EBBFBBA8BDBFFBGBF5BGBFBBA7BDDBF3GF3BF3GF3BBA5BCCBFH3F3B3F3HHFBBA6BCBF7BHBF4HFBBA7B3F7HF6BBA10BDBBH3F4BHHBA11BC3DBH3BFJHHBCBBA8BC5DBHHJ3BHBC3BA6B3JJCJJH3BJJH3BJJBA7BBCBJJBHHBCCBBHHB3A10B4D3EC4B3A15B9A9"}},"sakura":{"short":"樱岚","version":1,"series":"星海","sprite":7,"art":{"format":"island-beads/master-grid-81","name":"樱岚弓手","n":81,"pal":["#191332","#f06588","#a63861","#ffa4ba","#ffe2cc","#fdf6ef","#2698a1","#ffd466","#4d2147","#df4c55"],"colorNames":["深墨","樱粉","酒红","浅樱","杏仁","月白","海蓝","蜜金","葡萄","珊瑚"],"map":"A130B6A72B6CB5A68BBEEC8BBA65BBC12DB3A59B5C10JD3JJBBA57B5C9J3CCJJDDBBA55BBCB3C8JJC6FB3A55BCCBBC9JC8EEBBA53BBC3BCCJC4BBC10EFB3A44B9C3BCCJCCB3GBBC8E4BBA39B5C5B6CJCCJBFFGFFBBC12BBA36B3C11JC3B4JBGFG4BC3J4C6B3A32B3C4B5C10B4G5FBBJB3C10BBA30BBEC3BC7BC10BBFG3FFGBBFGGBBC9BBA28BBECCBC10BC8B4GGF4BFG4BC10BBA26BEECCBC7BJJBC7BBG3BF3IGGFFGFGFFBC10BBA24BCE3FEC6BJJC4J3CBGFG4FFGIFFGIGFFGGBC11BA23BBCEJF3C5BJC8JJBBG5FGFIDFIIGGFGBBC11BBA21BBCCJF4C4BJC10JBFG4FI6KGFGFFBC8JC4BBA19BBC3F6C3JC12BGGFFG3FFI3F3GBBC9JJC4BA19BCCBCF7C10BC5BGGFGFGFFIKKIIGGB5C7JJC3BBA17BBCBCF9C9BC6B5FGIIFGGIGFFB6C5BJJC3BA10BA6B3CCFFCCF6C8BC7DDBBFGGCFGF3G3BDDB3C4BJ3CCBBA9BBA4B3C8FFJF5C5BBC7JBGGF4GFGFGFGGBD3BBC4BJJCCBBA9B7C10FFJF5EFCECBBC8BGF4GBBGF4GBD5BC3BBJJCCBA9BC20FFEFFECECEEBC7BFGF4B3FGFBBD7BCCB3JCCBA9BC17JCCEFEFC4BF3BC6BGGFGFBBIB5D8JBCBBABCCBBA9BC16JC3FEC5B6C6BBFGBBIIB3IBBD6CCJCCBABBCBBA9B4C12JBC9BBF4BBC7BBJJBIIBBI3BBD5CCJCBABBDDBA10B3C12JBC10F6BC9JJBI3BBI4BD4CCJJBABBDBBA10BC13JBC10BF8BCJC7BI3BJBI4BD3C3JB3DDBBA8BBC5JC7B3C6JC3F10BJJC7BI3BDBI4BDDC4B3JJBA8BBC6JC5BCBEBC6JCCBF5B5FFJJC6BI3BDDBI3BD3C4BBDBBA8BC15BEFC5BC3F4B8FBCCJJC3BI4BJJBIBD4C5BDBA8BEC6JC7BEFFC4BBCCBF3B12C3J3BI4BBJBBD5C5BBA8BBEC6JC7BF3C3BFBCCF4B5GGB4C4JD3BIIBBDJJD6C6BA7BBEC4BCCJC6BF4BCBFFBCBF3BBFB3GGB5C3BD3B4D9C7BBA6BFEC3BBCCJC6BFB3JBF3CBF4BGGB4JBGB3C3B3J3BBD9C8BA6BCECCBBC3JC5B7F3BBF6GGJJBBJJBBFBC3BFFBJJBBD9C8BBA4BBC3B3C3JBC3BEB7FFBF7GGJJBBJJBFFC4BDFFBJBBD8JC9BA4BBCCB4C4BC3B4FB3GGF10GGD5GFBC5EEFBJB3D5JDC10BA4BBCCBABBC4JC3B3FGB3GGF10GGD4JFFBC5EEFBJBABD5JDC6BC3BA4BBCBBABBC4JBC3BBGGBJBBJJF11GDDF4C6BCFB3ABBD4JJC6BC3BA5BCBBABBC5BBCCB3GBJJBDDF17BC6BFB3AABBD4JC7BC3BA5BCBBABBC5JBBCB3GFJD4F17C3BC3BFB3AABBD4C7BBCCBBA6B3AABBC5B5FFGGD4F16CCBBC4B4A3BBD3BC7B3CBA7B3A3BBC5BBJJBFFGGDDF9JJF5B3FBC4B3A4BBDBC9B4A10BA4BBC5BCCJBF11JC4F9C5BA5BBJBC9B5A16B6C3JBJF8JJC5F8BC5BA4B4C10BABA15BBA5BBC3BBF9JJC5F7BBC4B7C12BBAB7A9B3A4BC4B3F9JC5F6B3C4BABBC14B4I6BA8BBFBBAABBC4B3F11C3F6B4C4BAAB4CBJJC7BABI6BA6B5FFBAABC4BBABBF18B5C3BBA3B3DDJC6BBABBIIBIIBBA6BBFBBFFB3C5BA3B4F13JJBAABC3BBA5BD4C5BBAABBIIBIBBA4B5FFBF3BBC4BA6B7F6JJCEBAABCCBBA6BD3C4B3A4B3IIBA5BBFFGJFFBFFBC4BBA3B14JJE4BABCCB6A3BD3CCB3A5B3IIBA7BBFFJFFBJFBC4BAAB11AABBECE5B5H5B3ABD3CBBA5B5IIBA8BF6BFBC4BABBF9B5E7B3JH8B4D3BA4BBJB3IIBBA8BBF3JFBJBC4B3F3H3F6B5E5B4H9B7A3B4AABIIBA10BBFFJJBJJBC3B3H10F4BBHBBE3BCCEBBH5BFFBAAB3AABDBBA3BIIBA11B3JJBBJBC3BBH13F4BBHHBEB3EBBH3BBF3BA5BBDBBA4BIIBA12B3JDBBJBC3BBH15F3BHHBBIIBBH3BF3HHBA4BBDBA5BBIIBA14BBDB9H5B6H5F3BBHBIIBBHBF4HHBBAABBDBBA6BBIIBA14BBDBBI5BH4BBH6B4H3FFB3I3B3FFH4BBABBDBBA7BI3BA15B3I4B3HHBBH9BCKB3HBI9BH4B4DDBBA8BI3BA14BBI4BBJBBHHBH9BCCKKB4I8B5HJBBDBBA9BBI3BA14BI4BJ4BHBH10BKCDKKB5I5B4H5B3A10BJ3BBA14BBIBJ6B3H9BBKKCCKCK3BI6BBFBH4B3A9BBJ3BA16BBJ7BBH9BFFBCCKB6I3BIIB3FFBH4BBA7BBJ3BBA17BBJ5BBHBBFBBH3BF4B7HBBIB8F3H4B3A4BBJ4BA19BJ4BBF15BCBDBBH3BBHBFBKBFFBF7B3AABBJ4BA21BBJBF16BBCBKBH6BFFBCKBFFBF8B4J3BBA23BBFFB8F7BBCBBKBH4BF3HKCBF3BFB6FBBJJB3A25B8F4BF4B3CBBKBH3BFFBHHBCBF4BFB11A29B5F7BFFB3CBBKBHHBFFBH3BKBF6B8A34B4F7B4KCBBCKHBFFBH4BKBBF5B5A39B6F4B3CCBBKKBFFBH5BKB9A46B30A59B12A118"},"small":{"format":"island-beads/1","name":"樱岚弓手","n":27,"pal":["#191332","#f06588","#a63861","#ffa4ba","#ffe2cc","#fdf6ef","#2698a1","#ffd466","#4d2147","#df4c55"],"colorNames":["深墨","樱粉","酒红","浅樱","杏仁","月白","海蓝","蜜金","葡萄","珊瑚"],"map":"A16B3A21B3C3BBA18BBC6BA15B4C3GC4BBA11BBC6BGFBBC3BA9BC3JC3GGF3GC4BA7BFFC6GGIIFFC4BA6BCF3C5BBF3GBBC3BA3BBC4F3CBCCBF4DDBCBBA3BC9FC3B4D3CBBA3BC8F4C3IBIBDCBBAABC5FC3FB3FCCIIBIDCCBAABC5FCF3BGJFCDBBD3CCBABCBC4B3FFGJDFCFJBD3CCBAB3C4BGJF3DDC3BBDDC3BAABBCCBFGJDF5CCBBABC3BBA4B3CFDDFFKKFBCB3C4BBA3BBABCBF4KJFBCBBC4BIIB3FFBCB4F5CBABDCB5AABFBCCBF3BBEEBHHB4AB3A3B4CH5FBEBBHFBAB5A5BIBH4BHHBIBBHB3AABBA4BIJJBH3BCBBIIBHBBA3BBA5BJJBH3FB3IBBFHBBABJBA6B3F4BBHHFBFFB5A8B3FFBCKHFHKB5A14B8A10"}},"star":{"short":"星汐","version":1,"letter":"star","series":"星海","art":{"format":"island-beads/master-grid-81","name":"星汐领航员","n":81,"pal":["#201d33","#302e4b","#46476c","#b59ad4","#fffcef","#ffddc7","#f6aa96","#914d47","#d3b6a7","#f36b57","#ffc04a","#3c7482","#62bfbb","#25475a","#a9d0be"],"map":"A123B9A63B5AB3N9B4A58BDA3BBN12DDB4A55BDAABBC3BC4B3N5BC3BBA13B3A36BDAAB3CCDDC4B4N4BDDC3BBA10BLFFBA35BAB4D4CB4CCDDBBN3BBD4BBA9BL3BA32B3GGB3D3B3C5D5BN6B6A7BBLBA31BBGGB4D4BBCCD11BNBG3JBDDB4A5BLJBA29BBGGB5D4BBCCDBBD7BD6GJJBD3B3A4BLBA29BGGBBAGBBD5BC3BBDDBD5BLBD4GGJBD4B3A3BLBA28BGDBAAGGBD5BC3DBD9BLLBD3BGJJBD4BBAABLJBA27BGDBAAGGBBD5CDCDBD10BLFLBCGBBGJBD5BBABLJBA26BGDBAAGGBBD6CD5BCBD5BLLFLB9D4B4LBA26BGDBAAGGCBD7CDEDEBDCBCD3BL3FL4BGBGGJBD4B5A24BBGGBAAGGCBDED4EED5B3CBDBF5L4BBGBGGJBD4BBGJBA22BBGGDBAAG3CBED3BE3DEDDCBCBBGDDB3L4B4JJBGGJBD3BBGJBA21BG3DDBBG3CBEED3BEED5CBCBGGCD4BBLLBBCB9DCDBJJBA20BG3DDBG3CDB3D4BED5CCBGBGGCCD4BBLBC3B3G3JJBDBGGJBA19BG3DDBG3CDDBDBD4BCD5CBGGBGGC3D4B3CCBCBJJGJ4B7A17BBGGDDBG3CDDBBD5CDCD5CBGBBC6BDB4C3BBGBGJB5GJJBCBA16BGGDBAG3CCD3BCD3CDDCCD3BCBCBG7CBCD4CCB4G3JJB3JGBCBA15BGGDBAG3CCBD3BDCDCCDDCCBDCDBCCBG8CBD5B3G3BN6B3CBA15BGDBAG3C3BDDCBDC4DCCBC3DBCBG6HHGGBCCDDBDBG3BN9BCBBA13BGGBAG4CCBBDDCBC6BBDDCDDCBBGGH6B5CBDDBGGBN5L3N3BCBA13BGDBAGGC3B3DDCBC5BBD5CBBGGHHGHB10DDBGBNFFNNLN3LNNBCDBA12BGDAGGC3BBCD3CBC3BBGCBD4B3G4BBIBFFIB3CB4GBNNFNLNNLNNLNBCDDBBA10BDAG3CCBBCD4CBCCBG3CBDCCDDBBG3BFFIBBIIFBGBBDBGGBN3LN3LN3LBBCCDDBA9BDDGC3BBCD3CDCBCCG4CBCCBBDBCGGBF3LIBLLFIGBBDBGGBN3LMNL3MNLBCBBCDDBA8BBDC3BBCD4C3BCBGGHGBCDCCBDCBG3F3IL3FIGGBBDBGGBN3L9BCCBABDBA9B5C3DDCCBCCBCBGIIHBD3CBDDBG7IIG4B3DBJJBNMMLMML3MMLBCDDBABBA10BBC4DDCCBBCCB3HG3BCCDDCBDDG9HGHGB5JJBM3LM3LM3LBCCDBABBA8BDEBBC4B3D4CBCB7CDDCBBG8HGHGBBDBCBJJBM4LMMLMMLMBCCDDBDBA6BBGGEDDC3B4D4CB4FFIBFBBC4BG6HGHGBBCDBCBJJBM5LM3LMBCCBD4BA5BGGEDC5BBDB3CDDCCBBF3IBILGBBCBG7HGGBBD3B5JBM5L3MMBCCBCDBDBA4BGGEDC5BBCDCBBCDC3BGF3LILLG3BBG9BGGBDCDB3JJBM10BDCBCCBBA4BGEDDB6D3BEBEBDDCCBBGFGIILGGFG14BDDCDB3J3BM8BBDCBDDBBA4BGEB3ABDBBAABDEDEBBD3CBHGGIHG17BDDCDCCB3J3BBM4BBJBDCBDCBBA3BGEBA3BDDBAABGEEDEEBCCDCCBHGHG4HG12BBDCCDCDDB3J3B5JJBBCBCDBDBAABGEEBA3BDCBABGE3DEEBBCDDCBGGHG9I4GB3C4BDCDGHB6J5BBCDBCBBDBABGEDBBA3BDB3GEEDBDEEDBBC4B3G7IIF3KG3B4GGCCBGHHB11CCDBBABDBABEDBA4BDCBBGEEDBBDBEEDB4CCBBG6IFFK3IG7BBCBGHHGGBCDDB4C3DB3ABDBABEDBA4BDBBGE3DBCBBDEEDBEEB3GBG6IK4HG6BCCBBGGHHGBCDDBBC4DBDB3DCBAABEDBA3BDBGE3DBBCBCDE4D3B3CFG6IKKHG6CBBCBGGB4CD3BBD3CB3D4BA4B4AABBGE3DB3CBBE3DEED5BFFG7HG7BBCCB3C3BDCDDBCDDCCB7A12BGE3DBC4BDE6DDEBBFFG14BC3BGBCDBC3DDBCCDC3BA3BBA12BGE3DBBCCBBCBDE3DEDE3BBGFG13IBCCBGBCBC3DDBBCDBBCBBA17BGEBEDBBCABDB3DDEDEDE4DBBFFG9IIBDCBGGBC4DDBAB3ABCBA17BGEBEDB3CABDBAABBDDEEDE3DEBBG9IIBDBBG3BCCDDBBABBAAB3A18BGBBEDDBBAABDBA3B3E4D3EDEBBG6IIHBCBG3BCDDBBAABBAABBA20BBABE3DBAABCDBAABC3B4ED3B4GGI3HHB3G3BCDBBA3BBA25BBAABEEDBDDBBAB3DDBBCDDE3BBDBBCB3IHHB3GGB6A32BAABE3D4BAABBDDAABBD5B3EB3GH3G9BA34BAABEEBABDDBABBDBA4B5AB7GHG10BBA37BEEBABDDBADDA3B8JJBJ3B3G11BA38B3AAB3A5BBF4M3B3J5BBG10BA49BF7M5BBJ6BG9BA48BFBBM4B3FFM3FFJ5BG8B7A41BJJBBM6B3FMMF4J4BGHG5BBJJF3BA39BJBPM8OMBBFFMMF4J3BGHG3HGBJ3F3BBA36BJBBPM9OMB3FMMF5JJBHHGHHJBBJ3F3BJA34BJJBPPM7OMOMMB3FMMF5JBBGHHGJJBBJJF4BA33BJJBPPM7OM3OMBIBBFFMF6BGGHGJ3BJJF5BBA30BJJBBPPM6OM4OMBJIBBFFMF6BG3J4BJF6JBBA27BJ3BP3MO5M5OMMJIIBBFFMF6BM6JBF8BBA25BJ3BP3O7M5OOMJI3BBFFMMF5BBF4MBF10BBA22BJBJJBPPO5MMOM5OOMJI4B3FM3F3BF6BF7M4JBA20BJBFJBPPO4M3OM6OOMJI4BMB3FMMF3BF5BF5M3FFB4A18BJJFJJBPO4M4OM6OOMJI4BMBKB3FMMFBF9MMF3B6A17BFJ4BPPOOPM5OOM5OOMJI4BMMBKHKBBM3BF3BFFMMF3B4OOBBA16BFFJ4BP3M7OOM5OOMB6MMOBKKHKBBMMBFFBFMMFB4O3MOBBJA13BBFFJ5BP3M7OM4OM4BL4BMOOBBKKHHIB3FB3FBBH3BBOMMOMBJA11BBF3J5BP3M9OM3OM3BLLBBLLBM3BBKKI4BBFLLBBH3KBBM5BJA9BBF4J5BP3M11OOMMOMMBLBIILBM5BBK5BFL4BKIIKBBOM4BJA8BF5J4BP4M12OOMO3MBLB3LBM6BBI3BLLBBL3I3KBBOM4BJA7BF5J4BP4M13OOMO3BL5BM9B6K3B7O3M3BJA6BF5J4BP4M15O5B7MMB3M6BH3KKIKBIB4O4MMBJA5BF7JJBP4M4O5M7O5BI4BBMBL3BM4BBHHKKIKKBIIKKBBO4MBJJA3BF8JBP4MMO10M6O3BJI4BOMBL3BMMBBKHHK3IK4IK3BBO4BJ3AAF4B5JBP4O7M3O3M5O3BJI4BBMBL3BBM3HHK3IKKIIK5IBM4OJ4AB4A5BBPPM4O9M7O3BJI3B3MMB3MBM3K4IKKI3K5IBM3OBJ5","colorNames":["墨夜","靛影","星蓝","丁香","月白","蜜桃","珊瑚粉","栗棕","浅杏","夕霞","琥珀金","海松","薄荷","深海","浅湾"]},"small":{"format":"island-beads/1","name":"星汐领航员","n":27,"pal":["#241f3b","#474b76","#9a8ecc","#ffdfc6","#ffad9a","#ef635c","#fffcf0","#ffc03a","#45b4b1","#175870"],"map":"A10B4J3BBA17BABC4J3BBA3IA10BABC6IHHB3ABA9BBC6BCIBHHBCBBA8BCCDCCBCBIIHIIHBCBIA7BCCDDC3BEBCICCHHBBIA6BCDC3BCCBEEBICCBHHBIA5BCCBBCDCCBE3FEBCBBHHBA5CBBCCBCCBE3B5HHJ3BA3CBABCBCBCBEB3HB3HJK3JBAABABCCBEECCBEHBIHEBKJKIKKBA3BCCB5CBEEHIIFBKJIHIJBAABDDBEHBIHEBE3FFBBKJKIKJBABDCBCBEIIHE6CBCBKJKKJBBCCBCDBEFE4B3EBCCB6AABABDC3BE3BHGGEEBFBCBBACA3BDCDBC4EEGGFEFBCBCBABCAABD3CB5E5FDDCB3CBA4BDDBABCCB3E3FBCBCBABA5BDCDAADDB3FFBFEEBCA8BDCBAAB5FFE4BBA9BDBABH3BBFFE4BA11BABHKH4BFE4BBHHBA8BHJKKBCKHHEEFFEH3KBA6BKKJKKBCBKHHE4HHJJHBA5KKJK3BFBKKG3H3G3KKA4BKJJK3BIBKKG4IIG4KK","colorNames":["夜蓝","苍蓝","淡紫","肤色","胭脂","珊瑚","白雪","金黄","青绿","深青"]}}};for(const a of Object.values(originals11).flatMap(x=>[x.art,x.small]).filter(Boolean))a.map=Array.from(a.map.replace(/([A-Z])([0-9]+)/g,(_,ch,n)=>ch.repeat(+n)),c=>c.charCodeAt(0)-66);
+const originals11={"peach":{"short":"仙桃","version":1,"series":"西游","sprite":0,"art":{"format":"island-beads/master-grid-81","name":"瑶池仙桃","n":81,"pal":["#480a29","#f63360","#fd5375","#ff8a9e","#ffbab1","#fff6d5","#ffd83b","#e98b12","#29bd6b","#066241"],"colorNames":["紫墨","桃红","玫红","粉桃","水蜜","奶白","明黄","琥珀","嫩绿","松绿"],"map":"Ay1B5A7cvA69B5sB7A66bC6Dc5A64h3bD6gA63hrD7gA62h5aiD6gA60bsgiD7gA60B7E4D7gA59B7E4D8gA59B5E6D8m57B6E7D9m5c7E9Dom50B7FEoDom48B6kEyDvm4r6kE14Dyd4c5F3E16DygA39B5F3E18D14m37gF3E3G4E13D4EDom34gF3E3G6E13D3E3DogA31gkE3G8E13D3E5D9m30bF3E3G8E13D3E8D8m28bF3E3G8E14D3EoD7m26bkE4G8E14D3E13D6m24bkE4G8E15jE15D5gA22bkE4G8E15jE17D5m21bkE4G8E16DE19D4gA20bkEGiG7E38D4gA18bkEpiG5E40D5m17bkEG3E3G3E42D4gA16bkG3E49D4gA15bF3G3E49D5m15bkG3EpE48D4gA13bF3piG3E47D4gA13bF5EG4E16CE21D14mybF6EG3E16sE19DvCD4mybF6G4E15sE18D13sD3mybF6G3E15C3E17D14C3jmybF7GE16sE17D15C4DgAvaF9E15C3E16D15C5DmyaFvEyC3E16D16C6mvbFyEvC3E15D17C6mvbF14E8C4E15D17C6mvbF17E5C3E15D17C7m8dAaF3EF14E4C3FEvD20C7md5makiF15iC4kE8D21C7mgAc7kiF17C4F3E5D23C7mgA3aHB5E4F16C4F5iD23C8B5Jd3aJHgE3jF15C4F6D23C8B6JdAaqngED3F15C3F6D23C8B6qdAaJ3ngD5F13C3F5D21B15nqdAaJ4Hc6DEFyC4F3D18B17nJ4dAaJ5HlvF7C4F3iD1l5H15J5dAaJ7H7B9F4C4kE3DygH15J8dAaJ9HvB5kC4kiDvgH3J5H5JydAaJvHygC4kiDobHJ9H5JydAaJvH6J6nbC4iDobJvH3J13mAaJyH5J9bC3iB6D3bJvH3J14mAbJ4KJ7H4Johc9jaJ20K3J6d4aJ4KKJ8H3JohbHr6J6KKJ7K7J7d4aJ5KKJ9HqKJ7gnGH6bJ6KKJ5K9J7m4bJ5K3JoKKJ7anG3H6aJ5K3J3K8Jod6aJ6K7J6KKJ6aHG3H7aJ5KKqK6J13m6bJ7KoJK3JB6HpH4xHc5K9J15m7bJ9KoB8H5IB5HB7K5J16m9aJyK6bGrH4IB7H5bK8J7KKJ3dobJ8K8aG4H8aH4aH6aK16J3mvbJ5K9aG4H9BH6aH6aK15qm1c4qKoaHpnxBHrH6aH6B5Kvqm1r5JK8aH5IB5H7BHaH7B7K8qm17B9KB5H4IaH3aH6gH7aH4bK5JgA20ByH5IBH4aH16aH6aK3qgA25bHvaHlIHoxgI5Hc9A27bH15axH8xaI6gnB6A30gH3bH7aIyaIlvA3lynB5I9BoA4gA37B5AAByIroA7d49froA74gAv8"},"small":{"format":"island-beads/1","name":"瑶池仙桃","n":27,"pal":["#480a29","#f63360","#fd5375","#ff8a9e","#ffbab1","#fff6d5","#ffd83b","#e98b12","#29bd6b","#066241"],"colorNames":["紫墨","桃红","玫红","粉桃","水蜜","奶白","明黄","琥珀","嫩绿","松绿"],"map":"A13m2cCjd20eCBjd20aijd17bE3DcA15bE5D4fyaFEpE4D5foaFG3E5DE3jf8wG3E5DE5jf7zEpE13DdrFGE16jf4aFEGE15jdckpEvD5CdcF3E5CE5D6CdcF5isE5D5sdAaF6ECFE3D7sgJBEDF5CkD8Cc4JHbF4CkDr6HJaJ3H3aFCFEDlqnJ4aJ4HJcsajBJ3HJ5aqKJ6aHcJ4K3JcABqK5JBHGnaK3J5fAaqKcGH7BK5Jd3aKcnBHlnaK3d6bHlH4aIHgA9B6Ic7A17my"}},"cloud":{"short":"祥云","version":1,"series":"西游","sprite":1,"art":{"format":"island-beads/master-grid-81","name":"七彩祥云","n":81,"pal":["#570827","#f72244","#b90d2d","#ffd228","#fff9ba","#ef8b0b","#05bc9f","#79fcd9","#005d54","#ffe370"],"colorNames":["绛紫","朱红","枣红","金黄","奶黄","橙金","青绿","薄荷","墨绿","蜜黄"],"map":"Ay6B9A70B5sB6A67h9KgA64hyKKm61h14K3m59h15K3m4l13Ah15K4m40B7KByCroK3sd37gK3CybC4d6B6Ksd34bK4C20dogsd33bK3C1r9Aybsd31aK3C1l14Avbsf30aKKC1c6kK3Ec5A9Bjef29aKKC1c4F3Evm7ajm28aKKC13bF3E14m6t3d27aKKCygkiF6E9m4t4d27aKKsbC7aFyE9GdAbD5d26aKKBosbFvEopB5D5d27BKm7B6kEF6E13pByA26gAvbkiF5E14pgKc5A26d14aFE3F3E19BK7gA25d13akE3kE9G6E6K3E3K3m24f8B8kEFEoG9E14Km30BoFiF3E7G9B5EvGd29gF3K4E3F3E6G7BoE9pd26gkE18G6gF3E3bE9GgA23bkE20G5bF4E6w8GB6A21bFE21G4aGEF3E8w7Gaim19bFE6pipEoG3aGikE9w7pBE3m16gFiG14E7G3aGE8BE4w6GcE4dyB8FG18E5GcGE9BE4w6pw5dogFiaGvB6G3E3G3aGE9aibE5GcE6d9bFE6G8BvpEG4aGE9B6E4GrE7d7aFiF4iGE3G3aF9bG5apE9gE4GrE8d6aFiF5E7bFyaGrG3E15G6E9d6aiF5E8aF3E8F3aG4apE14GyE5d4aFEF4E9akEykaG3aG4EvG14E4d4aiF3EoBkE15FaG3aG6E5GoB7G3m4w1rkE16B9G16B5Ec4pd3aKE1rFE4bEvaK5bGvgEogA4aKEopEcFE6w8GEaK6B8G3bE6C5E4d4bE7G4E4w7BE8pEBK8BoE4C13Ed4aGE5G5E4w6w8pEBE5KlG3bE4C15Dd4apE3G6E5bigE7GcE8KKaGw3C18jf4bG3EG6E6B7E7GlE9KgiC20jd4bG7w18G6EvaiC22jd5bG7BGE13G9EvwC25Dd6B5G3apEyG8EobC27Df8BopEoG7E6G5h1r7C7DfvgjaG4E4G6E9G5hvB7Ec5C4DfobD5aG14E7G4hvgE9GthCDf8bCD7bG8BG13h9gG3E9GajhCf7bsu6ByGvbC8bG8E5pbD4ef7hlDc4ABoG9h7bG18bD4m6h5tmvbG6h7bGc8G8gD4m6e7gA1c9C6bG3bI5bG5mu5m5h8m1l6C6bG4aI9apgAt5d6hoB5Ar8KC7B8IyB5A3t4d7aKCvB13KKC7BoI5H4I4d4t4m7aKC21K3C7gAAB5I5H7I3dAt4m8wKKC16K3C8gA7aI4HJ3H4I3dt3mvaK3CyK3C9gA9aI7qH4xgD3m13aK7CK6CogAAB6A3aI8JH4xbDgA15bK9CygAAgxgAaI7J3H4IB6A19gC1r5A3aI8daI6J3H3xd2r5C9B5A5aIodB7J3H3xd27B14A7aI5HI6fAB6qH4xd27axB8A7bI4H5I4drqH4xd29axHryI4aH4I3d4aJH4I3d30aI4HyaI5aH3I3dAbJHInI3d32aI5HvBI5aH3Ic6H3IHI3d34aI7H8aIlH4Ic4H4I4m36bI9Hr5H5xaH5I4gA39aI4H8J5H5I3aIr6A42bI5H14IcvA47bI7H7I5d59gI1c4A6c8IB7A68BvAy2"},"small":{"format":"island-beads/1","name":"七彩祥云","n":27,"pal":["#570827","#f72244","#b90d2d","#ffd228","#fff9ba","#ef8b0b","#05bc9f","#79fcd9","#005d54","#ffe370"],"colorNames":["绛紫","朱红","枣红","金黄","奶黄","橙金","青绿","薄荷","墨绿","蜜黄"],"map":"A1l5A21e5f1r6sbKdvh6d3moBKC4w3dAm8BKhCz3E3bjf8dAaF3E4GgAyaFE4G3E4Kf9w3FiG3bE3Gf7w7GBEFiBiGd4bG6iGBEliGifABkiGzcG3EcipifBEFEcFElGBGE4G5fBErE6BKBGlE4fBipEBiBiGiKbEC6fBG3E6pE4e8fAbGE3G3iGe5hcAABjaG7ecGEcDCfeCDfbpec4Gcjfec6sgIc4DfAeofABxnItf3aKKCl7xJnm6B6AABI3bJHIf9BIH3axHIfBnfvBxH3aHIaHd13bIH3IgA18B5A13"}},"staff":{"short":"金箍棒","version":1,"series":"西游","sprite":2,"art":{"format":"island-beads/master-grid-81","name":"如意金箍棒","n":81,"pal":["#4b0625","#f9243b","#b7072a","#ffd918","#e88904","#fff3c3","#044f55","#00a681","#3ce0ac","#a0ffcd"],"colorNames":["深绛","朱红","胭脂","明黄","琥珀","月白","墨绿","青绿","碧绿","浅玉"],"map":"A14r5A7l9A71wG3igA32ByA24aipE5m28B7Ec7A22BigE5m26bE6C7gA19tE3GEw3Fm23bE5C13m17w3G3iBikd22bE4C13D4d15w3G3ElF4d20w5CyD7myw4pE4kz3d19w5C13D8m9gE9FlFcA19w4C13Dvd7aGEB7E3FlFcA18B8CvD13d5wcpE3aikEcif18gAAbCoD3C8D3dliFEpE5aF3EcFd18d6eojbC9B7EFBEckiFz3E3DEd26h9dc5C7B5FBiBGE4Fz3E3m27h8d7B5C5wgFBEr5im28h7d8HtbsBE3pibikzc4A30e8drH4t4w3GEl7kEm19B8A3h6m4bJrDlF5E5aFcF4f18B15Cl5A4HBJ7uc7FElF7d17bEoB8Ed4nJ9Bje5aFElEFikd15biCoE7CddAnJ4xJ4hCiC3aF4gkd16wC19B8nJ3I4J3hE3C3DaF3EBkm16wC19aG8H3I7hE3C4jz3Ezd17wC18bGvnI5hCiC5jakEm18BEC18aG14nI3hCiC5D3akbHA17wC16bG16nIhCE3C4D3CBkEaqf16hoB8G19HhCE3C4D3CaFbJ3d14h7BvG20HeCE3C5jCB5J6d13h5m7HBG21eCE3C5jCaJod13h3td7nGoI3G7hCiC5jCaJvd1cC3hCf5H5G8I7G4hCiC5D3aJ8H6A1cshCd3H4G9xG6xphCiC5D3aJ6H5pH5AoehcA3nGyIG8nhCiC5D3aJ6nG9H3A9ee4fAnG13IG9h9D3CBJ6nGynA8bC4anG14IG3IG4h9D3CBJ6nG14nA7h6BHG15I5G4e9D3CBJ6nG16nA7e6nG9qG5I3G4e9D3CBxJ5HG17nA7h5HG8J4Gve9D3CaIH7G18HA8h4HG7J5Goh8D3CaIH3pH3G18HA9h3HG6J7G8h9D3anG15I5G6HAogHG6J9G5h9D3anG14I4GI4G4HA1cnG5J13h9D3aIHG15xG5I3G4nAynG7JGxJ6h9D3axG3J5G7xG7xqG3nAynG7HI6Jh3EC5D3CBI3GJ8G6xG8IJ3pnAyH4G3nI8e3iC4D3CBI3JoG6xG8xqG3nA8HvJI7e3iC4D3CaxJvG7I4G5xJ3pnA6H4K7J9hCiC4Dl9J8G15xJ3pnA5H3K4J13hCiC4D4h4igJ7G14IJ4pnA4nK4J14hCE3C3D4h8ibJ6GyxJ4pnA4nK3J1c5CiC3D4hviaJ7GoHIJ4pnA3nKKJ7H6JwpbC3D4h13E3aJ7G7nJ4G3nA3HK3J5H8aipihD5e15ibJ5G6H3J5pnA3nKKJ4H3A6w3GE4tl7CviaJ3G6H4J5pH3A3nKJ4H3A6B7E5ajgAB7C7iDBH3pH6J6GKH3A4nKJ4nA5bE4GEwlDd7u3h6EDaH8J7KGH3A5nKJ4HA4gE4wciFm8u5e5EDaH7J6KH5A7HKJ3nA3waiBE3aiBkEf9u6e4EDBH4AAHyA9nJ4HAAaiw7BizcA8t7e3EanA8H4A14nJ3nAaiFBEliFBkBkf8u8eCEm8B9AynJ3naiFaiBE3FBkzd7u9hm7B5Ec5AvHc5E4gE3FBkzd6t9B5A6bEomybipw7kBkm6aFD9m7w3C5E6dow3G4Ew3Fc5A3H5aFD9d7wCoE5d8w4G4E3aFBikdAH3GlEFD9f6bC13E4d8aF6E6bEF4fnG6BECFD8d4h16Em8aFG4akE5aFrnG7BECkD8B6C17dowGE5aFErF4aHG6qhCku7gC18fvaiF5izE3FzlnG5J3h3kbjgC19dvwF8EzEFcFbJHG4JIJ3h4Fc4C21fywF9Ez4bKqHG4I3JcC32fyaFoiz3aKKqHG5xJ4h1r7C8f13aFoEz3aKKJ3HG4xJ4Hhym5bC5d13bFozcK4J4nIJ5ngC8m9h4d14bF9BkaH5JvnAcoAyhCd16bF6izdAnAnJ8H3A6B6A15gA19bEr5A6H4qH5A28gA20BoAoH6A32f25gA145"},"small":{"format":"island-beads/1","name":"如意金箍棒","n":27,"pal":["#4b0625","#f9243b","#b7072a","#ffd918","#e88904","#fff3c3","#044f55","#00a681","#3ce0ac","#a0ffcd"],"colorNames":["深绛","朱红","胭脂","明黄","琥珀","月白","墨绿","青绿","碧绿","浅玉"],"map":"A21moB6A7BGif8BEC5f6BGiFf6BEC4DcA3w3kf6bC3hCbE4Fif8eCfAhCBGBiBEfr5sfBqDaFEBkf5e6aHJ4CECkm4e6BG4xBEszf5e3bG7BEsDaJf4edABG6e3DBJ3HA4efHG7e3DBqHG3HAAeCHG5IpC3DBqG6AcCG3JG4C3DBH3G6HAcpJ5C3DBG8IGHA4nGI3CECjIJ3G6JGHAHKKJlECjsaqG5JGnKqnJhCDC5EJ3pHJGnqHAw3DbC3EBHGnqHAHJHABE4FfABjsBH6A3HJBEBikfABjmAgAlEGiFanucAAh3EfAzGE3kHpeD3h5fcFcFapqsh7fcFrKJGIJhc4sflkEanJ3HAm4d6m4nA15"}},"monkey":{"short":"悟空","version":1,"series":"西游","sprite":3,"art":{"format":"island-beads/master-grid-81","name":"齐天小圣","n":81,"pal":["#490825","#a03c1c","#df5826","#ffc5a4","#ff836a","#fffcf0","#fc1b36","#ffc222","#158779","#b80a28"],"colorNames":["深栗","赭石","朱棕","杏仁","珊瑚","月白","朱红","金黄","青玉","枣红"],"map":"Avr6A74bjd73t3m8d62t3sd7B6A58tsDsgA6hgA55tC7B5A5e3m48mAbDCoB6Ah4d46gAAtC1l6C5d43bDdAh18bC6B6A38ajdbC19e7bCm36ajCB5C29hCm34t3sgC29bC3d32ajCjCcC16B5C8gC3m31ajsDC7gC6gExbC6bC5d31u3C8B8C4wI6h6h6d29t3C7apI5haiI7h5e7d29ajC7aG3I6biI9e13d24d3ajC6aG3I8aiIsI6hyd2c4AAtC7apICeCIlIExBI7h1c4A19tB6DC7BI4CIcIcIlI6DB5CoB5A18ajB5DCerI4CIcI8BI5jBxEgC7hd18t8Ch4aI7BI3DI4aI3DbI3ixh8d18t8CB8I6BI4DBIr5I5iI4h6d18ajCD5Cc4GbIgI3DtI13E3I5h5d17bjC9aGEIc4I5DbDI6DoI5h4d17gDC7w3Ivjht6BoD3I3h3d16hajC5axGiI8jbCl8E4C3bjIcsm16hcC4wI4iD8gCvBE6C4bjIB8A14tC6wI5Dc8C13w8C4ajB9A13ajCrEI4jB6C18BEoC4gE6myhDClEI3jbCDEcC16wrE4C4bE9dvhc4I3jh3E5e14w5w4C4wvdobC3aI3Dh3E8hyBEr5E3C4E5bE4dogsaxDh4E9bC5ecEr7iCliaFcE4d7gClxDh4E3w8bCcECBE4bG3bEC3wz7E3d6h4gIDh4E5gE6gCBE6B6paiC3aF8E3d5hCgiB5C4Er6Er6E4apbG3wC3aF8E4f5eCw8bC4Ec8E7bE4apgpwCcF9E4f4hwoe5igpB5EvB9GcEC3aFaF5E4f4ewve4E3aGc4pwoB8G3isB6F5E3d4bEl6iC5ibpB5pBEvB5sBpBiC7z4E4d4bEcF6h5iaGc9EvhlpiC7aF4E4d4w4F8e5iaGc9E6CBE3C7pE4Cl5E6f5wcF8e5iaGc9E4hE6CcGE6C8BE5d5w3F6Bkh5iBG3h6E7CEvF6EC6w4m5w3F6B5C5EcGcC6EyBE5F7EC6BE4m6w4F5eoE3G4C5EogE5F7EC5w3m7w4F5eoE5G3EoaKFgE5F6iCc8Aow4F5eviF4E6bKF6w6F4CECr5Ayw5F5bC7iF6E6Kz8BEoC7gA14w8h9EF8ErF9BEoC7gA14bE6eoiF8E6F9EoeCe3df16bE6bC9F7E7z7BE9eChm19B6E4gC7ikCFE9zrE8bCB6A19B13C8B6EyBkBE7BoA21aHr6Cr14E16B7Hc5A17aH8BvHygE9B7KHr6A16aH9B6H19BvDB5H6aH3d15aHvbHr5H1c6Dc4H7BH4d15aHyaKc4xgHvbD5bHKKH9m15aH4K3Hr6I7gH5K4najgK3H9B5A14anK8H3bJrI5bH5K5HB8KH8aJ4myaHKcoJ9BI3tBH6K4HaH4aH5gJ6mvaHKcxB5J13IcjBH8bH6B7J9BIdoaK3axbIBJ7aJlxBxbH7BH7gxBqbJlxfvaKKBI7J6wcqBxBxB7HaH8gxBJBEIEBJ3I3dvgI7J6BI5aIcxaJB7H8BnaxJBI4qBxd1c4I7JlIcI6axaJ3anBnKHrH4aIaI3JBI3d15aIDaI4JcIcI6BIcJcH4aHBH4bHlI5aI3d17B6IlqBxBI4aIlqBH5gH3bKBHlI8d18B6Ir6I3aI4aJBHrKKB6HBKKBH3aI6d21B5IybxbJaH4KlnaH3K3H4aI3m2c6I9B7JcH5K4nbH4KKHl7A2r6I7aJ8aH5KH5bHvgA28B9IbJ9BHybHvd32BoJ9aHvgH6B6A3r9J8aH9B7Hc4A46B24Ac6A51B14Avmo6"},"small":{"format":"island-beads/1","name":"齐天小圣","n":27,"pal":["#490825","#a03c1c","#df5826","#ffc5a4","#ff836a","#fffcf0","#fc1b36","#ffc222","#158779","#b80a28"],"colorNames":["深栗","赭石","朱棕","杏仁","珊瑚","月白","朱红","金黄","青玉","枣红"],"map":"Avd2lDCfAd16fe4bCf1lDh9mve8ecsf9usBGIwxe4f7bC3GI7e4d6BjsBI7BIcsf6ecIrxD4xCf5e3xEjeliCum4eCxwC6E4CBEcAcCBIeEcC3ibCiFEfAwhEbiwBGhCF3EbE4CEaGBE4GwsBkEaikeEBGbE3GsiCwfBEkhCBGsE7ksifABEkC3EkibE3Fsmcie3F3izBE4sdl5sw4FEc4A6BH3aH6B6HcArH4axBnKHuBKH3dlKbJ4IBHcnbJcA3axqBIBxbH3bIJIf5aIJI5JnbKHBxf7aIc4HKKBH4d9gJ3H4aHm1l7Ad8"}},"luna":{"short":"月汐","version":1,"series":"星海","sprite":4,"art":{"format":"island-beads/master-grid-81","name":"月汐魔女","n":81,"pal":["#151337","#392071","#5935a2","#844ac3","#c68ef9","#ffdcce","#de8782","#fffcf5","#1ccedf","#ffd362"],"colorNames":["藏青","深紫","葡萄","紫罗兰","香芋","桃肤","玫瑰","雪白","湖蓝","星金"],"map":"Ao1BoA70gEBoA65wvB7A60tEDoEl5A57wD16Ec5A53wDcD16E3m51wDlD19im49t4t8B6D7im46trD7bG4Kt7EB6A41t5t5bG3Kc4D6bqm39t6t4aG3K3t8bJ6d38t5bD3aG3KcD9aJ9f37t6tlG4KKu9aJod1c7A15t6bDcG4KKt8aJym8ByA13t5gDcG3KcD8aJ15d4gDBvAvtl6jaG3KcD8BJ4C4J9B6jgE7m9tl7jBG4KcD7BJ4C3J7B8jbEvd9ajB9jBG3Kl9J3sJr8D4bE14d7ajBvDBG3K4aJrJ3sJc5D6ibE16d7tByDBKKGKrJ4CBqCBqgD7E3w18d6B18KKpKrJ3Cc6D9ibE19d6B19KKGK6aJgKt9Ec5E18dr9Ar6KvbKKt9ibsgE16dr7A8B5K16u9ibC6w15dl6A7B9K1lD8E3bsBjC3bE13d5m6gJ7aKyt7Ec4CcD3sDwyf13bJoCbK8t8iB6ClDsjCwodyaJ9CcqBoD7E3hcHecjFE3Dw9dyaJ8CcJc7D9E3h3DBnusBjErE8d1lJ7CcJlD14ibsDiBpHeDu3EFiw7d14aJ5C3J6uyE3bCuEcGlDCu3FCDEBE7f16aJ4sJ6uyE3hcE4gGhu3EBjBE6d17BJyuoEc5CD3iDEBG4hDrDBE5m16bJouoE3bsD5ijG6eD5eBE5d1r6J8t8Ec6D6FD3G6bD4bE4d14giDaJ7u7E4hCBHuoG7t4bE3m13bE3D3aJ5t5E4bCgGu8BpgGt4bE3d13w3D6aJ3t4E4bsuBGcCD7BGB8D4w3d13w3D9gD3FEc4sDcGlD7BGbGgD3tid13w6D8wFE4bCeCDcG6julGeDBGbD3aid13w15kEc5surG3nGuucGexBIbjB6A13aiB21CajulGgG3tcGexDIGtB6A1c24CcDcDl8pBjBG3sqxgDm14gEyB7sDtcDc4sBIBpBjBG3DCqxgjd5f8w1l7jCuljgCxDGIpuBG4J4IGhu3d4d7woBEc6DcDr6sxDBIpaG6J3phDuc7A7woaiB5DcFD6gGC4JDxGoJG4bD9d7wouB6jwD6B5IC4qBIG15bju6f9w9BjB7FiDr6IBqCJ3IG15bDcD3dvw8t5E4FD5tBpBpJrG16gDc4A13bE7u7iD4tlpBIBJ4G8HG8gD3Fd15bE7u5iD3anD4aG5aG4HG3HBG7B6jim15gE4gDc5HcD4aGvH4G7B7jE3m16B7CBoHcD6bG18B8jEcDd17gD7B6nu7aG17B9EFEDiud15bD8B8nu4EaG16BvE3jEBjd13aiD4ajBviDigG1cyiD4ajfytED3bjB13E3DEbHB23FiD4ajdot4gDc13E3jbH6ByDgiD6bjf9tc6jBvDcijgH6gDEB6Dvgjf9uc4Auc8D5tl6Hl5FB7Dogjf8ajgAAuc4iD7tlF4bngkCBoDr5jf8ajgAABjCw3DljbD3aF6anbFaFc5Dr7jf8tgAcDtiDr7DcC4F4bGBkzroA3bDd8tgA3ajCED5bD7bD4CF3aGKaF6BoAc5AougAAajBED6gD4aF6e3bGKljFc7Cfc4AvB9su7BoFoBKG4KcF6B7DfgA1c8Ct6B5F16aK6eF8B5DB5A1r6DbD6gF14C4aKrkCDF6gjd18gjbD6bF14sDFcK6BKkCDKF4Kajf21hgD6aF14sF4KBKKbKaKF3GKF3Kajf21hgD6BK4F7KF8KaKakgKKkKkKKhd22B6D6BK6F5K3F4KKgsBkCEaKKF3KKB5A2r5Dr5K4F9KKbKCcGFsFaKr5A27B5Dl7K3F6KKbCKKClFeFgKKgA32gD3bFgK8h3KKClKFzB8A36B7FB6K5bC4Ke5GFB7A4c18CcKeB9A5c22A1o"},"small":{"format":"island-beads/1","name":"月汐魔女","n":27,"pal":["#151337","#392071","#5935a2","#844ac3","#c68ef9","#ffdcce","#de8782","#fffcf5","#1ccedf","#ffd362"],"colorNames":["藏青","深紫","葡萄","紫罗兰","香芋","桃肤","玫瑰","雪白","湖蓝","星金"],"map":"A6B5A21u5m17u9d1rDBjpu3myBjuGKu3J4fc4AcjbGKD3qCJc4EcAAB6GKBJBqajEBE5fB7K3bD3Ew6fdAbK5D3EecE4f3aqCJbD3EChDE4frJCqD4EaiGBjBifrJcD3EeDEDpjBif3tBqjEbDc4DBEfcijBihDpjIBJud3bEgCBjbpIqmlE5tcIBJGrjdABE3bEjaIqG5ajf3aiDlDBG5Hptf6ajaHjBpnpbidcjugEaGc5EDd3bDbD4aHgD4dAufajtBkbkB6Ac4jgFcGKzB5A5bjz5CBKKz3d7ajBKkKkaFaFKd8B6KFKBKsFm1cvA8"}},"jet":{"short":"疾风","version":1,"series":"星海","sprite":5,"art":{"format":"island-beads/master-grid-81","name":"疾风飞行员","n":81,"pal":["#16142f","#fe7228","#ba381a","#ffcc58","#1db6ce","#fcf8ed","#ffd6bb","#ef4853","#8f1329","#3f3f78"],"colorNames":["墨蓝","橘橙","栗棕","明黄","湖蓝","云白","蜜杏","朱红","绛红","宝蓝"],"map":"Av2B5A7c4sB6A70bC6gA5f64bC7m3m64h8dAgA45d17h8dAeCd42gA9BoC8de3d41hmr5C5bC8bC4f41el8Cve7Jh4d39aJC30Jh5f39aJC17qCvJe6d38BqCvE6C3qC8JC7d38BqC9E5C1rvA38BJ3C6E6C1rE9gA36BJ4C3E6C13JsBiaF4aigA8f25tJ3CoB7C4JbiF9BiBvA18d5tJ4C7w7B8iF8AFBieCgsf18gA3tJC8aiaFciBKriF7A3kie7f18eCB5CoBiz7BiBKliF8A3FBEe6Df18e16Biz9iBKriFyBEe4Dd18h1lEzviBKrE3FvBEe3DJf20e1ciFA3F8iBKc4EcFoEeD3d20hyBEzA3F7BiB7JBElF7BEu4f21hvBikAAF8iBKB6JcEr5iajd22aJC7qBEzvEcKerJlE9B6A23h7JcEz9BEcKh6aJ4bE4bKm22h7DJciF7BElqe8bJ9KBKKud21e7JjbizlElJ3h8B6J6aKKBjd19e7DqBiwcE5aJ3bC9HEBvKKuc6A13h6DcE3bE6aJ3bEe8BHie4hB5D6m9fAh5JjJBEaiB7J5wne5EsBH4e8bD7fogC4DJ3DBEBKKBEaJK5qbH5C4isBH4h8t6fvhoBEBK4EgJKB5JBH5eCiCcnBJh9u4d1cDC9BiKlEB8nBJcneiC4nBJHcC9B5A14ajC8BEBKcEe6BHlqBHeEClHqH4eod17tJjC4wBKKBEhrH7BJh6aJH6e4JC4f19t3qCgEwh6BHB5H3hrHBH7e4h4f19bJDsgE3h4JsB9nerHoe3bCcA21bsB5Eh5JCB5K3bHelH6gHec5Cf22ec7JC5JCaGBKKpKGBHe4Hr8sBJded20hc6CJC5gGBKKpFpHecH4gHbHsBqfAm19hl5se6apBK4FBGHeCBHrH7eaqfcA17bC5qgse6apBKFKKkGHeBH14bJcA22tCJ5bC4e6HBGz6GHaH15gJd23aJ7e4Je6JHpzlGH18gJf25gqbC4qe6npF4H20and27B6C4jbC5JH27anf6BoA15h3D3anehCJH1c6H7aHd4gI6gAytCjBjBnICBqbH9aJ7BH7gA3bIydvB6DcnCibHvBI7JH8mAbI13d1cAcDcnE3DHBHveI6EH7d3aI15f17ajbnECEH1cCI6BH7dAaI15d17B5DaH7BHoCI6BH6dAaI15d18dABjaHl9H4JI5CH5mAaI16f2cDBvElH5JI3CH5mAaI17f22gAc4E6aH1c4AAaI18d22f3bE4aKBEgH9B9I5J4Ivf24bEcK5iB9ngJ4IbIJ8Iof24aiK8iBI7B6J6xaJ7Ivd21B5K9iBIvB8IcJ5I14f20B6K9iBJI13aI6BJ4I6B6IcA21B6K8iaJ3I18BJ3I4gJ7If22B9K4iBIBJ5I14aqxBvJ4f20bK4bEaKKiBI4J4IyB7J3d4gqf19aK7bEbiBI19JgJ8f6gA18aK9bEBKKbI17qB5J8f7f18aKvbEBK3bIyJ4IBEgJ7d24aKyaiKaKKbI8J6xwgJ7d2cK7BKriKBE3KBHaI1rKBEgJ6d22aK5gKciBKBE3bHbIywKBEbJ6f23aKc6KliBKEcKBHB5IowwgJ3d2roK4aiBKaKKBGHaHbI7BKKaigqd27BoKKgiBK4aHaHc4I3aKcEB8A30B8KKB5iKrGapHl5K4iB6A3l6KB7iKlGHG4H4GbKcEB5A39ByiKcHG7nGbKc5A4loEBKKaGoB8A51B26A6l7Afv6"},"small":{"format":"island-beads/1","name":"疾风飞行员","n":27,"pal":["#16142f","#fe7228","#ba381a","#ffcc58","#1db6ce","#fcf8ed","#ffd6bb","#ef4853","#8f1329","#3f3f78"],"colorNames":["墨蓝","橘橙","栗棕","明黄","湖蓝","云白","蜜杏","朱红","绛红","宝蓝"],"map":"Aom24eCdf15f3bCcCf1cCbC6Jsfye3iC5EmyBJC4iCaFc5A6h4EF3EKKF3AeCf6e4EF4EaiFcDf6e3JF4EKeqE3d7eCDBEkEJe3aqKd4hCDbEqBHC3HeCBjfcC4KKbHJHC3nC3drDCBEeCgsH4Cef6eh3GBKGsHbCm5eCe4GzGCH5d8BJeJsGkH7dcA5tBHJH4JaJnfbId5aH7xJHfBI4f7gEBnxHbI5f8BEKKbHBqBIqIcA7aKcIlxqI4f7gKBIJI5aJgA6BKcKBI5JaJcA7BK4EKEaIlEBqf7gKBEKKBHBIBKgAoB5KKpHGgA16B8A9"}},"kit":{"short":"绯羽","version":1,"series":"星海","sprite":6,"art":{"format":"island-beads/master-grid-81","name":"绯羽猫骑士","n":81,"pal":["#131637","#314a89","#a6bad8","#e3ecf7","#fff0dc","#573038","#fa5257","#9f152b","#fec34c"],"colorNames":["墨蓝","钴蓝","银蓝","雾蓝","奶油","栗色","朱红","枣红","金黄"],"map":"Ay6B5AB9A64bngH7gA59aH4aH13m56aH4aH17d53aHlH20d49gH21bH3d47gH2cI3nf46aHBH2lI4nf4rnBH2lI5Hf44anBH24aI5f4lHcH15aH7gIcA4lH21gnd3aIf4lH22B6A5m43aH7GH15fAf7d27m13aH7GH8B8A38B7AoBHBH5GH6B7AcA6B5A27z5m8BH7GH4I7f8B9A25aF7m6aH5GbI7d7gF6f2rF3GF6mrH3biDaI4d6bF9f2rkJHz7mc5E4jaIm5bF8Jkd23akH3GF8dAbjEB9A5bF9nJFd23akHlF8gjbF3EDigAbF9BqnFd23akHrF8B5iD4ED4igF9BnJ3Fd2ckqHrF7w4D5Eju4EaF8BH3J3kf2ckqH3pHzrE4bD4EjbD5aFrnJH3Jkf2ckqHJHGkGBkwDE3bD7gD5aFlG3H4Fd22akJ4HGF4wD3E3bD8bjtckz3H5Fd22akqHJpF3ajbDEgD8bD3t3aF3GHJH3Fd22akqGF5t3tc4D8bD3bDlF4GHJkd22akqGFlD4bDc4D8gjbDrF4GHkd22akJHJGku5bDc4D8gjbDcjBkGqkf23akJnkBju3bD3bD15bD3ajzGHJkf23akJHGFBjt3bD2cD3ajBkqFd2lF3nu3tcD6E3CiD5EDCD9bjBHJkd2lF3nBjbD6iC3bC3E3sB5CD6t3akf2rkbD3bD4EsgGD3h3t4gCDlDcJm25bqucD5CbF4GD5bD4FDF4bD6J3d25aJ4D6EbFyD6FobD4J3d2rJ5D5bFl5F7jF8gktcJcA24aJ5D3bFl8F1r7ktBJGIf24axqubF5tbiz14aiB5khBqf24aJ4CbF5tgiaF13aibDBkhBqf2rJc5FrjB8F1c7Dakhm25bsDaF5akB8F1c7kBkajd2rDsjaF5akB8F7zr5pkz3td24t4bFrFcpbpF6bF5pBG3F6ajd22wD4bF9BG6z14G6F6bjd20wD4gGF9G6FcF4aFckG4F8ajEd18wD4EbFyG4Fl5pbF15bDid16wD5aF2cH4GcF8H5F4gEf16BEc5F13HFoBH6GF9H6F4hCf16e6bF7H7F9BH6z18bCd16hr6F4H3F1cH6z9nF6bsf18h5gFonFoBHrF9H4F4bCf20h5aF9H4FoBHlFyH3F3hf22h4aF8H3F1cH3F19m24bsaF8nF3l5A27B9F39B5A30B8F32bkgA3l20F1l5HB5A35t6gH8B5F8bH6td3ljeCu3EaHvbDB6H8td33h8BjaHyakJcH8BjCm30bCojaIHoz3JlH6BjC4d28h1cDEBI6HlqkJlH3Gte5m25h1rDaIBGI4aJ9B6De8d23bqhyjaH3IGnaJ5IqBH4h9d22aJ8e9uBH9BqGHIGqBGH4h6Bqd21BJverJcH9aJ6BGxH4hcJ5f20aJB5J6e3JrH8gJ4anxHlJBJ5m21B5CgJrJ5aH6bDCB6H9BJ5gA2c4C4aJ8gH5bjCc5H8aJc4A25bC6aJ5bCBH3bDiel5H7aJgA29h6aJc4DBnbjiC6B6Hr6A31bC5aJgjgD3ie6ueCB5HgA36bCc6D9Ee7DEer5A41B8D9iC8DEC4gA47B8D6Ee7B8A56B19Av2"},"small":{"format":"island-beads/1","name":"绯羽猫骑士","n":27,"pal":["#131637","#314a89","#a6bad8","#e3ecf7","#fff0dc","#573038","#fa5257","#9f152b","#fec34c"],"colorNames":["墨蓝","钴蓝","银蓝","雾蓝","奶油","栗色","朱红","枣红","金黄"],"map":"A1l7A19BH7d15aH8If1rH9BIf1lH7df9mABH5IdAd8z3dBHEBIfbkf7zHF3wjbF3qf7BJnkiBjBjkBnf7BqFBjajuuznf7BJFuutlDakf7zt13d8BJDcF3D3kBjJf8BJDzbF5bFDf8BJBkBEz5EaFd8uBkBGzrGzd7Bjz3GFcF3GF3d5eCzH3F3bF3nFd6ez7BHz4HFd7bF7HF6douaH3Flnfve3DBHcFJned8e5DBnJcHecA6bqCqHcqHcqf7hBqBneCanmogD3EC4m1r9A9"}},"sakura":{"short":"樱岚","version":1,"series":"星海","sprite":7,"art":{"format":"island-beads/master-grid-81","name":"樱岚弓手","n":81,"pal":["#191332","#f06588","#a63861","#ffa4ba","#ffe2cc","#fdf6ef","#2698a1","#ffd466","#4d2147","#df4c55"],"colorNames":["深墨","樱粉","酒红","浅樱","杏仁","月白","海蓝","蜜金","葡萄","珊瑚"],"map":"A130B6A72B6CB5A68aiC8d65hyDm59B5CoJD3qd57B5C9J3sqjd55hbC8qC6Fm55eCh9JC8id53hcsJC4hoEFm4l9CcsJsbGh8E4d39B5Cr6CJsJBkGkhyd36bCvJCc4JBGFG4e3J4C6m32bCl5CogG5FaJbCod30wCcC7eoaFG3kGaFph9d28wseoe8gpFlFG4eod26Bise7Bqe7aGcF3IpkGFGkeod24eE3FEC6BqC4J3CBGFG4kGIkGIGkpevf23hEJF3CrJC8qaG5FGFIDFxpFGhvd21hCJF4ClJCoJzG4FI6KGFGke8JC4d19h3F6C3JCyBpkG3kI3F3Gh9qC4f19eCeF7CoerpFGFGkIKKxpB5C7qC3d17heF9C9e6B5FGxFpIGkB6CrqCcAof6bsksF6C8e7jaFpCFGF3GcjbClJ3sd9d4bC8kJF5C5h7JBpF4GFGFGFpu3hlqsd9B7CokJF5EFCECh8BGF4GaGF4Gu5e3aqsf9e20kEkECECie7zGF4bFGFt7eCbJsf9e17JsEFEFClFcC6BpFGFaIB5D8JedeCd9e16JC3FECr6C6aFGaxbIt6sJsfhd9gCyJe9aF4h7aqBxaI3t5sJCfajfobCyJeoF6e9qBI3aIlD4sqftdoe13Jeoz8eJC7BIcJBIlD3C3Jbjd8h5JC7bC6JC3FoBqC7BIcDBIljC4bqf8h6JC5eBEe6Jszr5kqC6BIcjBIcD3C4td8e1rEFC5e3Fl8FeCqCcIlqBIu4CrDf8BEC6JC7BEkC4hCzcyC3JcI4aJt5C5d8wC6JC7z3CcFeCFl5pgC4JDcxtqD6C6f7wC4eCJC6z4eBkez3aFbpB5CcDc4D9C7d6zEC3hCJC6zbJz3CzlpgJBGbC3bJ3t9C8f6eEsh3JCr7F3aF6pqaqaFeckBqt9C8d4h3bC3JecEB7kz7pqaqBkClDkBJt8JC9f4hCgC4ec4FbpFopD5GFe5iFBJbD5JDCof4hCfh4JC3bFGbpFopD4Jke5iFBJfu5JDC6ecA4hdh4Je3apBJaqFvGjF4C6eFmt4qC6ecA5edh5hCbGBqBjF17e6zmAt4JC7ecA5edh5JhbGFJD4F17CcCcFmAt4C7hCd6mAhr5kpD4F16sh4gA3tcC7bCf7m3h5aqBkpjF9qF5bFe4m4te9gAof4h5eCJzvJC4F9C5f5aJe9B5A16B6C3JBJF8qC5F8e5f4gCoff15d5h3aF9qC5F7hl7CydB7A9m4e4bF9JC5F6bC4fh14gI6f8aFdAh4bFvC3F6gC4fAgCBqC7fBI6f6B5kfAe4daF18B5C3d3bjJC6daxBxd6aFakbC5fc4F13qfAe3drD4C5dAaxBIdl5kz3h4f6B7F6qCEfAeCd6u3C4m4bxf5akGJkBke4dc14qE4feCB6AcD3sm5bxf7akJkBJFe4fABvAAwCEr5H5mu3Cdr5xf8z6ze4faF9B5E7bJH8gDcA4aJbxd8aF3JFBJe4bF3H3F6B5E5gH9B7Ac4AABxfoakqBqe3bHoF4aHwcsEaHrkfAmAudcxfvbqaJe3aH13F4anBEbEaH3aFcA5tdlxfybJDaJe3aH15FcnaxaHcF3nf4tf5axf14tB9Hr6H5F3aHBxaHz4ndAtd6axf14taIrH4aH6gH3kbI3bkH4dtd7BIcA15bI4bnaH9eKbHBI9BH4gjd8BIcA14aI4aJanBH9eCKKgI8B5HJtd9aIcA1lIlJlHBHoBKCDKKB5I5gH5moBJ3d14aIBJ6bH9aKKsKCKcI6aFBH4m9aJcA16aJ7aH9BkeCKB6IcxbkBH4d7aJ3d17aJ5aHaFaHcFl7HaIB8F3H4m4aJ4f19BJ4aF15euaH3aHzBKBkz7mAaJ4f21aJz16hBKBH6BkeKBkz8gJ3d23akB8F7haKBHlF3HKCzcFB6Faqm2r8FlF4bCaKBHckBnezlFBvA29B5F7BkbCaKBnBkBHcKz6B8A34gF7gKChKHBkBHlKaFr5A39B6F4bsaKKBkBHrKB9A46b0A59ByAv8"},"small":{"format":"island-beads/1","name":"樱岚弓手","n":27,"pal":["#191332","#f06588","#a63861","#ffa4ba","#ffe2cc","#fdf6ef","#2698a1","#ffd466","#4d2147","#df4c55"],"colorNames":["深墨","樱粉","酒红","浅樱","杏仁","月白","海蓝","蜜金","葡萄","珊瑚"],"map":"A16m21bC3d18h6f15gC3GC4dvh6BGFhcA9e3JC3pF3GC4f7BkC6pxkC4f6eF3C5aF3GhcA3h4F3CeCz4jedcC9FCc4D3CdcC8F4C3IBIuCdAe5FC3FbFsxBIDsfAe5FCFcGJFCDt3sfee4bkGJDFCFJu3sfbClGJF3jC3ajCcAAhCzGJDF5sde3d4bCFjkKKFebC4d3dez4KJFehlxbkegF5CfuCB5AAzeCz3aiBngAmc4CH5FBEaHFfB5ArIBHlnBIaHmAdlIqBHcCaxBHd3drqBH3FbIaFHdBJf6bF4anFBkB5A8bkeKHFHKB5A1l8Ao"}},"star":{"short":"星汐","version":1,"letter":"star","series":"星海","art":{"format":"island-beads/master-grid-81","name":"星汐领航员","n":81,"pal":["#201d33","#302e4b","#46476c","#b59ad4","#fffcef","#ffddc7","#f6aa96","#914d47","#d3b6a7","#f36b57","#ffc04a","#3c7482","#62bfbb","#25475a","#a9d0be"],"map":"Ayc9A6c5AbN9gA58uA3aNyjgA5rDAAhcC4bN5e3d13m36uAAbsjC4gNljC3doBLkf35fgD4CgsjaN3t4d9BLcA32bpbD3bC5DrN6B6A7aLf31apgD4hCDvBNBG3JBjgArLJf29apB5D4hCDt7u6Gqu3mlLf29BpdGt5e3ajurLu4pJu4mcLf28BGDfApu5e3Du9BLLucGqu4dABLJf27BGDfApt5CDCDuoBLFLeGaGJu5dBLJf26BGDfApt6CD5eurLLFLB9D4gLf26BGDfApCu7CDEDEuCeDcL3FLlGBpJul5A24apfApCuED4iD5bCuz5L4aGBpJu4aGJf22apDfAG3CBEDcE3DEjCeaGjbL4gqBpJu3aGJf21BG3jaG3CBiDciD5CeBpCD4aLLhB9DCDBqf20BG3jBG3CDbDlED5sBGBpsD4aLe3bG3quBpJf19BG3jBG3Cjuu4eD5CBpBpC3D4bseBqGJl7A17apjBG3Cjt5CDCD5CBGh6ugC3aGBGJB5Gqef16BpDfG3sDcCD3CjsDcCeBG7CeD4sgG3qbJGef1rpDfG3sucDCDsjsuCDeCBG8Cu5bGcN6bCf1rGDfG3CcjCuC4Dse3DeBG6npeCjuBGcN9ed1cpfG4sajCe6ajCjCapH6B5CBjBpBN5L3NcCf1cGDfpC3bjCe5t5CapnGHBojBGBNkNNLN3LNNeDfyBGDApC3hD3Ce3aGCu4bG4aIBkIbCgGBNNFNLNNLNNLNejdouAG3shD4CeCBG3CusjaGckIaxFBGtBpBN3LN3LN3LhCjf9BjGC3hD3CDCeCG4CeCtepz3LIBLLFIGtBpBN3LMNL3MNLehjf8tC3hD4CcCBpHGeDsuCBG3F3IL3FIptBpBN3L9eCfuf9B5C3jseCeBGxHu3CBjBG7xG4bDBqBNMMLMML3MMLejfdoh4jshCbHGcsjCBjG9HGHGB5qBM3LM3LM3LeCDfd8uEh4bD4CeB7CjCaG8HGHGteBqBM4LMMLMMLMeCjuf6apEjCc4D4CgkIzhlG6HGHGhDeBqBM5LM3LMeCu4frpEDC5tbCjsaF3IBILGhBG7Hptc5JBM5L3MMeCeDuflpEDC5hDChDCcGF3LILLG3aG9BpuCDbqBMouCeCdlGEjB6DcEBEBjsaGFGxLpFG1ljCDbJcM8tCBjdlGEmudAuEDEt3CBHpIHG17BjCDsbJ3aM4aJuCuCdcGEfcjfABGiDieCDsBHGHG4HGytsDCjbJc5qheDufABGifcDCfBGE3DihjCBpHG9I4GbClDCDGHB6J5hDetfBGEDdcDbGiDuiDh4bG7xF3KGc4psBGnBvsDdufBEDflDCaGiDtBiDgsaG6IkK3IG7hBGnpejgC3DmufBEDflDaGE3DetiDBibGBG6IK4HG6eCapnGejh4DubDCfABEDfcDBGE3DheDE4D3bCFG6IKKHG6ChBpgCD3t3CbD4f4gAAaGE3DbCw3DiDrkG7HG7hCbCcDCjejsB7AyBGE3DelDE6jEakG14ecGeDe3jeCDCcA3dyBGE3DhChuE3DEDE3aGFG13IeCBGee3jhDhd17BGEBEDhAubjEDEDE4DakG9xuCBpe4jfmef17BGEBEDbCAufAajiDE3DEaG9xuaGcsjddAm18BGwjdAuf3bE4D3EDEaG6xHeBGcCjdAdAd20dBE3DfAeDfAec4EDc4pI3nbGcCDd3d25dABiDBjdbjhjE3thbInbpB6A32fABE3D4fAajAAt5bEbGH3G9f34fABifBjftfl5AB7GHGod37BifBjfjAc8qBJ3bGvf38mAm5aF4M3bJ5aGof49z7M5aJ6BG9f48zaM4bkM3kJrG8B7A41BqaM6bFMMF4JlGHG5aqFcA39BJBPM8OMakMMF4JcGHG3HGBJ3F3d36BJaPM9OMbFMMF5qBnGnJaJ3FcJA3lqBPPM7OMOMMbFMMF5JaGnGqaqF4f3cqBPPM7OM3OMBIakMF6BpHGJcqF5d30BqaPPM6OM4OMBJIakMF6BG3JlJF6Jd27BJcP3MO5M5OMMJxakMF6BM6Jz8d2rJcP3O7M5OOMJI3akMMF5aF4Mzod22BJBqBPPO5MMOM5OOMJI4bFM3FcF6z7M4Jf20BJzJBPPO4M3OM6OOMJIlMbFMMFcFrF5M3kgA18BqFqBPO4M4OM6OOMJIlMBKbFMMFz9MMFc6A17zJlPPOOPM5OOM5OOMJIlMMBKHKaMcFckMMFc4OOd16BkJlP3M7OOM5OOMB6MMOBKKHKaMMBkzMMFgO3MOaJA13akJrP3M7OM4OMlLlMOOaKKnIbFbFaH3aOMMOMBJAvaF3JrP3M9OM3OMcLLaLLBM3aKKI4aFLLaH3KaMrJA9aF4JrP3MvOOMMOMMBLBxLBM5aKrFLlKxKaOMlJA8z5JlP4MyOOMO3MBLbLBM6aIcLLaL3I3KaOMlJA7z5JlP4M13OOMOcLrM9B6Kc7O3McJA6z5JlP4M15Or7MMbM6BH3KKIKBIgO4MMBJArF7qBP4M4O5M7OrI4aMBLcM4anKKIKKBxKKaO4MBqAcF8JBP4MMOoM6OcJIlOMBLcMMaKnK3IK4IK3aOlJ3AAFl5JBP4O7M3O3M5OcJI4aMBL3aM3nK3IKKxK5IBM4OJ4AgA5aPPM4O9M7OcJI3bMMbMBM3K4IKKI3K5IBM3OBJ5","colorNames":["墨夜","靛影","星蓝","丁香","月白","蜜桃","珊瑚粉","栗棕","浅杏","夕霞","琥珀金","海松","薄荷","深海","浅湾"]},"small":{"format":"island-beads/1","name":"星汐领航员","n":27,"pal":["#241f3b","#474b76","#9a8ecc","#ffdfc6","#ffad9a","#ef635c","#fffcf0","#ffc03a","#45b4b1","#175870"],"map":"AogJ3d17fe4J3d3IAofe6Inmf9h6eIBned8eCDseBxHxHeBIA7eCjCcEeIsnaIA6eDCcsBiBIsBnBIA5eChDsBE3FEeanf5ChCeCBEc5nJcA3CfeeeBEbHbHJK3JfAfeCBisBEHBIHEBKJKIKKfcsB5CBiHxFBKJIHIJfABjBEHBIHEBE3kaKJKIKJfuCeBExHE6CeBKJKKJhCeDBEFE4bEeCB6AAfuCcEcHpizedCAcDCDe4ipFEFeefeAAu3CB5E5FjCbCfljfeCbE3FeeffrDCDAAjbkzieA8uCfAB5kE4d9ufBH3akE4fvfBHKHlFE4anf8BHJKKeKnikEH3Kf6BKKJKKeBKnE4nqHf5KKJKcFBKKG3H3G3KKAlKqKcIBKKG4xG4KK","colorNames":["夜蓝","苍蓝","淡紫","肤色","胭脂","珊瑚","白雪","金黄","青绿","深青"]}}};for(const a of Object.values(originals11).flatMap(x=>[x.art,x.small]).filter(Boolean)){const pairs="BBB33BaABCBAB4aCEEDDFF4BbAHH10GGJJ5BCCaDBD11aEII12BF";for(let i=pairs.length-2;i>=0;i-=2)a.map=a.map.replaceAll(String.fromCharCode(97+i/2),pairs.slice(i,i+2));a.map=Array.from(a.map.replace(/([A-Z])([0-9]+)/g,(_,ch,n)=>ch.repeat(+n)),c=>c.charCodeAt(0)-66);}
 
 // zones
 const mosaics = new Map();
@@ -9509,7 +9483,7 @@ if(new URLSearchParams(location.search).get('me')==='1'&&!dialog.open){
 }
 if(Voyage10)byId8('fallbackV').hidden=true;
 ;if(Voyage10){(()=>{
-const sceneCSS=":host{position:fixed;display:block;inset:0;z-index:1200;color:#183c50;isolation:isolate;text-align:left;line-height:1.45;letter-spacing:normal;--inkblue:#183c50;--sea:#137674;--dim:#516d79;--sun:#ffcb59;--rim:#cddfdb;--cream:#fffdf7;--float:0 3px 0 #183c5012,0 13px 35px #14384c12;--round:ui-rounded,'Nunito','Avenir Next','PingFang SC','Microsoft Yahei','Noto Sans CJK SC',system-ui,sans-serif;font:600 16px/1.45 var(--round);-webkit-text-size-adjust:100%;color-scheme:light}\n*,*:before,*:after{box-sizing:border-box} :where(h1,h2,p,ol){margin:0} [hidden]{display:none!important}\nsvg{display:block;flex:none} canvas,img{display:block;max-width:100%}\nbutton{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;color:inherit;padding:0;cursor:pointer;font:inherit;font-weight:750;letter-spacing:inherit;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;transition:background .15s,transform .15s,box-shadow .15s;min-width:0}\nbutton:disabled{cursor:default}button:active:not(:disabled){transform:translateY(2px)}:focus-visible{outline:3px solid #df8030;outline-offset:3px}button:disabled:not(.toggle,.ink){opacity:.52}\n#app{height:100%;width:100%;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;position:relative;\n background:radial-gradient(#233f4810 .85px,transparent 1px) 0 0 / 17px 17px,linear-gradient(156deg,#fff9e9 3%,#faf9ee 50%,var(--tint) 105%);\n padding:calc(18px + env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}\n#app>*{flex:none}\n#app header{width:min(1080px,100%);height:54px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:24px}\n.brand,.headerTools,.pager,.caption,.between,.actions,.go,.buttons,.tools,.eyebrow,.pages,.nudge,.ph,.sectionTitle,.back{display:flex;align-items:center;gap:10px}\n.brand{font-size:24px;letter-spacing:-1px;font-weight:950;gap:9px;color:#173f51}\n.brand:lang(zh){letter-spacing:1px}.brand svg{filter:drop-shadow(0 2px white)}\n#app nav{display:flex;position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);gap:3px;background:#ffffffb0;padding:4px;border:1px solid #3259691f;border-radius:40px;box-shadow:0 2px 0 #2349580c}\nnav button{color:#486374;border-radius:25px;height:40px;font-size:14px;padding:0 17px;gap:7px;white-space:nowrap}\nnav button.active{background:var(--inkblue);color:white}nav .active svg{color:#ffd26b}\n.round,.locale,.back{min-height:40px;min-width:40px;border-radius:50%;background:#fffdf6;border:1px solid #c9d9d7;box-shadow:0 2px 0 #183c5014}\n.locale,.back{border-radius:28px;font-size:14px;padding:0 15px}\n.hTitle{font-size:18px}.round:hover,.locale:hover,.back:hover,.secondary:hover{background:#f1faf6}\nmain{position:relative;width:min(100%,1050px);margin:auto 0;animation:come .23s ease-out}\nmain.home,main.play,main.place{display:grid;grid-template-columns:1.13fr 1fr;grid-template-areas:'pic title' 'pic tasks';grid-template-rows:auto 1fr;column-gap:clamp(28px,4.5vw,65px);align-items:center}\n.heading{grid-area:title;display:flex;justify-content:space-between;align-items:center;gap:5px;width:100%;margin-top:5px}\n.eyebrow{font-size:12px;line-height:1.3;letter-spacing:1.2px;font-weight:850;color:var(--tone);gap:9px;font-variant-numeric:tabular-nums}\n.eyebrow i{height:3px;width:3px;border-radius:9px;background:currentColor}.tinyDot{width:13px;height:13px;box-shadow:inset 0 0 0 4px currentColor;border-radius:15px}\nh1,h2,b,strong{font-weight:850}h1{font-size:clamp(30px,3.4vw,42px);letter-spacing:-1.25px;line-height:1.15;margin:8px 0 0;text-wrap:balance}\nh1:lang(zh){letter-spacing:.025em}h2{font-size:18px;line-height:1.35}\np,.intro{font-size:15px;font-weight:550;color:var(--dim);line-height:1.55}\n.paper,.boardBox,.mount{grid-area:pic;position:relative;background:var(--cream);border:1px solid #c9d6d2;box-shadow:0 4px 0 #e0decd,0 17px 36px #0f384919;border-radius:26px;padding:15px;max-width:100%;width:100%;justify-self:center}\n.paper:before,.paper:after{position:absolute;content:'';background:repeating-linear-gradient(90deg,#fad27cf0 0 9px,#ffdf94e8 9px 17px);width:78px;height:22px;transform:rotate(-32deg);top:6px;left:-11px;z-index:2;pointer-events:none;box-shadow:0 1px 1px #b68a4936}\n.paper:after{left:auto;right:-11px;transform:rotate(32deg)}\n.photo{position:relative;overflow:hidden;border-radius:15px;cursor:zoom-in;isolation:isolate;box-shadow:0 0 0 1px #133e4c24}\n#view,#board,#layoutView{width:100%;height:auto;aspect-ratio:1/1}\n.caption,.between,.ph,.sectionTitle{justify-content:space-between}\n.caption{padding:11px 2px 0;min-height:40px;font-size:14px}.toggle{color:var(--tone);font-size:14px;min-height:36px;padding:0 11px;border-radius:25px;background:var(--tint)}\n.actions .round{background:transparent;box-shadow:none;min-height:36px;min-width:36px;border:0}\n.tasks{grid-area:tasks;align-self:stretch;display:flex;flex-direction:column;justify-content:center}\n.intro{margin:7px 0 20px}.counter{font-size:15px;color:var(--dim);font-weight:650}.counter b{font-size:20px;color:var(--tone)}\n.strips{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0 20px}\n.strips div{height:7px;border-radius:9px;background:#dae2dc;border:1px solid #123f4d08}\n.strips .filled{background:var(--tone)}.strips .started{background:#edb447}\n.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}\n.part,.tile,.mode,.storage,.empty{background:#fffef9;border:1.5px solid #d9e2dc;box-shadow:0 3px 0 #153c4a10;position:relative}\n.part{display:flex;flex-direction:column;gap:2px;padding:10px 3px 11px;border-radius:19px;line-height:1.25;transition:.17s}\n.part canvas{width:clamp(57px,min(9vw,10vh),90px);margin-bottom:4px}\n.part b{font-size:clamp(12px,1.1vw,15.5px);letter-spacing:-.15px}.part small,.tile small,.mode small{font-size:12px;color:var(--dim);font-weight:600}\n.part.current{box-shadow:0 0 0 1.5px var(--tone),0 4px 0 #2561682b;background:#fffef8;border-color:var(--tone)}\n.part.collected{background:var(--tint);border-color:#afcec8}\n.part em,.pin{position:absolute;top:7px;right:7px;width:21px;height:21px;background:var(--tone);color:white;border-radius:21px;display:grid;place-items:center}\n.pin{width:9px;height:9px;background:#eba642}\n.go{margin-top:22px;gap:12px}\n.primary,.secondary,.tools button,.rowButton{padding:11px 16px;border-radius:17px;min-height:50px;font-size:16px;gap:9px}\n.primary{background:var(--inkblue);color:white;box-shadow:0 4px 0 #0b2534,0 6px 12px #183c501a;width:100%;font-weight:830}\n.primary svg{color:#ffcf61}.primary:hover{background:#21536a}.secondary,.tools button,.rowButton{background:var(--cream);border:1px solid #b9ceca;box-shadow:0 3px 0 #17394b16;font-size:14px}\n.go .primary{flex:1;width:auto}.go .secondary{white-space:nowrap}.subaction{margin:14px auto 0;color:var(--tone);font-size:14px;min-height:36px}\n#alert,#toast{color:#6b420e;background:#ffefc7;border-radius:12px;font-size:13px;padding:8px 14px;margin-bottom:12px;text-align:center;z-index:4}\n#alert button{text-decoration:underline}#toast{background:#153d51;box-shadow:var(--float);color:white;position:absolute;bottom:calc(75px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:12;max-width:90%;width:max-content;font-size:15px;padding:12px 17px;pointer-events:none}\n.landing{position:absolute;transform:translate(-50%,-50%);animation:land .82s cubic-bezier(.25,.8,.35,1) forwards;pointer-events:none}\n@keyframes land{0%{opacity:.25;transform:translate(-50%,-58%) scale(1.8) rotate(-9deg);filter:drop-shadow(0 6px 6px #162d44aa)}52%{opacity:1;transform:translate(-50%,-50%) scale(1.04);filter:drop-shadow(0 0 9px #ffe97f)}100%{opacity:0}}\n@keyframes come{from{opacity:.65;transform:translateY(4px)}}\n@media(hover:hover){\n .part:hover,.tile:not(:disabled):hover,.mode:hover{transform:translateY(-3px);border-color:var(--tone);box-shadow:0 4px 0 #26575317,0 4px 14px #2854640e}\n nav button:not(.active):hover{background:#fff}\n}\nmain.play,main.place{grid-template-columns:1.16fr 1fr;grid-template-rows:auto auto;align-content:center}\n.boardBox,.mount{padding:10px;border-radius:22px;width:min(100%,max(400px,75svh))}\n#board,#layoutView,#refBig{border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;background:#f4f3e8;box-shadow:inset 0 2px 5px #16384322}\n#layoutView{cursor:grab}#layoutView:active{cursor:grabbing}\n.pieceHead{grid-area:title;display:flex;align-items:center;justify-content:space-between;align-self:end;gap:18px;width:100%;margin-bottom:20px}\n.headText{flex:1}.headText h1,.positioner h1{font-size:clamp(25px,2.9vw,36px)}\n.meter{height:8px;border-radius:6px;background:#dbe3dd;margin-top:18px;overflow:hidden}\n#fill{background:var(--tone);height:100%;border-radius:inherit;transition:width .2s}\n#count{display:block;font-size:14px;color:var(--tone);margin:5px 0 0}\n.pattern{border:1px solid var(--rim);background:white;box-shadow:var(--float);border-radius:16px;padding:9px;flex-direction:column;gap:5px;font-size:13px}\n.pattern span{display:flex;align-items:center;gap:5px}.pattern canvas{width:clamp(105px,12vw,155px)}\n.tray{grid-area:tasks;align-self:start;min-width:0;width:100%}\n#tip{font-size:14px;color:var(--dim);min-height:26px;line-height:1.35;margin-bottom:4px}\n#paintbox{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:center;background:white;border:1px solid var(--rim);border-radius:19px;box-shadow:var(--float);padding:14px 7px 9px;gap:4px}\n.ink{flex-direction:column;gap:7px;font-size:15px;color:var(--dim);font-variant-numeric:tabular-nums;position:relative}\n.ink span{background:var(--ink);border-radius:100%;aspect-ratio:1;width:clamp(25px,85%,42px);border:1px solid #11304435;box-shadow:inset 0 -3px #102a4622,0 2px 0 #1d455111;display:grid;place-items:center}\n.ink span:after{content:'';width:31%;aspect-ratio:1;border-radius:50%;background:#143b5199;box-shadow:0 1px #ffffffa3}\n.ink[aria-pressed=true] span{outline:2.5px solid #173d51;outline-offset:2px}\n.ink[aria-pressed=true] small{color:var(--inkblue);font-weight:900}\n.ink[disabled] span{opacity:.3}\n.tools{margin-top:16px;gap:9px}\n.tools button{flex:1;min-height:46px;padding:9px 2px;gap:6px}\n.tools button[aria-pressed=true]{background:var(--tone);color:white}\n#place{margin-top:13px}\n.magnifier{position:absolute;width:100px;pointer-events:none;border:3px solid white;background:var(--cream);box-shadow:0 2px 14px #0c2e4d35;border-radius:14px;overflow:hidden}\n.positioner{grid-column:2;grid-row:1/-1}.positioner p{margin:15px 0 22px;min-height:46px}.positioner .error{color:#a73625}\n.nudge{gap:7px}.nudge button{flex:1;min-width:0;border-radius:12px;min-height:44px}.nudge #reset{flex:1.8;padding:5px;gap:5px}\n#upOne svg{transform:rotate(-90deg)}#downOne svg{transform:rotate(90deg)}\n.map,.album,.more{width:min(100%,955px)}\n.sectionTitle{margin:0 0 22px}.sectionTitle h1{margin:0 0 6px;font-size:32px}.sectionTitle>b{font-size:20px;color:var(--tone);white-space:nowrap}\n.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px}\n.tile{padding:10px 10px 15px;display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:12px;border-radius:20px;text-align:left;color:var(--tone)}\n.tile canvas,.loopIcon{width:100%;aspect-ratio:1/1;grid-column:1/-1;border-radius:12px}\n.loopIcon{display:grid;place-items:center;background:repeating-linear-gradient(-45deg,var(--tint) 0 15px,#fff9e7 15px 30px);color:var(--tone)}\n.labelBlock{display:grid;gap:3px;padding-left:5px;color:var(--inkblue);line-height:1.25;min-width:0;overflow-wrap:anywhere}\n.tile.selected{border-color:var(--tone);box-shadow:0 0 0 1.5px var(--tone)}\n.pages{justify-content:center;margin:18px auto;gap:20px;font-size:14px}\n.empty,.storage{margin-top:24px;border-radius:20px;padding:20px}\n.storage p,.empty p{margin:6px 0 16px;font-size:14px}.empty{text-align:center;padding:32px 15px}\n.empty>svg{margin:0 auto 12px;color:var(--tone)}.empty .primary{max-width:230px}\n.buttons .secondary{min-height:42px;padding:8px 13px}\n.gameList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}\n.mode{border-radius:20px;padding:20px;gap:12px;text-align:left}.mode .labelBlock{flex:1}.gameIcon{background:var(--tint);border-radius:14px;color:var(--tone);padding:13px}\n.mode:nth-child(2n) .gameIcon{background:#ffe9b6;color:#9e5a19}\ndialog{border:1px solid #ddd9c8;color:inherit;background:var(--cream);width:min(430px,94vw);max-width:none;max-height:90svh;padding:20px;border-radius:25px;margin:auto;box-shadow:0 22px 65px #162e4859;text-align:center;overscroll-behavior:contain}\ndialog::backdrop{background:#112c43a1;backdrop-filter:blur(5px)}\ndialog.large,dialog.patternModal{width:min(94vw,74svh,700px)}\ndialog[open]{animation:come .18s ease-out}\n.ph{margin-bottom:14px;text-align:left}.ph h2{font-size:19px}.ph .round{flex-shrink:0}\ndialog p{margin:12px 0 15px;font-size:14px}\n.steps{list-style:none;padding:2px 0 20px;text-align:left;font-size:14px;font-weight:550}\n.steps li{display:flex;gap:16px;margin:11px 0}.steps b{color:var(--sea);font-size:17px}\n.rowButton{width:100%;margin:6px 0;justify-content:space-between;border-radius:13px}\n#sticker{width:57%;margin:auto}\n#enlarged,#refBig,.result,.reward canvas{width:100%;border-radius:12px}\n#enlarged+.primary{margin-top:12px}\n.result{-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}\n.reward{position:relative;width:82%;margin:0 auto 28px}.medal{position:absolute;right:-11px;bottom:-18px;display:grid;place-items:center;background:#ffcb4b;border:5px solid white;width:62px;height:62px;border-radius:50%;box-shadow:var(--float);transform:rotate(12deg)}\n.medal svg{fill:#ffffea;stroke:#a94a15}\n@media(min-width:851px) and (max-width:990px){nav button{font-size:13px;padding:0 10px;gap:4px}#app nav{left:53%}.brand{font-size:20px}.part canvas{width:64px}.go .primary{font-size:15px}}\n@media(min-width:851px) and (max-height:755px){#app header{margin-bottom:15px}.paper{max-width:calc(100svh - 177px);min-width:390px}.part canvas{width:clamp(47px,9svh,69px)}.part{padding-block:7px}.strips{margin-bottom:12px}.intro{margin-bottom:10px}.go{margin-top:16px}.heading h1{font-size:32px}.heading{margin-top:0}}\n@media(max-width:850px){\n  #app{--bottom:65px;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(var(--bottom) + 18px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}\n  #app[data-view=play],#app[data-view=place]{--bottom:2px}\n  #app header{max-width:590px;height:47px;margin-bottom:10px} .brand{font-size:20px;gap:7px}.brand svg{width:37px;height:auto}\n  #app nav{position:fixed;top:auto;bottom:0;left:0;transform:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:20px 20px 0 0;background:#fffef8;width:100%;gap:1px;padding:6px max(10px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));border:1px solid var(--rim);border-bottom:0;box-shadow:0 -5px 24px #183a490a;z-index:3}\n  nav button{font-size:12px;height:51px;flex-direction:column;padding:0 4px;gap:3px;background:none;line-height:1.2}\n  nav button.active{background:var(--tint);color:var(--tone);border-radius:17px}nav .active svg{color:var(--tone)}\n  .round,.locale,.back{min-width:38px;min-height:38px}.locale,.back{padding:0 13px;font-size:13px}\n  .headerTools,.pager,.actions{gap:7px}.hTitle{font-size:15px}\n  main{max-width:590px}\n  main.home,main.play,main.place{display:flex;flex-direction:column;gap:clamp(9px,1.65svh,19px);max-width:490px;justify-content:center}\n  main.home{--art:min(100%,max(244px,calc(100svh - 487px)),420px)}\n  .heading{margin:0}.eyebrow{font-size:10px;gap:7px}.tinyDot{width:10px;height:10px;box-shadow:inset 0 0 0 3px currentColor}\n  h1,.headText h1,.positioner h1{font-size:clamp(23px,6vw,30px);margin-top:4px}\n  h2{font-size:16px}\n  .paper{width:var(--art);padding:8px 8px 4px;border-radius:18px;box-shadow:0 3px 0 #dfdece,0 8px 25px #14374612}\n  .paper:before,.paper:after{width:48px;height:15px;left:-8px;top:3px}.paper:after{left:auto;right:-8px}\n  .photo{border-radius:11px}.caption{padding:4px 0 0;min-height:35px}.toggle{min-height:31px;gap:6px;font-size:12px;padding:0 10px}.actions .round{min-height:32px;min-width:33px}\n  .intro{display:none}.tasks{width:100%}\n  .tasks .between h2{font-size:15px}.counter,.counter b{font-size:14px}\n  .strips{margin:5px 0 11px;gap:4px}.strips div{height:5px}\n  .parts{gap:9px 10px}.part{border-radius:14px;padding:7px 2px;gap:1px}\n  .part canvas{width:clamp(40px,min(13vw,6.1svh),67px);margin:0 0 2px}\n  .part b{font-size:clamp(12px,3.36vw,15px)}.part:lang(en) b{font-size:clamp(11px,3vw,14px)}\n  .part small{font-size:11px}.part em{width:17px;height:17px;top:4px;right:4px}\n  .go{margin-top:14px;gap:9px}.primary,.secondary{font-size:15px;padding:10px 11px;min-height:47px;border-radius:14px;gap:6px}.secondary{font-size:14px}\n  .home .subaction{margin-top:9px}\n  main.play{max-width:min(100%,max(380px,calc(100svh - 334px)),545px)}\n  .pieceHead{order:-1;gap:14px;margin:0}.headText{width:auto;flex:1}\n  .meter{margin-top:9px;height:6px}#count{font-size:12px;margin-top:3px}\n  .pattern{flex-direction:row-reverse;gap:6px;padding:5px 6px;border-radius:12px}\n  .pattern canvas{width:clamp(72px,11.3svh,109px)}.pattern span{font-size:11px;flex-direction:column;gap:3px}\n  .boardBox,.mount{min-width:0;width:100%;padding:7px;border-radius:16px}#board,#layoutView{border-radius:11px}\n  #tip{margin:0 0 6px;font-size:13px;min-height:18px;line-height:1.34;text-align:center}\n  #paintbox{padding:12px 6px 6px;border-radius:15px;gap:3px}.ink{font-size:14px;gap:6px}\n  .tools{margin-top:12px;gap:9px}.tools button{font-size:13px;padding-block:8px;min-height:44px;border-radius:13px}\n  .positioner{width:100%}.positioner p{margin:7px 0 12px;font-size:14px;min-height:0}\n  .sectionTitle{margin-bottom:16px}.sectionTitle h1{font-size:25px}.sectionTitle p{font-size:13px}.sectionTitle>b{font-size:17px}\n  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}\n  .tile{padding:7px 7px 12px;border-radius:15px;grid-template-columns:minmax(0,1fr) 17px;gap:8px}\n  .tile svg:not(.loopIcon svg){width:17px}.tile b{font-size:14px}.labelBlock{padding-left:2px}.tile small{font-size:11px}\n  .storage{padding:15px}.storage p{font-size:13px}\n  .gameList{grid-template-columns:1fr;gap:11px}.mode{padding:12px 14px;border-radius:16px;font-size:15px}.gameIcon{padding:9px}\n  dialog{padding:15px}.steps{font-size:14px}.ph h2{font-size:17px}\n}\n@media(max-width:850px) and (max-height:795px){\n #app header{margin:0 0 6px;height:42px}main.home,main.play{gap:10px}\n .part{padding-block:5px}.part canvas{width:clamp(39px,5.8svh,46px)}.parts{gap:8px}\n .strips{margin:4px 0 8px}.home .go{margin-top:11px}.home .primary{min-height:43px}\n main.home{--art:min(100%,max(232px,calc(100svh - 448px)),380px)}\n}\n@media(max-width:850px) and (max-height:700px){\n #app{--bottom:57px;padding-top:calc(4px + env(safe-area-inset-top))}\n #app nav button{height:45px}.intro{display:none}\n .tasks .strips{display:none}.tasks .between{margin-bottom:6px}\n .pattern canvas{width:65px}#paintbox{padding-top:10px}\n main.home{--art:min(100%,max(209px,calc(100svh - 415px)),360px)}\n .paper .caption{min-height:27px}.paper .toggle,.actions .round{min-height:28px}.part b{font-size:12px}\n}\n@media(max-width:360px){\n #app{padding-inline:11px}.brand{font-size:17px}.brand svg{width:31px}\n .round,.locale,.back{min-width:34px;min-height:35px}\n .locale,.back{padding-inline:9px}.part:lang(en) b{font-size:10.5px}\n h1,.headText h1{font-size:21px}.heading .eyebrow{font-size:10px}\n .pattern canvas{width:65px}.pattern span{font-size:10px}\n .nudge{gap:4px}.nudge #reset{font-size:12px}.positioner p{font-size:13px}\n .tile b{font-size:12px}.tile{gap:6px}.tile small{font-size:10px}\n #tip{font-size:12px}.go .primary,.go .secondary{font-size:13px}\n}\n@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}.landing{display:none}}\n/* Leave the primary action reachable even if the browser has a short viewport. */\n@media(max-width:850px){\n .tasks{position:relative}.tasks .between{margin-bottom:9px}.tasks .strips{display:grid;position:absolute;left:93px;right:50px;top:8px;margin:0}\n .home .part{padding-block:5px}.home .parts{row-gap:8px}\n .home .part canvas{width:clamp(39px,min(13vw,5.8svh),62px)}\n main.home{--art:min(100%,max(210px,calc(100svh - 541px - env(safe-area-inset-top) - env(safe-area-inset-bottom))),418px)}\n .map,.album,.more{margin:4px 0 auto}\n}\n@media(max-width:850px) and (max-height:795px){\n main.home{--art:min(100%,max(207px,calc(100svh - 506px - env(safe-area-inset-top) - env(safe-area-inset-bottom))),380px)}\n}\n@media(max-width:850px) and (max-height:700px) {\n .home .part small{display:none}.home .part .pin{width:6px;height:6px}.home .part.collected small{display:none}\n main.home{--art:min(100%,max(173px,calc(100svh - 448px - env(safe-area-inset-top) - env(safe-area-inset-bottom))),360px)}\n .home .part canvas{width:38px}.home .part{padding-block:4px}.home .tasks .between{margin-bottom:7px}\n}\n@media(max-height:600px) and (min-width:600px) {\n #app{padding:5px max(10px,env(safe-area-inset-right)) 12px max(10px,env(safe-area-inset-left))}\n #app header{height:38px;max-width:950px;margin:0 0 9px}\n #app nav{position:absolute;top:3px;bottom:auto;left:51%;transform:translateX(-50%);max-width:370px;width:auto;display:flex;border:1px solid #3259691f;padding:3px;gap:1px;border-radius:30px}\n #app nav button{flex-direction:row;font-size:11px;gap:3px;height:32px;padding:0 9px}\n nav button svg{width:16px;height:16px}\n .brand{font-size:16px;gap:5px}.brand svg{width:30px}.headerTools{gap:4px}.locale,.round,.back{min-height:32px;min-width:32px}\n main.home,main.play,main.place{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:'pic title' 'pic tasks';grid-template-rows:auto 1fr;max-width:850px;column-gap:20px;row-gap:6px;align-items:center}\n main.play,main.place{grid-template-rows:auto auto}\n main.home .paper{min-width:0;width:min(100%,max(235px,calc(100svh - 101px)));padding:6px 6px 2px;border-radius:14px}\n .heading{margin:0}.home h1,.headText h1,.positioner h1{font-size:22px;margin-top:2px}\n .intro,.home .part small,.heading .eyebrow{display:none}.tasks{align-self:start}\n .home .between{margin:0 0 6px}.home .parts{gap:7px}.home .part canvas{width:clamp(28px,10.3svh,55px);margin-bottom:1px}\n .home .part{padding:4px 0}.home .part b{font-size:11px}.go{gap:7px;margin-top:9px}\n .primary,.secondary,.go .primary,.go .secondary{padding:7px 8px;min-height:37px;font-size:13px;border-radius:12px}\n .subaction{font-size:12px;margin-top:4px;min-height:28px}\n .boardBox,.mount{min-width:0;width:min(100%,max(242px,calc(100svh - 69px)));padding:6px}\n .pieceHead{margin:0}.pattern canvas{width:77px}.pattern{padding:3px;gap:4px;flex-direction:row-reverse}\n #tip{margin:4px 0}#paintbox{padding:9px 5px 3px}.tools{margin-top:7px;gap:6px}.tools button{min-height:33px;padding:5px 1px}\n .positioner{grid-row:1/3;grid-column:2}\n .paper .caption{padding:0;min-height:30px}.paper .actions .round,.toggle{min-height:28px}\n}\n@media(max-height:600px) and (min-width:600px) and (max-width:729px){nav button svg,.brand svg{display:none}}\n@media(max-height:600px) and (min-width:600px) and (max-width:850px){.map,.album,.more{max-width:100%}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}\n\n#touchText{color:var(--dim);font-size:12px;font-weight:600;white-space:nowrap}\n.part.chosen{background:var(--tint);border-color:var(--tone)}\n.context{font-size:13px;color:var(--sea);padding:7px 13px;border-radius:30px;background:#ddf0e7;margin-top:12px}\n#inScene{width:100%;border-radius:14px}\n@media(min-width:851px){.map{width:min(100%,955px,max(631px,calc((100svh - 333px)*1.5)))}}\n@media(max-width:850px){#touchText{font-size:11px}}\n@media(max-width:850px) and (max-height:750px){#touchText{display:none}}\n@media(max-width:850px) and (max-height:830px){.caption{gap:2px}#touchText{font-size:10px}}\n.result{max-height:51svh;object-fit:contain}.large .context{margin:10px 0 0}.large p{margin-block:9px}\n\n/* The style menu previews the current world and never writes a play record. */\n#surface{gap:5px;padding:0 12px;white-space:nowrap;color:#154d5d}\n.surfaceBox{width:min(760px,96vw)}\n.surfaceOptions,.switchSurface{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}\n.option{padding:6px 6px 13px;border:1px solid var(--rim);border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:6px;background:white;color:#21475a}\n.option canvas{border-radius:11px;width:100%;margin-bottom:4px}\n.option span{font-size:13px;color:#546673;font-weight:600}\n.option.on{box-shadow:0 0 0 2px var(--sea);background:#edf9f4}\n.surfaceBox p{margin:20px 0 3px}\n.switchSurface{padding:4px;gap:5px;border-radius:28px;background:#e6efec;margin:13px auto 0;max-width:320px;font-size:14px}\n.switchSurface button{min-height:33px;border-radius:23px;color:var(--dim)}\n.switchSurface [aria-pressed=true]{color:white;background:var(--inkblue)}\n.switchSurface+.primary{margin-top:11px}\n#variations.remixTile{opacity:1}.remixTile:disabled .loopIcon canvas{filter:saturate(.68)}\n.loopIcon{position:relative;isolation:isolate;overflow:hidden}\n#skyTile{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;z-index:-1}\n.loopIcon>svg{color:white;filter:drop-shadow(0 1px 5px #274f8a);stroke-width:2;width:29%;height:29%}\n@media(min-width:851px) and (max-width:1010px){#app nav{left:49%}.headerTools{gap:5px}#surface{padding:0 9px}.brand{font-size:19px}.brand svg{width:34px}}\n@media(max-width:850px){#surface{font-size:12px;padding:0 10px;gap:4px}.brand{font-size:19px}.brand svg{width:35px}}\n@media(max-width:402px){.surfaceOptions{gap:10px}.option{gap:3px}.option span{font-size:11px}.brand{gap:6px}.headerTools{gap:6px}.brand:lang(en){font-size:18px}.brand:lang(zh){letter-spacing:0}}\n@media(max-width:365px){#surface svg:first-child{display:none}.brand svg{width:29px}.brand:lang(en){font-size:16px}.locale{padding-inline:9px}.headerTools{gap:4px}}\n@media(max-height:600px) and (min-width:600px) and (max-width:980px){.headerTools{gap:3px}.headerTools .locale{padding:0 7px}.brand{font-size:16px}#surface svg:first-child{display:none}#app nav{left:48%}}\n@media(max-height:600px) and (min-width:600px) and (max-width:698px){#app header .brand{font-size:14px}#app header .brand svg{display:none}#app nav{left:46%}#app nav button{padding-inline:6px}}\n\n#loupe{width:100%;aspect-ratio:1;overflow:hidden;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;isolation:isolate}\n#loupe canvas{pointer-events:none;transform-origin:0 0;width:100%;border-radius:0;will-change:transform}\n.zoomRow{display:flex;align-items:center;gap:9px;justify-content:space-between;margin-top:8px;color:var(--dim)}\n.zoomRow small{font-size:12px}\n#zoomStep{min-height:33px;padding-inline:12px;min-width:58px;font-variant-numeric:tabular-nums}\n.artModal .switchSurface{margin-top:7px}\n#app header #surface{white-space:nowrap}\n#app header .brand{flex-shrink:0}\n@media(max-width:355px){.headerTools button#surface{font-size:11px;padding-inline:7px}#app header .brand{font-size:16px}}\n@media(min-width:851px){dialog.artModal{width:min(94vw,calc(84svh - 108px),850px);min-width:330px}}\n@media(max-width:850px) and (orientation:landscape){dialog.artModal{width:max(265px,69svh)}}\n\n\n@media(max-width:540px){\n .surfaceOptions{grid-template-columns:1fr;gap:8px}\n .surfaceOptions .option{display:grid;grid-template-columns:min(26vw,103px) 1fr;grid-template-rows:1fr 1fr;column-gap:14px;row-gap:4px;text-align:left;padding:6px}\n .surfaceOptions .option canvas{grid-row:1/3;grid-column:1;margin:0}\n .surfaceOptions .option b{align-self:end}\n .surfaceOptions .option span{align-self:start;font-size:12px}\n .surfaceBox p{margin-top:12px;font-size:13px}\n}\n/* The remix action spans the map after its two rows of complete worlds. */\n#variations.remixTile{grid-column:1/-1;grid-template-columns:clamp(72px,15vw,128px) 1fr 24px;align-items:center;padding:9px}\n#variations .loopIcon{grid-column:1;aspect-ratio:1.62}\n#variations .loopIcon>svg{width:50%;height:54%}\n/* The studio lives above the old screens, with the same navigation dock\n   on every browsing surface. Gameplay keeps the full viewport. */\n:host{--deep:#123c4f;--sea:#007969;--mint:#dbf1ea;--pale:#f1f6f4;--inkblue:var(--deep);--glass:#fffffff2;--dim:#486573;--rim:#d6e5e1;--foot:calc(70px + env(safe-area-inset-bottom))}\n:host([data-remote]){pointer-events:none}\n#app[data-view=remote]{background:transparent;padding:0;overflow:hidden}\n#app[data-view=remote]>:not(nav){display:none!important}\n#app[data-view=remote]>nav{pointer-events:auto}\n#app:not([data-view=play],[data-view=place],[data-view=remote]){\n padding:calc(14px + env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) calc(var(--foot) + 21px) max(24px,env(safe-area-inset-left));\n background:radial-gradient(ellipse at 10% 90%,var(--tint),transparent 52%),linear-gradient(138deg,#faf9f3,#f8fcfa 63%,#f6f4ec)\n}\n#app nav:not([hidden]){\n position:fixed;inset:auto 0 0;transform:none;max-width:none;width:100%;height:var(--foot);margin:0;\n background:var(--glass);border:0;border-top:1px solid var(--rim);border-radius:0;box-shadow:0 -7px 30px #173e5006;\n display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:2px;\n padding:4px max(env(safe-area-inset-right),calc((100vw - 740px)/2),8px) calc(4px + env(safe-area-inset-bottom)) max(env(safe-area-inset-left),calc((100vw - 740px)/2),8px);\n z-index:9;backdrop-filter:blur(15px)\n}\n#app nav:not([hidden]) button{font-size:15px;line-height:1;flex-direction:row;gap:9px;height:48px;border-radius:17px;padding:0 7px;letter-spacing:.02em;color:#58747d}\n#app nav:not([hidden]) button.active{color:var(--sea);background:var(--mint);font-weight:850}\n#app nav:not([hidden]) svg{width:23px;height:23px;display:block;color:inherit}\n#app:not([data-view=play],[data-view=place]) header{margin:0 auto 14px;max-width:1050px;height:47px}\n#app header .brand{letter-spacing:0;font-weight:900;font-size:22px}\n#app header .brand:lang(en){letter-spacing:-.65px}\n.brandBeads{display:inline-flex;gap:3px;align-items:center;--size:14px}\n.brandBeads i{width:var(--size);height:var(--size);border-radius:50%;background:radial-gradient(circle,white 0 17%,transparent 20%),var(--sea)}\n.brandBeads i+i{background-color:#ffb53f}.brandBeads i:last-child{background-color:#ee7452}\n#settings.plain,#app header #surface{height:39px;min-height:39px;font-size:14px;gap:6px;white-space:nowrap}\n#app header #surface{background:var(--mint);border:none;color:#006e60;box-shadow:none;padding:0 14px}\n#app header #surface svg:first-child{display:none}\n#settings.plain{padding:0 4px;color:var(--dim);font-weight:700}\n.settings .rowButton{justify-content:start;gap:14px;background:white;border:1px solid var(--rim);box-shadow:none;min-height:54px}\n.settings .rowButton b{margin-left:auto;color:var(--sea)}\n.settings p,.picker p{margin-bottom:0}\n.textlink{min-height:42px;gap:4px;color:var(--sea);font-size:15px;white-space:nowrap}\n#app main.home{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);grid-template-rows:min-content min-content;\n gap:0 clamp(34px,5vw,74px);align-items:center;align-content:center;max-width:1050px;--art:min(100%,max(292px,calc(100dvh - var(--foot) - 123px)))}\n.home .heading{margin:0 0 16px;align-items:flex-end;align-self:end}\n.home h1{margin:10px 0 0;text-wrap:balance}\n.home .eyebrow{color:var(--sea)}\n.home .frame{grid-area:pic;isolation:isolate;position:relative;width:var(--art);justify-self:center;min-width:0;align-self:center}\n.home .photo{border-radius:25px;box-shadow:0 18px 40px -15px #12384b3b,0 0 0 1px #163e5112;background:var(--tint)}\n.frame .tag,.frame #expand,.frame #toggle{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;background:#123b50e8;color:white;font-size:14px;font-weight:750;box-shadow:0 2px 12px #13223920;border:0;border-radius:30px;backdrop-filter:blur(6px)}\n.frame .tag{top:14px;left:14px;padding:7px 15px;pointer-events:none}\n.frame #expand{top:13px;right:13px;min-width:37px;min-height:37px;background:#123b50ad}\n.frame #toggle{bottom:14px;right:14px;background:#fffffff2;color:#075e56;padding:0 19px;min-height:37px}\n.home .blurb{font-weight:550;font-size:16px;margin:0 0 26px}\n.home .tasks{align-self:start;display:flex;gap:0;justify-content:start}\n#app .home .between{margin:0;min-height:44px}\n.home .between h2{font-size:18px;letter-spacing:.01em}\n#app .home .strips{position:static;display:grid;gap:5px;margin:3px 0 0}\n.home .strips div{border:none;background:#dfebe7;height:7px}\n.home .strips .filled{background:var(--sea)}.home .strips .started{background:#ffb642}\n.upcoming{display:flex;align-items:center;gap:13px;min-width:0;min-height:100px;font-weight:620;font-size:16px;color:var(--dim);line-height:1.35}\n.upcoming canvas{width:72px;flex-shrink:0}.upcoming span{flex:1;min-width:0;overflow-wrap:anywhere}.upcoming svg{color:var(--sea)}\n#download{font-size:14px;flex:none}\n#go,.primary{border:0;background:#096460;box-shadow:0 3px 7px #143d4c10;color:white}\n#go{font-size:20px;min-height:60px;letter-spacing:.02em;line-height:1.2}\n#go:hover,.primary:hover{background:#00514e}\n#carry{text-align:center}#resumeLast{max-width:100%;overflow:hidden;white-space:normal;font-size:14px;overflow-wrap:anywhere}\n.picker{width:min(94vw,510px);padding:21px;background:#fffefb}\n.picker .go{margin-top:16px}.picker .go>*{flex:1}\n.picker .part{gap:6px;justify-content:start;box-shadow:none;background:#f7faf7;border-color:var(--rim)}\n.picker .part canvas{width:min(18vw,90px)}\n.picker .part.current{border-color:var(--sea);box-shadow:0 0 0 1px var(--sea);background:white}\n.picker .part.collected{background:var(--mint)}\n.picker .part b{flex:1;display:flex;align-items:center}\n.picker .part b:lang(en){font-size:13px}\n.picker .part small{font-size:12px}\n.picker .subaction{color:var(--sea)}\n/* Secondary destinations use artwork drawn from the actual pattern library. */\n#app main:is(.create,.games,.mine,.album){max-width:790px;margin:18px auto auto}\n.sectionTitle h1{font-size:30px;margin:0}\n.sectionTitle{margin-bottom:18px}\nmain:is(.create,.games,.mine)>h2{margin:28px 0 13px}\n.feature{width:100%;border-radius:24px;position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;text-align:left;justify-content:space-between;gap:8px;padding:25px clamp(24px,5vw,50px);background:linear-gradient(120deg,#cfeee6,#b0e9dd);min-height:196px}\n.feature>span:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:7px;max-width:60%}\n.feature b{font-size:25px;font-weight:900;letter-spacing:.01em;line-height:1.15}\n.feature small{font-weight:600;line-height:1.45;font-size:15px}\n.feature strong{font-size:15px;display:flex;justify-content:center;align-items:center;gap:6px;border-radius:14px;background:#07675e;color:white;padding:11px 18px;margin-top:14px}\n.samples{position:relative;width:39%;height:130px;max-width:266px}\n.samples canvas{position:absolute;border-radius:16%;padding:6px;background:white;aspect-ratio:1;top:0;width:min(63%,140px);box-shadow:0 4px 12px #213b4323;left:3%;transform:rotate(-11deg)}\n.samples #pupDots{transform:rotate(12deg);right:4%;left:auto;top:6px}\n.feature.daily{background:linear-gradient(120deg,#ffedc6,#ffdd99)}\n.feature.daily strong{background:#85451d}\n.samples.gift:before,.samples.gift:after{content:'✦';color:#fffef7;position:absolute;top:0;right:5%;font-size:32px}\n.samples.gift:after{top:auto;bottom:0;left:0;right:auto}\n.samples.gift canvas{left:50%;transform:translateX(-50%) rotate(9deg);width:min(88%,132px);padding:9px}\n.lineLinks{display:flex;gap:20px;align-items:center;justify-content:space-evenly;padding:6px 0;color:var(--sea);font-size:14px}\n.lineLinks button{flex:1;min-height:42px;gap:4px}\n.lineLinks button+button{position:relative}\n.lineLinks button+button:before{content:'';position:absolute;height:17px;background:#cfddda;width:1px;left:-10px}\n.mode,.tile,.storage,.empty{box-shadow:none;border:1px solid var(--rim);background:#fff}\n.mode{border-radius:17px;gap:8px;padding:15px;min-height:83px}\n.mode .gameIcon{border-radius:14px;padding:12px;background:var(--mint);color:var(--sea)}\n.mode:nth-child(2n) .gameIcon{background:#ffedd6;color:#99512b}\n.mode:nth-child(3n) .gameIcon{background:#e7e9fc;color:#5752aa}\n.mode:nth-child(4n) .gameIcon{background:#fce3e2;color:#a64f60}\n.mode .labelBlock{gap:5px}.mode b{font-size:17px}.mode small{font-size:13px;font-weight:500}\n.mode>svg{color:#739598}\n.localNote{text-align:center;margin:26px 0 5px;font-size:13px}\n.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:4px;border-radius:17px;background:#e6f1ed}\n.categories button{min-height:41px;color:var(--dim);border-radius:14px;font-size:15px}\n.categories [aria-pressed=true]{color:var(--sea);background:white;box-shadow:0 1px 5px #28445814}\n#portfolio{margin-top:9px}#portfolio .between{justify-content:start;gap:17px}\n#portfolio .between button{font-size:14px;min-height:43px}\n#portfolio .between .textlink{margin-left:auto;font-size:13px}\n#portfolio [aria-pressed=true]{color:var(--sea)}\n#portfolio .between [aria-pressed=true]:not(:disabled){text-decoration:underline;text-underline-offset:5px}\n#portfolio .newWork{width:100%;border-radius:14px;border:1px dashed #96bfb4;color:var(--sea);font-size:15px;background:#f4fcf8;min-height:85px}\n#portfolio .rail{display:flex;gap:12px;overflow:auto;padding:4px 3px 10px;scroll-snap-type:x proximity}\n.work{align-items:flex-start;flex:none;scroll-snap-align:start;flex-direction:column;width:146px;gap:4px;font-size:15px;text-align:left}\n.work canvas{width:100%;border-radius:15px;background:#e8f4ef;aspect-ratio:1}\n.work b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}\n.work small{font-size:12px;color:var(--dim)}\n#portfolio .gameList{margin-top:15px}\n@media(hover:hover){\n .textlink:hover,#settings:hover{color:#00493f}\n #app nav:not([hidden]) button:not(.active):hover{background:#eef7f4}\n .feature:hover .samples{scale:1.025}\n}\n@media(max-width:850px){\n :host{--foot:calc(65px + env(safe-area-inset-bottom))}\n #app:not([data-view=play],[data-view=place],[data-view=remote]){\n  background:linear-gradient(167deg,#fffefb 0%,#fff 52%,#f8fbf8 100%);padding:calc(10px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(var(--foot) + 16px) max(20px,env(safe-area-inset-left))}\n #app:not([data-view=play],[data-view=place]) header{height:44px;margin:0 auto 10px;max-width:530px}\n #app nav:not([hidden]) button{height:54px;flex-direction:column;font-size:12px;gap:5px}\n #app nav:not([hidden]) button.active{color:var(--sea);background:none}\n #app header .brand{font-size:20px;gap:8px}.brandBeads{--size:12px}\n #settings.plain,#app header #surface{font-size:13px;height:38px;min-height:38px}\n #app header #surface{padding-inline:12px}\n #app main.home{display:flex;flex-direction:column;gap:0;max-width:530px;justify-content:center;--extra:0px;--art:min(100%,max(210px,calc(100dvh - var(--foot) - 316px - var(--extra) - env(safe-area-inset-top))))}\n #app main.home.hasCarry{--extra:45px}\n .home .heading{margin:0 0 clamp(10px,2dvh,22px);align-items:center}\n .home h1{font-size:clamp(23px,6.7vw,32px);margin:0}\n .home .eyebrow,.home .blurb{display:none}\n .textlink{font-size:15px}\n .home .frame{align-self:center}\n .home .photo{border-radius:19px;box-shadow:0 0 0 1px #173d5312,0 9px 24px #203d4f09}\n .frame .tag{left:12px;top:12px;font-size:13px;padding:6px 13px}\n .frame #toggle,.frame #expand{font-size:14px;min-height:35px}\n .frame #expand{top:10px;right:10px;min-width:35px}\n .frame #toggle{bottom:11px;right:11px;padding:0 16px}\n .home .tasks{margin-top:10px}\n .home .between h2{font-size:17px}\n #app .home .strips{margin-top:2px}.home .strips div{height:6px}\n .upcoming{min-height:clamp(55px,7.5dvh,76px);font-size:15px;gap:10px}\n .upcoming canvas{width:40px}\n #download{font-size:13px;gap:4px}\n #go{font-size:19px;min-height:55px;border-radius:17px}\n #app main:is(.create,.games,.mine,.album){margin-top:10px;max-width:580px}\n .sectionTitle h1{font-size:26px}.sectionTitle{margin-bottom:16px}\n main:is(.create,.games,.mine)>h2{font-size:18px;margin:18px 0 12px}\n .gameList{grid-template-columns:1fr;gap:10px}\n .mode{min-height:74px;padding:12px;border-radius:16px;gap:7px}\n .mode .gameIcon{padding:10px}.mode b{font-size:16px}.mode small{font-size:13px}\n .slim .mode{min-height:66px;padding:10px}.slim .gameIcon{padding:9px}\n .feature{min-height:164px;padding:21px 19px;border-radius:20px}\n .feature b{font-size:22px}.feature small{font-size:13px}\n .feature strong{font-size:14px;margin-top:9px;padding:10px 13px}\n .samples{height:min(22vw,115px)}.samples canvas{padding:4px;left:-5%;border-radius:12px}\n .samples #pupDots{right:0;top:13px}\n .samples.gift canvas{top:50%;transform:translate(-50%,-50%) rotate(9deg);width:min(80%,114px)}\n .samples.gift:before,.samples.gift:after{font-size:18px;right:-5px}\n .lineLinks{padding:3px 0}\n .localNote{margin-top:18px}\n .work{width:35%}.work b{font-size:14px}\n}\n@media(max-width:380px){\n #app:not([data-view=play],[data-view=place],[data-view=remote]){padding-inline:max(13px,env(safe-area-inset-left))}\n #app header .brand{font-size:17px;gap:6px}.brandBeads{--size:10px}\n #settings.plain,#app header #surface{font-size:12px;gap:3px}#settings.plain svg{display:none}\n .home .between h2{font-size:16px}\n .upcoming canvas{width:32px}.upcoming{font-size:14px;gap:6px}\n .picker{padding:15px}.picker .part b:lang(en){font-size:11.5px}.picker .part small{font-size:10px}\n .feature{padding:18px 14px}.feature b{font-size:20px}\n .mode small{font-size:12px}\n #portfolio .between{gap:10px}#portfolio .between button,#portfolio .between .textlink{font-size:12px}\n .categories button{font-size:13px}\n}\n@media(max-height:735px) and (max-width:850px){\n :host{--foot:calc(58px + env(safe-area-inset-bottom))}\n #app nav:not([hidden]) button{height:48px;gap:3px}\n #app:not([data-view=play],[data-view=place]) header{height:39px;margin-bottom:6px}\n #app main.home{--art:min(100%,max(175px,calc(100dvh - var(--foot) - 270px - var(--extra) - env(safe-area-inset-top))))}\n .home .heading{margin-bottom:7px}.home h1{font-size:23px}\n .home .tasks{margin-top:2px}\n .upcoming{min-height:49px;font-size:14px}\n .upcoming canvas{width:31px}\n #go{min-height:49px;font-size:17px}\n}\n@media(max-height:600px) and (min-width:600px){\n :host{--foot:calc(45px + env(safe-area-inset-bottom))}\n #app:not([data-view=play],[data-view=place],[data-view=remote]){padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:calc(var(--foot) + 7px)}\n #app:not([data-view=play],[data-view=place]) header{max-width:970px;height:36px;margin:0 auto 5px}\n #app nav:not([hidden]) button{height:35px;flex-direction:row;font-size:13px;gap:5px}\n #app nav:not([hidden]) svg{width:19px;height:19px}\n #app main.home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:min-content min-content;gap:0 20px;max-width:900px;--art:min(100%,max(210px,calc(100dvh - var(--foot) - 66px)))}\n .home .heading{margin:0;align-items:center}\n .home .eyebrow,.home .blurb{display:none}\n .home .heading h1{margin:0;font-size:22px}\n .home .between h2{font-size:15px}\n .textlink{font-size:13px;min-height:37px}\n .home .tasks{margin:0}\n .upcoming{font-size:13px;min-height:52px;gap:6px}\n .upcoming canvas{width:32px}\n #go{font-size:16px;min-height:44px}\n #resumeLast{font-size:12px;min-height:30px}\n .gameList{grid-template-columns:1fr 1fr}\n #app main:is(.create,.games,.mine,.album){max-width:900px}\n}\n\n@media(min-width:851px) and (min-height:601px){\n #app main.home{grid-template-rows:1fr 1.6fr}\n .home .tasks{margin-top:0}\n}\n@media(min-width:361px) and (max-width:850px) and (min-height:780px){\n main.games .gameList{gap:8px}\n main.games .mode{min-height:68px;padding-block:9px}\n}\n/* Handcraft board. Colors and surfaces are shared with every 2D bead desk. */\n#app[data-view=play],#app[data-view=place]{\n background:var(--bench-bg);font-family:var(--bench-font);color:var(--bench-ink);\n padding:8px max(14px,env(safe-area-inset-right)) calc(13px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));\n padding-top:calc(8px + env(safe-area-inset-top))\n}\n#app:is([data-view=play],[data-view=place]) header{max-width:1050px;min-height:40px;height:auto;gap:6px;margin-bottom:13px}\n#app:is([data-view=play],[data-view=place]) header button{min-height:40px;background:var(--bench-paper);border-color:var(--bench-line);box-shadow:var(--bench-key)}\n#app[data-view=play] .hTitle{font-size:16px;text-align:center}\n.play .boardBox,.place .mount{\n background:var(--bench-paper);border:1px solid var(--bench-line);box-shadow:var(--bench-depth);padding:8px;border-radius:19px\n}\n#board{background:var(--bench-board);box-shadow:var(--bench-edge);border-radius:12px}\n.play .headText h1{letter-spacing:0;margin:4px 0;line-height:1.2}\n.play .eyebrow{font-size:12px;color:var(--bench-sea);letter-spacing:.6px}\n.play #count{font:700 14px/1.25 var(--bench-font);color:var(--bench-dim);margin-top:3px}\n.play #pattern{flex-direction:column;min-height:42px;min-width:72px;padding:0 13px;background:var(--bench-soft);color:var(--bench-dark);border:0;border-radius:14px;box-shadow:var(--bench-key)}\n.play #pattern:has(canvas){background:white;padding:5px 6px;gap:3px}\n.play #pattern span{font-size:14px;flex-direction:row;gap:6px}\n.play #pattern canvas{width:min(24vw,15svh,160px);background:var(--bench-board);border-radius:8px}\n.play #tip{color:var(--bench-sea);font:650 14px/1.35 var(--bench-font);min-height:20px;text-align:center;margin:3px 0 9px}\n.play #paintbox{padding:8px;gap:4px;border-color:var(--bench-line);border-radius:18px;box-shadow:var(--bench-key)}\n.play .ink{\n width:100%;min-width:0;min-height:45px;display:grid;grid-template-columns:100%;place-items:center;gap:0;border-radius:12px;padding:1px;\n background:transparent;\n}\n.play .ink canvas{width:min(86%,43px);height:auto;pointer-events:none}\n.play .ink[aria-pressed=true]{background:var(--bench-soft);box-shadow:inset 0 0 0 2px var(--bench-sea)}\n.play .ink.suggested{outline:3px solid #b65200;outline-offset:1px}\n.play .tools{gap:7px;margin-top:11px}\n.play .tools button{color:var(--bench-ink);font-size:14px;background:var(--bench-paper);border-radius:14px;border:1px solid var(--bench-line);box-shadow:var(--bench-key);gap:5px;min-height:45px}\n.play .tools button[aria-pressed=true]{background:var(--bench-dark);color:white;border-color:transparent}\n.play #place,.place #apply{background:var(--bench-dark);box-shadow:var(--bench-key);border-radius:14px;color:white}\n@media(max-width:850px) and (min-height:601px),(max-width:599px){\n #app:is([data-view=play],[data-view=place]) header{max-width:530px}\n #app main.play{max-width:min(100%,max(270px,calc(100svh - 320px)),530px);gap:clamp(8px,1.1svh,12px)}\n .play .pieceHead{min-height:70px;gap:6px}\n .play .headText h1{font-size:clamp(21px,5.9vw,29px)}\n}\n@media(max-width:450px){\n .play .tools button{flex-direction:column;gap:4px;min-height:50px;font-size:13px;padding:5px 1px}\n .play .tools svg{height:18px;width:18px}\n}\n@media(max-width:360px){\n #app[data-view=play] .hTitle{font-size:14px}\n #app:is([data-view=play],[data-view=place]) header button{padding-inline:10px;min-height:36px;min-width:36px}\n #app:is([data-view=play],[data-view=place]) header .round{padding:0}\n .play #count,.play #tip{font-size:13px}\n}\n@media(min-width:600px) and (max-height:600px){\n .play #tip{margin:5px 0}.play .tools{margin-top:5px}.play .tools button{min-height:36px}\n .play #paintbox{padding:5px}.play .ink{min-height:32px}\n .play .ink canvas{width:min(84%,28px)}.play .headText h1{font-size:20px}\n}\n#app:is([data-view=play],[data-view=place]) header .round{width:40px;min-width:40px;flex:none}\n@media(max-width:360px){\n #app:is([data-view=play],[data-view=place]) header .round{width:36px;min-width:36px}\n}\n\n/* Quick picks use the actual chart. A card is a single focus and touch target. */\n#shortStart{flex:none;gap:2px;border-radius:15px;min-height:44px;font-size:14px;color:#05695e;background:#def1eb;padding:0 11px}\n.quickPick{background:#fffdf7}\n.quickPick p{text-align:left;color:var(--dim);margin:4px 0 14px}\n.quickCard,#nextPrize{display:flex;align-items:center;gap:14px;text-align:left;width:100%;border-radius:18px;line-height:1.3}\n.quickCard{padding:10px 15px 10px 10px;background:#f1f6f3;border:1px solid #dfebe5;color:var(--deep)}\n.quickCard+.quickCard{margin-top:9px}\n.quickCard:hover,#shortStart:hover{background:#d3f1e7}\n.quickCard canvas,#nextThumb{flex:none;width:clamp(59px,19vw,80px);border-radius:13px;background:#fffdf7;padding:4px;box-shadow:0 2px 5px #123c4f0c}\n.quickCard span,#nextPrize span{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}\n.quickCard b,#nextPrize b{font-size:17px}\n.quickCard small,.quickCard em,#nextPrize small{font-size:13px;font-weight:620}\n.quickCard small{color:var(--dim)}.quickCard em{font-style:normal;color:var(--sea);font-weight:750}\n.certificate .reward{width:min(82%,max(128px,calc(88svh - 282px)));margin:0 auto 21px}\n.certificate .medal{height:46px;width:46px;bottom:-11px;right:-10px;border-width:3px}\n#prize{box-shadow:var(--float);border:4px solid white;border-radius:19px}\n.prizeActions{min-width:0}.prizeActions h2{font-size:clamp(17px,5vw,22px);line-height:1.23}\n.prizeActions p{margin:5px 0 12px;color:var(--sea);font-size:14px}\n.prizeActions .notSaved{background:#fff0d5;border-radius:11px;color:#80330e;padding:5px}\n#nextPrize{gap:11px;padding:10px 13px 10px 10px;background:linear-gradient(118deg,#105e5d,#007267);color:white;white-space:normal}\n#nextPrize:hover{background:#095854}\n#nextPrize small{color:#dcfff4}\n#nextThumb{width:53px;padding:2px}\n.prizeTools{display:flex;justify-content:space-evenly;gap:8px;flex-wrap:wrap;margin-top:6px}\n.prizeTools button{font-size:14px;min-height:44px}\n#backupPrize{color:#893e10}\n.certificate .ph{margin-bottom:10px}\n@media(max-width:375px){\n #shortStart{padding:0 7px;font-size:12px}\n .quickCard{gap:10px;padding:9px}\n #nextPrize{padding:8px;gap:8px}\n .prizeTools button{font-size:13px}\n}\n@media(max-height:540px) and (min-width:490px){\n dialog.certificate[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,1.25fr);column-gap:19px;align-items:center;width:min(92vw,670px);max-height:95svh;padding:11px 17px}\n .certificate .ph{grid-column:1/-1;margin:0 0 6px}\n .certificate .reward{width:min(100%,max(110px,calc(88svh - 76px)));margin:0 auto 9px}\n .prizeActions p{margin-bottom:7px}\n .prizeTools{margin-top:2px}\n #nextThumb{width:44px}\n}\n/* Same camera controls inside the scene shadow tree and the two older desks. */\n:is(.handTable,.play) button.pv-view{\n display:inline-flex;flex:none;align-items:center;justify-content:center;gap:5px;order:1;min-width:0;width:auto;height:42px;\n border-radius:14px;padding:0 11px;border:1px solid #b9d9cf;background:var(--bench-paper);color:var(--bench-dark);\n box-shadow:var(--bench-key);font:760 14px/1.1 var(--bench-font);letter-spacing:0\n}\n.play .pieceHead .headText{flex:1;min-width:0}\n.play .pieceHead .pv-view{order:0;margin-right:-8px}\n:is(.handTable,.play) button.pv-view[aria-pressed=true]{background:var(--bench-dark);color:white;border-color:var(--bench-dark)}\n:is(.handTable,.play) button.pv-view svg,.pv-panel button svg{width:18px;height:18px;display:block;flex:none;stroke:currentColor;fill:none}\n.pv-guide,.pv-panel{position:absolute;z-index:1;left:50%;transform:translateX(-50%);white-space:nowrap;color:#22505b;letter-spacing:0;user-select:none;-webkit-user-select:none}\n.pv-guide{top:calc(8px + 2.6%);pointer-events:none;font:650 12px/1.2 var(--bench-font);padding:3px 9px;border-radius:20px;background:#f8fffcbd}\n.pv-panel{bottom:calc(9px + 1.6%);display:flex;align-items:center;gap:1px;box-shadow:0 2px 7px #143a4521;background:#ffffffed;padding:3px;border-radius:15px}\n.pv-panel[hidden],.pv-guide[hidden],#mat8:has(#ref5:not([hidden])) :is(.pv-panel,.pv-guide){display:none!important}\n.boardBox .magnifier{z-index:2}\n:is(.handTable,.play) .pv-panel button{\n border:none;box-shadow:none;border-radius:12px;background:transparent;color:#155763;padding:0;min-width:0;width:35px;height:34px;\n display:inline-flex;align-items:center;justify-content:center;gap:4px;font:760 13px/1 var(--bench-font);letter-spacing:0;touch-action:manipulation\n}\n:is(.handTable,.play) .pv-panel button.pv-lock{width:auto;padding:0 10px;background:var(--bench-soft);color:var(--bench-dark);margin-right:4px}\n:is(.handTable,.play) .pv-panel .pv-lock[aria-pressed=true]{background:var(--bench-dark);color:white}\n:is(.handTable,.play) .pv-panel button.pv-fit{font-variant-numeric:tabular-nums;width:41px}\n:is(.handTable,.play) .pv-panel button:disabled{opacity:.36}\n:is(.handTable,.play) canvas[data-view]{touch-action:none;-webkit-touch-callout:none}\n:is(.handTable,.play) canvas.pv-free[data-view]{cursor:grab}\n:is(.handTable,.play) canvas.pv-free[data-view]:active{cursor:grabbing}\n@media(max-width:850px),(max-height:600px){\n .play .pieceHead .pv-view{margin-right:0}\n :is(.handTable,.play) button.pv-view{padding-inline:8px}\n #workshop.handTable .heading8 button.pv-view{padding-inline:7px}\n}\n@media(max-width:365px),(max-height:520px){\n :is(.handTable,.play) button.pv-view{flex-direction:column;gap:1px;padding:0 7px;font-size:12px;min-width:42px}\n :is(.handTable,.play) .pv-panel button{height:28px;width:30px}\n .pv-guide{font-size:11px;top:11px}\n .pv-panel{bottom:12px}\n}\n";
+const sceneCSS=":host{position:fixed;display:block;inset:0;z-index:1200;color:#183c50;isolation:isolate;text-align:left;line-height:1.45;letter-spacing:normal;--inkblue:#183c50;--sea:#137674;--dim:#516d79;--sun:#ffcb59;--rim:#cddfdb;--cream:#fffdf7;--float:0 3px 0 #183c5012,0 13px 35px #14384c12;--round:ui-rounded,'Nunito','Avenir Next','PingFang SC','Microsoft Yahei','Noto Sans CJK SC',system-ui,sans-serif;font:600 16px/1.45 var(--round);-webkit-text-size-adjust:100%;color-scheme:light}\n*,*:before,*:after{box-sizing:border-box} :where(h1,h2,p,ol){margin:0} [hidden]{display:none!important}\nsvg{display:block;flex:none} canvas,img{display:block;max-width:100%}\nbutton{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;color:inherit;padding:0;cursor:pointer;font:inherit;font-weight:750;letter-spacing:inherit;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;transition:background .15s,transform .15s,box-shadow .15s;min-width:0}\nbutton:disabled{cursor:default}button:active:not(:disabled){transform:translateY(2px)}:focus-visible{outline:3px solid #df8030;outline-offset:3px}button:disabled:not(.toggle,.ink){opacity:.52}\n#app{height:100%;width:100%;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;position:relative;\n background:radial-gradient(#233f4810 .85px,transparent 1px) 0 0 / 17px 17px,linear-gradient(156deg,#fff9e9 3%,#faf9ee 50%,var(--tint) 105%);\n padding:calc(18px + env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}\n#app>*{flex:none}\n#app header{width:min(1080px,100%);height:54px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:24px}\n.brand,.headerTools,.pager,.caption,.between,.actions,.go,.buttons,.tools,.eyebrow,.pages,.nudge,.ph,.sectionTitle,.back{display:flex;align-items:center;gap:10px}\n.brand{font-size:24px;letter-spacing:-1px;font-weight:950;gap:9px;color:#173f51}\n.brand:lang(zh){letter-spacing:1px}.brand svg{filter:drop-shadow(0 2px white)}\n#app nav{display:flex;position:absolute;top:calc(20px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);gap:3px;background:#ffffffb0;padding:4px;border:1px solid #3259691f;border-radius:40px;box-shadow:0 2px 0 #2349580c}\nnav button{color:#486374;border-radius:25px;height:40px;font-size:14px;padding:0 17px;gap:7px;white-space:nowrap}\nnav button.active{background:var(--inkblue);color:white}nav .active svg{color:#ffd26b}\n.round,.locale,.back{min-height:40px;min-width:40px;border-radius:50%;background:#fffdf6;border:1px solid #c9d9d7;box-shadow:0 2px 0 #183c5014}\n.locale,.back{border-radius:28px;font-size:14px;padding:0 15px}\n.hTitle{font-size:18px}.round:hover,.locale:hover,.back:hover,.secondary:hover{background:#f1faf6}\nmain{position:relative;width:min(100%,1050px);margin:auto 0;animation:come .23s ease-out}\nmain.home,main.play,main.place{display:grid;grid-template-columns:1.13fr 1fr;grid-template-areas:'pic title' 'pic tasks';grid-template-rows:auto 1fr;column-gap:clamp(28px,4.5vw,65px);align-items:center}\n.heading{grid-area:title;display:flex;justify-content:space-between;align-items:center;gap:5px;width:100%;margin-top:5px}\n.eyebrow{font-size:12px;line-height:1.3;letter-spacing:1.2px;font-weight:850;color:var(--tone);gap:9px;font-variant-numeric:tabular-nums}\n.eyebrow i{height:3px;width:3px;border-radius:9px;background:currentColor}.tinyDot{width:13px;height:13px;box-shadow:inset 0 0 0 4px currentColor;border-radius:15px}\nh1,h2,b,strong{font-weight:850}h1{font-size:clamp(30px,3.4vw,42px);letter-spacing:-1.25px;line-height:1.15;margin:8px 0 0;text-wrap:balance}\nh1:lang(zh){letter-spacing:.025em}h2{font-size:18px;line-height:1.35}\np,.intro{font-size:15px;font-weight:550;color:var(--dim);line-height:1.55}\n.paper,.boardBox,.mount{grid-area:pic;position:relative;background:var(--cream);border:1px solid #c9d6d2;box-shadow:0 4px 0 #e0decd,0 17px 36px #0f384919;border-radius:26px;padding:15px;max-width:100%;width:100%;justify-self:center}\n.paper:before,.paper:after{position:absolute;content:'';background:repeating-linear-gradient(90deg,#fad27cf0 0 9px,#ffdf94e8 9px 17px);width:78px;height:22px;transform:rotate(-32deg);top:6px;left:-11px;z-index:2;pointer-events:none;box-shadow:0 1px 1px #b68a4936}\n.paper:after{left:auto;right:-11px;transform:rotate(32deg)}\n.photo{position:relative;overflow:hidden;border-radius:15px;cursor:zoom-in;isolation:isolate;box-shadow:0 0 0 1px #133e4c24}\n#view,#board,#layoutView{width:100%;height:auto;aspect-ratio:1/1}\n.caption,.between,.ph,.sectionTitle{justify-content:space-between}\n.caption{padding:11px 2px 0;min-height:40px;font-size:14px}.toggle{color:var(--tone);font-size:14px;min-height:36px;padding:0 11px;border-radius:25px;background:var(--tint)}\n.actions .round{background:transparent;box-shadow:none;min-height:36px;min-width:36px;border:0}\n.tasks{grid-area:tasks;align-self:stretch;display:flex;flex-direction:column;justify-content:center}\n.intro{margin:7px 0 20px}.counter{font-size:15px;color:var(--dim);font-weight:650}.counter b{font-size:20px;color:var(--tone)}\n.strips{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:8px 0 20px}\n.strips div{height:7px;border-radius:9px;background:#dae2dc;border:1px solid #123f4d08}\n.strips .filled{background:var(--tone)}.strips .started{background:#edb447}\n.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}\n.part,.tile,.mode,.storage,.empty{background:#fffef9;border:1.5px solid #d9e2dc;box-shadow:0 3px 0 #153c4a10;position:relative}\n.part{display:flex;flex-direction:column;gap:2px;padding:10px 3px 11px;border-radius:19px;line-height:1.25;transition:.17s}\n.part canvas{width:clamp(57px,min(9vw,10vh),90px);margin-bottom:4px}\n.part b{font-size:clamp(12px,1.1vw,15.5px);letter-spacing:-.15px}.part small,.tile small,.mode small{font-size:12px;color:var(--dim);font-weight:600}\n.part.current{box-shadow:0 0 0 1.5px var(--tone),0 4px 0 #2561682b;background:#fffef8;border-color:var(--tone)}\n.part.collected{background:var(--tint);border-color:#afcec8}\n.part em,.pin{position:absolute;top:7px;right:7px;width:21px;height:21px;background:var(--tone);color:white;border-radius:21px;display:grid;place-items:center}\n.pin{width:9px;height:9px;background:#eba642}\n.go{margin-top:22px;gap:12px}\n.primary,.secondary,.tools button,.rowButton{padding:11px 16px;border-radius:17px;min-height:50px;font-size:16px;gap:9px}\n.primary{background:var(--inkblue);color:white;box-shadow:0 4px 0 #0b2534,0 6px 12px #183c501a;width:100%;font-weight:830}\n.primary svg{color:#ffcf61}.primary:hover{background:#21536a}.secondary,.tools button,.rowButton{background:var(--cream);border:1px solid #b9ceca;box-shadow:0 3px 0 #17394b16;font-size:14px}\n.go .primary{flex:1;width:auto}.go .secondary{white-space:nowrap}.subaction{margin:14px auto 0;color:var(--tone);font-size:14px;min-height:36px}\n#alert,#toast{color:#6b420e;background:#ffefc7;border-radius:12px;font-size:13px;padding:8px 14px;margin-bottom:12px;text-align:center;z-index:4}\n#alert button{text-decoration:underline}#toast{background:#153d51;box-shadow:var(--float);color:white;position:absolute;bottom:calc(75px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:12;max-width:90%;width:max-content;font-size:15px;padding:12px 17px;pointer-events:none}\n.landing{position:absolute;transform:translate(-50%,-50%);animation:land .82s cubic-bezier(.25,.8,.35,1) forwards;pointer-events:none}\n@keyframes land{0%{opacity:.25;transform:translate(-50%,-58%) scale(1.8) rotate(-9deg);filter:drop-shadow(0 6px 6px #162d44aa)}52%{opacity:1;transform:translate(-50%,-50%) scale(1.04);filter:drop-shadow(0 0 9px #ffe97f)}100%{opacity:0}}\n@keyframes come{from{opacity:.65;transform:translateY(4px)}}\n@media(hover:hover){\n .part:hover,.tile:not(:disabled):hover,.mode:hover{transform:translateY(-3px);border-color:var(--tone);box-shadow:0 4px 0 #26575317,0 4px 14px #2854640e}\n nav button:not(.active):hover{background:#fff}\n}\nmain.play,main.place{grid-template-columns:1.16fr 1fr;grid-template-rows:auto auto;align-content:center}\n.boardBox,.mount{padding:10px;border-radius:22px;width:min(100%,max(400px,75svh))}\n#board,#layoutView,#refBig{border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;background:#f4f3e8;box-shadow:inset 0 2px 5px #16384322}\n#layoutView{cursor:grab}#layoutView:active{cursor:grabbing}\n.pieceHead{grid-area:title;display:flex;align-items:center;justify-content:space-between;align-self:end;gap:18px;width:100%;margin-bottom:20px}\n.headText{flex:1}.headText h1,.positioner h1{font-size:clamp(25px,2.9vw,36px)}\n.meter{height:8px;border-radius:6px;background:#dbe3dd;margin-top:18px;overflow:hidden}\n#fill{background:var(--tone);height:100%;border-radius:inherit;transition:width .2s}\n#count{display:block;font-size:14px;color:var(--tone);margin:5px 0 0}\n.pattern{border:1px solid var(--rim);background:white;box-shadow:var(--float);border-radius:16px;padding:9px;flex-direction:column;gap:5px;font-size:13px}\n.pattern span{display:flex;align-items:center;gap:5px}.pattern canvas{width:clamp(105px,12vw,155px)}\n.tray{grid-area:tasks;align-self:start;min-width:0;width:100%}\n#tip{font-size:14px;color:var(--dim);min-height:26px;line-height:1.35;margin-bottom:4px}\n#paintbox{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:center;background:white;border:1px solid var(--rim);border-radius:19px;box-shadow:var(--float);padding:14px 7px 9px;gap:4px}\n.ink{flex-direction:column;gap:7px;font-size:15px;color:var(--dim);font-variant-numeric:tabular-nums;position:relative}\n.ink span{background:var(--ink);border-radius:100%;aspect-ratio:1;width:clamp(25px,85%,42px);border:1px solid #11304435;box-shadow:inset 0 -3px #102a4622,0 2px 0 #1d455111;display:grid;place-items:center}\n.ink span:after{content:'';width:31%;aspect-ratio:1;border-radius:50%;background:#143b5199;box-shadow:0 1px #ffffffa3}\n.ink[aria-pressed=true] span{outline:2.5px solid #173d51;outline-offset:2px}\n.ink[aria-pressed=true] small{color:var(--inkblue);font-weight:900}\n.ink[disabled] span{opacity:.3}\n.tools{margin-top:16px;gap:9px}\n.tools button{flex:1;min-height:46px;padding:9px 2px;gap:6px}\n.tools button[aria-pressed=true]{background:var(--tone);color:white}\n#place{margin-top:13px}\n.magnifier{position:absolute;width:100px;pointer-events:none;border:3px solid white;background:var(--cream);box-shadow:0 2px 14px #0c2e4d35;border-radius:14px;overflow:hidden}\n.positioner{grid-column:2;grid-row:1/-1}.positioner p{margin:15px 0 22px;min-height:46px}.positioner .error{color:#a73625}\n.nudge{gap:7px}.nudge button{flex:1;min-width:0;border-radius:12px;min-height:44px}.nudge #reset{flex:1.8;padding:5px;gap:5px}\n#upOne svg{transform:rotate(-90deg)}#downOne svg{transform:rotate(90deg)}\n.map,.album,.more{width:min(100%,955px)}\n.sectionTitle{margin:0 0 22px}.sectionTitle h1{margin:0 0 6px;font-size:32px}.sectionTitle>b{font-size:20px;color:var(--tone);white-space:nowrap}\n.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px}\n.tile{padding:10px 10px 15px;display:grid;grid-template-columns:minmax(0,1fr) 24px;gap:12px;border-radius:20px;text-align:left;color:var(--tone)}\n.tile canvas,.loopIcon{width:100%;aspect-ratio:1/1;grid-column:1/-1;border-radius:12px}\n.loopIcon{display:grid;place-items:center;background:repeating-linear-gradient(-45deg,var(--tint) 0 15px,#fff9e7 15px 30px);color:var(--tone)}\n.labelBlock{display:grid;gap:3px;padding-left:5px;color:var(--inkblue);line-height:1.25;min-width:0;overflow-wrap:anywhere}\n.tile.selected{border-color:var(--tone);box-shadow:0 0 0 1.5px var(--tone)}\n.pages{justify-content:center;margin:18px auto;gap:20px;font-size:14px}\n.empty,.storage{margin-top:24px;border-radius:20px;padding:20px}\n.storage p,.empty p{margin:6px 0 16px;font-size:14px}.empty{text-align:center;padding:32px 15px}\n.empty>svg{margin:0 auto 12px;color:var(--tone)}.empty .primary{max-width:230px}\n.buttons .secondary{min-height:42px;padding:8px 13px}\n.gameList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}\n.mode{border-radius:20px;padding:20px;gap:12px;text-align:left}.mode .labelBlock{flex:1}.gameIcon{background:var(--tint);border-radius:14px;color:var(--tone);padding:13px}\n.mode:nth-child(2n) .gameIcon{background:#ffe9b6;color:#9e5a19}\ndialog{border:1px solid #ddd9c8;color:inherit;background:var(--cream);width:min(430px,94vw);max-width:none;max-height:90svh;padding:20px;border-radius:25px;margin:auto;box-shadow:0 22px 65px #162e4859;text-align:center;overscroll-behavior:contain}\ndialog::backdrop{background:#112c43a1;backdrop-filter:blur(5px)}\ndialog.large,dialog.patternModal{width:min(94vw,74svh,700px)}\ndialog[open]{animation:come .18s ease-out}\n.ph{margin-bottom:14px;text-align:left}.ph h2{font-size:19px}.ph .round{flex-shrink:0}\ndialog p{margin:12px 0 15px;font-size:14px}\n.steps{list-style:none;padding:2px 0 20px;text-align:left;font-size:14px;font-weight:550}\n.steps li{display:flex;gap:16px;margin:11px 0}.steps b{color:var(--sea);font-size:17px}\n.rowButton{width:100%;margin:6px 0;justify-content:space-between;border-radius:13px}\n#sticker{width:57%;margin:auto}\n#enlarged,#refBig,.result,.reward canvas{width:100%;border-radius:12px}\n#enlarged+.primary{margin-top:12px}\n.result{-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default}\n.reward{position:relative;width:82%;margin:0 auto 28px}.medal{position:absolute;right:-11px;bottom:-18px;display:grid;place-items:center;background:#ffcb4b;border:5px solid white;width:62px;height:62px;border-radius:50%;box-shadow:var(--float);transform:rotate(12deg)}\n.medal svg{fill:#ffffea;stroke:#a94a15}\n@media(min-width:851px) and (max-width:990px){nav button{font-size:13px;padding:0 10px;gap:4px}#app nav{left:53%}.brand{font-size:20px}.part canvas{width:64px}.go .primary{font-size:15px}}\n@media(min-width:851px) and (max-height:755px){#app header{margin-bottom:15px}.paper{max-width:calc(100svh - 177px);min-width:390px}.part canvas{width:clamp(47px,9svh,69px)}.part{padding-block:7px}.strips{margin-bottom:12px}.intro{margin-bottom:10px}.go{margin-top:16px}.heading h1{font-size:32px}.heading{margin-top:0}}\n@media(max-width:850px){\n  #app{--bottom:65px;padding:calc(8px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(var(--bottom) + 18px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}\n  #app[data-view=play],#app[data-view=place]{--bottom:2px}\n  #app header{max-width:590px;height:47px;margin-bottom:10px} .brand{font-size:20px;gap:7px}.brand svg{width:37px;height:auto}\n  #app nav{position:fixed;top:auto;bottom:0;left:0;transform:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:20px 20px 0 0;background:#fffef8;width:100%;gap:1px;padding:6px max(10px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));border:1px solid var(--rim);border-bottom:0;box-shadow:0 -5px 24px #183a490a;z-index:3}\n  nav button{font-size:12px;height:51px;flex-direction:column;padding:0 4px;gap:3px;background:none;line-height:1.2}\n  nav button.active{background:var(--tint);color:var(--tone);border-radius:17px}nav .active svg{color:var(--tone)}\n  .round,.locale,.back{min-width:38px;min-height:38px}.locale,.back{padding:0 13px;font-size:13px}\n  .headerTools,.pager,.actions{gap:7px}.hTitle{font-size:15px}\n  main{max-width:590px}\n  main.home,main.play,main.place{display:flex;flex-direction:column;gap:clamp(9px,1.65svh,19px);max-width:490px;justify-content:center}\n  main.home{--art:min(100%,max(244px,calc(100svh - 487px)),420px)}\n  .heading{margin:0}.eyebrow{font-size:10px;gap:7px}.tinyDot{width:10px;height:10px;box-shadow:inset 0 0 0 3px currentColor}\n  h1,.headText h1,.positioner h1{font-size:clamp(23px,6vw,30px);margin-top:4px}\n  h2{font-size:16px}\n  .paper{width:var(--art);padding:8px 8px 4px;border-radius:18px;box-shadow:0 3px 0 #dfdece,0 8px 25px #14374612}\n  .paper:before,.paper:after{width:48px;height:15px;left:-8px;top:3px}.paper:after{left:auto;right:-8px}\n  .photo{border-radius:11px}.caption{padding:4px 0 0;min-height:35px}.toggle{min-height:31px;gap:6px;font-size:12px;padding:0 10px}.actions .round{min-height:32px;min-width:33px}\n  .intro{display:none}.tasks{width:100%}\n  .tasks .between h2{font-size:15px}.counter,.counter b{font-size:14px}\n  .strips{margin:5px 0 11px;gap:4px}.strips div{height:5px}\n  .parts{gap:9px 10px}.part{border-radius:14px;padding:7px 2px;gap:1px}\n  .part canvas{width:clamp(40px,min(13vw,6.1svh),67px);margin:0 0 2px}\n  .part b{font-size:clamp(12px,3.36vw,15px)}.part:lang(en) b{font-size:clamp(11px,3vw,14px)}\n  .part small{font-size:11px}.part em{width:17px;height:17px;top:4px;right:4px}\n  .go{margin-top:14px;gap:9px}.primary,.secondary{font-size:15px;padding:10px 11px;min-height:47px;border-radius:14px;gap:6px}.secondary{font-size:14px}\n  .home .subaction{margin-top:9px}\n  main.play{max-width:min(100%,max(380px,calc(100svh - 334px)),545px)}\n  .pieceHead{order:-1;gap:14px;margin:0}.headText{width:auto;flex:1}\n  .meter{margin-top:9px;height:6px}#count{font-size:12px;margin-top:3px}\n  .pattern{flex-direction:row-reverse;gap:6px;padding:5px 6px;border-radius:12px}\n  .pattern canvas{width:clamp(72px,11.3svh,109px)}.pattern span{font-size:11px;flex-direction:column;gap:3px}\n  .boardBox,.mount{min-width:0;width:100%;padding:7px;border-radius:16px}#board,#layoutView{border-radius:11px}\n  #tip{margin:0 0 6px;font-size:13px;min-height:18px;line-height:1.34;text-align:center}\n  #paintbox{padding:12px 6px 6px;border-radius:15px;gap:3px}.ink{font-size:14px;gap:6px}\n  .tools{margin-top:12px;gap:9px}.tools button{font-size:13px;padding-block:8px;min-height:44px;border-radius:13px}\n  .positioner{width:100%}.positioner p{margin:7px 0 12px;font-size:14px;min-height:0}\n  .sectionTitle{margin-bottom:16px}.sectionTitle h1{font-size:25px}.sectionTitle p{font-size:13px}.sectionTitle>b{font-size:17px}\n  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}\n  .tile{padding:7px 7px 12px;border-radius:15px;grid-template-columns:minmax(0,1fr) 17px;gap:8px}\n  .tile svg:not(.loopIcon svg){width:17px}.tile b{font-size:14px}.labelBlock{padding-left:2px}.tile small{font-size:11px}\n  .storage{padding:15px}.storage p{font-size:13px}\n  .gameList{grid-template-columns:1fr;gap:11px}.mode{padding:12px 14px;border-radius:16px;font-size:15px}.gameIcon{padding:9px}\n  dialog{padding:15px}.steps{font-size:14px}.ph h2{font-size:17px}\n}\n@media(max-width:850px) and (max-height:795px){\n #app header{margin:0 0 6px;height:42px}main.home,main.play{gap:10px}\n .part{padding-block:5px}.part canvas{width:clamp(39px,5.8svh,46px)}.parts{gap:8px}\n .strips{margin:4px 0 8px}.home .go{margin-top:11px}.home .primary{min-height:43px}\n main.home{--art:min(100%,max(232px,calc(100svh - 448px)),380px)}\n}\n@media(max-width:850px) and (max-height:700px){\n #app{--bottom:57px;padding-top:calc(4px + env(safe-area-inset-top))}\n #app nav button{height:45px}.intro{display:none}\n .tasks .strips{display:none}.tasks .between{margin-bottom:6px}\n .pattern canvas{width:65px}#paintbox{padding-top:10px}\n main.home{--art:min(100%,max(209px,calc(100svh - 415px)),360px)}\n .paper .caption{min-height:27px}.paper .toggle,.actions .round{min-height:28px}.part b{font-size:12px}\n}\n@media(max-width:360px){\n #app{padding-inline:11px}.brand{font-size:17px}.brand svg{width:31px}\n .round,.locale,.back{min-width:34px;min-height:35px}\n .locale,.back{padding-inline:9px}.part:lang(en) b{font-size:10.5px}\n h1,.headText h1{font-size:21px}.heading .eyebrow{font-size:10px}\n .pattern canvas{width:65px}.pattern span{font-size:10px}\n .nudge{gap:4px}.nudge #reset{font-size:12px}.positioner p{font-size:13px}\n .tile b{font-size:12px}.tile{gap:6px}.tile small{font-size:10px}\n #tip{font-size:12px}.go .primary,.go .secondary{font-size:13px}\n}\n@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}.landing{display:none}}\n/* Leave the primary action reachable even if the browser has a short viewport. */\n@media(max-width:850px){\n .tasks{position:relative}.tasks .between{margin-bottom:9px}.tasks .strips{display:grid;position:absolute;left:93px;right:50px;top:8px;margin:0}\n .home .part{padding-block:5px}.home .parts{row-gap:8px}\n .home .part canvas{width:clamp(39px,min(13vw,5.8svh),62px)}\n main.home{--art:min(100%,max(210px,calc(100svh - 541px - env(safe-area-inset-top) - env(safe-area-inset-bottom))),418px)}\n .map,.album,.more{margin:4px 0 auto}\n}\n@media(max-width:850px) and (max-height:795px){\n main.home{--art:min(100%,max(207px,calc(100svh - 506px - env(safe-area-inset-top) - env(safe-area-inset-bottom))),380px)}\n}\n@media(max-width:850px) and (max-height:700px) {\n .home .part small{display:none}.home .part .pin{width:6px;height:6px}.home .part.collected small{display:none}\n main.home{--art:min(100%,max(173px,calc(100svh - 448px - env(safe-area-inset-top) - env(safe-area-inset-bottom))),360px)}\n .home .part canvas{width:38px}.home .part{padding-block:4px}.home .tasks .between{margin-bottom:7px}\n}\n@media(max-height:600px) and (min-width:600px) {\n #app{padding:5px max(10px,env(safe-area-inset-right)) 12px max(10px,env(safe-area-inset-left))}\n #app header{height:38px;max-width:950px;margin:0 0 9px}\n #app nav{position:absolute;top:3px;bottom:auto;left:51%;transform:translateX(-50%);max-width:370px;width:auto;display:flex;border:1px solid #3259691f;padding:3px;gap:1px;border-radius:30px}\n #app nav button{flex-direction:row;font-size:11px;gap:3px;height:32px;padding:0 9px}\n nav button svg{width:16px;height:16px}\n .brand{font-size:16px;gap:5px}.brand svg{width:30px}.headerTools{gap:4px}.locale,.round,.back{min-height:32px;min-width:32px}\n main.home,main.play,main.place{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:'pic title' 'pic tasks';grid-template-rows:auto 1fr;max-width:850px;column-gap:20px;row-gap:6px;align-items:center}\n main.play,main.place{grid-template-rows:auto auto}\n main.home .paper{min-width:0;width:min(100%,max(235px,calc(100svh - 101px)));padding:6px 6px 2px;border-radius:14px}\n .heading{margin:0}.home h1,.headText h1,.positioner h1{font-size:22px;margin-top:2px}\n .intro,.home .part small,.heading .eyebrow{display:none}.tasks{align-self:start}\n .home .between{margin:0 0 6px}.home .parts{gap:7px}.home .part canvas{width:clamp(28px,10.3svh,55px);margin-bottom:1px}\n .home .part{padding:4px 0}.home .part b{font-size:11px}.go{gap:7px;margin-top:9px}\n .primary,.secondary,.go .primary,.go .secondary{padding:7px 8px;min-height:37px;font-size:13px;border-radius:12px}\n .subaction{font-size:12px;margin-top:4px;min-height:28px}\n .boardBox,.mount{min-width:0;width:min(100%,max(242px,calc(100svh - 69px)));padding:6px}\n .pieceHead{margin:0}.pattern canvas{width:77px}.pattern{padding:3px;gap:4px;flex-direction:row-reverse}\n #tip{margin:4px 0}#paintbox{padding:9px 5px 3px}.tools{margin-top:7px;gap:6px}.tools button{min-height:33px;padding:5px 1px}\n .positioner{grid-row:1/3;grid-column:2}\n .paper .caption{padding:0;min-height:30px}.paper .actions .round,.toggle{min-height:28px}\n}\n@media(max-height:600px) and (min-width:600px) and (max-width:729px){nav button svg,.brand svg{display:none}}\n@media(max-height:600px) and (min-width:600px) and (max-width:850px){.map,.album,.more{max-width:100%}.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}\n\n#touchText{color:var(--dim);font-size:12px;font-weight:600;white-space:nowrap}\n.part.chosen{background:var(--tint);border-color:var(--tone)}\n.context{font-size:13px;color:var(--sea);padding:7px 13px;border-radius:30px;background:#ddf0e7;margin-top:12px}\n#inScene{width:100%;border-radius:14px}\n@media(min-width:851px){.map{width:min(100%,955px,max(631px,calc((100svh - 333px)*1.5)))}}\n@media(max-width:850px){#touchText{font-size:11px}}\n@media(max-width:850px) and (max-height:750px){#touchText{display:none}}\n@media(max-width:850px) and (max-height:830px){.caption{gap:2px}#touchText{font-size:10px}}\n.result{max-height:51svh;object-fit:contain}.large .context{margin:10px 0 0}.large p{margin-block:9px}\n\n/* The style menu previews the current world and never writes a play record. */\n#surface{gap:5px;padding:0 12px;white-space:nowrap;color:#154d5d}\n.surfaceBox{width:min(760px,96vw)}\n.surfaceOptions,.switchSurface{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}\n.option{padding:6px 6px 13px;border:1px solid var(--rim);border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:6px;background:white;color:#21475a}\n.option canvas{border-radius:11px;width:100%;margin-bottom:4px}\n.option span{font-size:13px;color:#546673;font-weight:600}\n.option.on{box-shadow:0 0 0 2px var(--sea);background:#edf9f4}\n.surfaceBox p{margin:20px 0 3px}\n.switchSurface{padding:4px;gap:5px;border-radius:28px;background:#e6efec;margin:13px auto 0;max-width:320px;font-size:14px}\n.switchSurface button{min-height:33px;border-radius:23px;color:var(--dim)}\n.switchSurface [aria-pressed=true]{color:white;background:var(--inkblue)}\n.switchSurface+.primary{margin-top:11px}\n#variations.remixTile{opacity:1}.remixTile:disabled .loopIcon canvas{filter:saturate(.68)}\n.loopIcon{position:relative;isolation:isolate;overflow:hidden}\n#skyTile{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;z-index:-1}\n.loopIcon>svg{color:white;filter:drop-shadow(0 1px 5px #274f8a);stroke-width:2;width:29%;height:29%}\n@media(min-width:851px) and (max-width:1010px){#app nav{left:49%}.headerTools{gap:5px}#surface{padding:0 9px}.brand{font-size:19px}.brand svg{width:34px}}\n@media(max-width:850px){#surface{font-size:12px;padding:0 10px;gap:4px}.brand{font-size:19px}.brand svg{width:35px}}\n@media(max-width:402px){.surfaceOptions{gap:10px}.option{gap:3px}.option span{font-size:11px}.brand{gap:6px}.headerTools{gap:6px}.brand:lang(en){font-size:18px}.brand:lang(zh){letter-spacing:0}}\n@media(max-width:365px){#surface svg:first-child{display:none}.brand svg{width:29px}.brand:lang(en){font-size:16px}.locale{padding-inline:9px}.headerTools{gap:4px}}\n@media(max-height:600px) and (min-width:600px) and (max-width:980px){.headerTools{gap:3px}.headerTools .locale{padding:0 7px}.brand{font-size:16px}#surface svg:first-child{display:none}#app nav{left:48%}}\n@media(max-height:600px) and (min-width:600px) and (max-width:698px){#app header .brand{font-size:14px}#app header .brand svg{display:none}#app nav{left:46%}#app nav button{padding-inline:6px}}\n\n#loupe{width:100%;aspect-ratio:1;overflow:hidden;border-radius:14px;touch-action:none;user-select:none;-webkit-user-select:none;isolation:isolate}\n#loupe canvas{pointer-events:none;transform-origin:0 0;width:100%;border-radius:0;will-change:transform}\n.zoomRow{display:flex;align-items:center;gap:9px;justify-content:space-between;margin-top:8px;color:var(--dim)}\n.zoomRow small{font-size:12px}\n#zoomStep{min-height:33px;padding-inline:12px;min-width:58px;font-variant-numeric:tabular-nums}\n.artModal .switchSurface{margin-top:7px}\n#app header #surface{white-space:nowrap}\n#app header .brand{flex-shrink:0}\n@media(max-width:355px){.headerTools button#surface{font-size:11px;padding-inline:7px}#app header .brand{font-size:16px}}\n@media(min-width:851px){dialog.artModal{width:min(94vw,calc(84svh - 108px),850px);min-width:330px}}\n@media(max-width:850px) and (orientation:landscape){dialog.artModal{width:max(265px,69svh)}}\n\n\n@media(max-width:540px){\n .surfaceOptions{grid-template-columns:1fr;gap:8px}\n .surfaceOptions .option{display:grid;grid-template-columns:min(26vw,103px) 1fr;grid-template-rows:1fr 1fr;column-gap:14px;row-gap:4px;text-align:left;padding:6px}\n .surfaceOptions .option canvas{grid-row:1/3;grid-column:1;margin:0}\n .surfaceOptions .option b{align-self:end}\n .surfaceOptions .option span{align-self:start;font-size:12px}\n .surfaceBox p{margin-top:12px;font-size:13px}\n}\n/* The remix action spans the map after its two rows of complete worlds. */\n#variations.remixTile{grid-column:1/-1;grid-template-columns:clamp(72px,15vw,128px) 1fr 24px;align-items:center;padding:9px}\n#variations .loopIcon{grid-column:1;aspect-ratio:1.62}\n#variations .loopIcon>svg{width:50%;height:54%}\n/* The studio lives above the old screens, with the same navigation dock\n   on every browsing surface. Gameplay keeps the full viewport. */\n:host{--deep:#123c4f;--sea:#007969;--mint:#dbf1ea;--pale:#f1f6f4;--inkblue:var(--deep);--glass:#fffffff2;--dim:#486573;--rim:#d6e5e1;--foot:calc(70px + env(safe-area-inset-bottom))}\n:host([data-remote]){pointer-events:none}\n#app[data-view=remote]{background:transparent;padding:0;overflow:hidden}\n#app[data-view=remote]>:not(nav){display:none!important}\n#app[data-view=remote]>nav{pointer-events:auto}\n#app:not([data-view=play],[data-view=place],[data-view=remote]){\n padding:calc(14px + env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) calc(var(--foot) + 21px) max(24px,env(safe-area-inset-left));\n background:radial-gradient(ellipse at 10% 90%,var(--tint),transparent 52%),linear-gradient(138deg,#faf9f3,#f8fcfa 63%,#f6f4ec)\n}\n#app nav:not([hidden]){\n position:fixed;inset:auto 0 0;transform:none;max-width:none;width:100%;height:var(--foot);margin:0;\n background:var(--glass);border:0;border-top:1px solid var(--rim);border-radius:0;box-shadow:0 -7px 30px #173e5006;\n display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:2px;\n padding:4px max(env(safe-area-inset-right),calc((100vw - 740px)/2),8px) calc(4px + env(safe-area-inset-bottom)) max(env(safe-area-inset-left),calc((100vw - 740px)/2),8px);\n z-index:9;backdrop-filter:blur(15px)\n}\n#app nav:not([hidden]) button{font-size:15px;line-height:1;flex-direction:row;gap:9px;height:48px;border-radius:17px;padding:0 7px;letter-spacing:.02em;color:#58747d}\n#app nav:not([hidden]) button.active{color:var(--sea);background:var(--mint);font-weight:850}\n#app nav:not([hidden]) svg{width:23px;height:23px;display:block;color:inherit}\n#app:not([data-view=play],[data-view=place]) header{margin:0 auto 14px;max-width:1050px;height:47px}\n#app header .brand{letter-spacing:0;font-weight:900;font-size:22px}\n#app header .brand:lang(en){letter-spacing:-.65px}\n.brandBeads{display:inline-flex;gap:3px;align-items:center;--size:14px}\n.brandBeads i{width:var(--size);height:var(--size);border-radius:50%;background:radial-gradient(circle,white 0 17%,transparent 20%),var(--sea)}\n.brandBeads i+i{background-color:#ffb53f}.brandBeads i:last-child{background-color:#ee7452}\n#settings.plain,#app header #surface{height:39px;min-height:39px;font-size:14px;gap:6px;white-space:nowrap}\n#app header #surface{background:var(--mint);border:none;color:#006e60;box-shadow:none;padding:0 14px}\n#app header #surface svg:first-child{display:none}\n#settings.plain{padding:0 4px;color:var(--dim);font-weight:700}\n.settings .rowButton{justify-content:start;gap:14px;background:white;border:1px solid var(--rim);box-shadow:none;min-height:54px}\n.settings .rowButton b{margin-left:auto;color:var(--sea)}\n.settings p,.picker p{margin-bottom:0}\n.textlink{min-height:42px;gap:4px;color:var(--sea);font-size:15px;white-space:nowrap}\n#app main.home{grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);grid-template-rows:min-content min-content;\n gap:0 clamp(34px,5vw,74px);align-items:center;align-content:center;max-width:1050px;--art:min(100%,max(292px,calc(100dvh - var(--foot) - 123px)))}\n.home .heading{margin:0 0 16px;align-items:flex-end;align-self:end}\n.home h1{margin:10px 0 0;text-wrap:balance}\n.home .eyebrow{color:var(--sea)}\n.home .frame{grid-area:pic;isolation:isolate;position:relative;width:var(--art);justify-self:center;min-width:0;align-self:center}\n.home .photo{border-radius:25px;box-shadow:0 18px 40px -15px #12384b3b,0 0 0 1px #163e5112;background:var(--tint)}\n.frame .tag,.frame #expand,.frame #toggle{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;background:#123b50e8;color:white;font-size:14px;font-weight:750;box-shadow:0 2px 12px #13223920;border:0;border-radius:30px;backdrop-filter:blur(6px)}\n.frame .tag{top:14px;left:14px;padding:7px 15px;pointer-events:none}\n.frame #expand{top:13px;right:13px;min-width:37px;min-height:37px;background:#123b50ad}\n.frame #toggle{bottom:14px;right:14px;background:#fffffff2;color:#075e56;padding:0 19px;min-height:37px}\n.home .blurb{font-weight:550;font-size:16px;margin:0 0 26px}\n.home .tasks{align-self:start;display:flex;gap:0;justify-content:start}\n#app .home .between{margin:0;min-height:44px}\n.home .between h2{font-size:18px;letter-spacing:.01em}\n#app .home .strips{position:static;display:grid;gap:5px;margin:3px 0 0}\n.home .strips div{border:none;background:#dfebe7;height:7px}\n.home .strips .filled{background:var(--sea)}.home .strips .started{background:#ffb642}\n.upcoming{display:flex;align-items:center;gap:13px;min-width:0;min-height:100px;font-weight:620;font-size:16px;color:var(--dim);line-height:1.35}\n.upcoming canvas{width:72px;flex-shrink:0}.upcoming span{flex:1;min-width:0;overflow-wrap:anywhere}.upcoming svg{color:var(--sea)}\n#download{font-size:14px;flex:none}\n#go,.primary{border:0;background:#096460;box-shadow:0 3px 7px #143d4c10;color:white}\n#go{font-size:20px;min-height:60px;letter-spacing:.02em;line-height:1.2}\n#go:hover,.primary:hover{background:#00514e}\n#carry{text-align:center}#resumeLast{max-width:100%;overflow:hidden;white-space:normal;font-size:14px;overflow-wrap:anywhere}\n.picker{width:min(94vw,510px);padding:21px;background:#fffefb}\n.picker .go{margin-top:16px}.picker .go>*{flex:1}\n.picker .part{gap:6px;justify-content:start;box-shadow:none;background:#f7faf7;border-color:var(--rim)}\n.picker .part canvas{width:min(18vw,90px)}\n.picker .part.current{border-color:var(--sea);box-shadow:0 0 0 1px var(--sea);background:white}\n.picker .part.collected{background:var(--mint)}\n.picker .part b{flex:1;display:flex;align-items:center}\n.picker .part b:lang(en){font-size:13px}\n.picker .part small{font-size:12px}\n.picker .subaction{color:var(--sea)}\n/* Secondary destinations use artwork drawn from the actual pattern library. */\n#app main:is(.create,.games,.mine,.album){max-width:790px;margin:18px auto auto}\n.sectionTitle h1{font-size:30px;margin:0}\n.sectionTitle{margin-bottom:18px}\nmain:is(.create,.games,.mine)>h2{margin:28px 0 13px}\n.feature{width:100%;border-radius:24px;position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;text-align:left;justify-content:space-between;gap:8px;padding:25px clamp(24px,5vw,50px);background:linear-gradient(120deg,#cfeee6,#b0e9dd);min-height:196px}\n.feature>span:first-child{display:flex;flex-direction:column;align-items:flex-start;gap:7px;max-width:60%}\n.feature b{font-size:25px;font-weight:900;letter-spacing:.01em;line-height:1.15}\n.feature small{font-weight:600;line-height:1.45;font-size:15px}\n.feature strong{font-size:15px;display:flex;justify-content:center;align-items:center;gap:6px;border-radius:14px;background:#07675e;color:white;padding:11px 18px;margin-top:14px}\n.samples{position:relative;width:39%;height:130px;max-width:266px}\n.samples canvas{position:absolute;border-radius:16%;padding:6px;background:white;aspect-ratio:1;top:0;width:min(63%,140px);box-shadow:0 4px 12px #213b4323;left:3%;transform:rotate(-11deg)}\n.samples #pupDots{transform:rotate(12deg);right:4%;left:auto;top:6px}\n.feature.daily{background:linear-gradient(120deg,#ffedc6,#ffdd99)}\n.feature.daily strong{background:#85451d}\n.samples.gift:before,.samples.gift:after{content:'✦';color:#fffef7;position:absolute;top:0;right:5%;font-size:32px}\n.samples.gift:after{top:auto;bottom:0;left:0;right:auto}\n.samples.gift canvas{left:50%;transform:translateX(-50%) rotate(9deg);width:min(88%,132px);padding:9px}\n.lineLinks{display:flex;gap:20px;align-items:center;justify-content:space-evenly;padding:6px 0;color:var(--sea);font-size:14px}\n.lineLinks button{flex:1;min-height:42px;gap:4px}\n.lineLinks button+button{position:relative}\n.lineLinks button+button:before{content:'';position:absolute;height:17px;background:#cfddda;width:1px;left:-10px}\n.mode,.tile,.storage,.empty{box-shadow:none;border:1px solid var(--rim);background:#fff}\n.mode{border-radius:17px;gap:8px;padding:15px;min-height:83px}\n.mode .gameIcon{border-radius:14px;padding:12px;background:var(--mint);color:var(--sea)}\n.mode:nth-child(2n) .gameIcon{background:#ffedd6;color:#99512b}\n.mode:nth-child(3n) .gameIcon{background:#e7e9fc;color:#5752aa}\n.mode:nth-child(4n) .gameIcon{background:#fce3e2;color:#a64f60}\n.mode .labelBlock{gap:5px}.mode b{font-size:17px}.mode small{font-size:13px;font-weight:500}\n.mode>svg{color:#739598}\n.localNote{text-align:center;margin:26px 0 5px;font-size:13px}\n.categories{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:4px;border-radius:17px;background:#e6f1ed}\n.categories button{min-height:41px;color:var(--dim);border-radius:14px;font-size:15px}\n.categories [aria-pressed=true]{color:var(--sea);background:white;box-shadow:0 1px 5px #28445814}\n#portfolio{margin-top:9px}#portfolio .between{justify-content:start;gap:17px}\n#portfolio .between button{font-size:14px;min-height:43px}\n#portfolio .between .textlink{margin-left:auto;font-size:13px}\n#portfolio [aria-pressed=true]{color:var(--sea)}\n#portfolio .between [aria-pressed=true]:not(:disabled){text-decoration:underline;text-underline-offset:5px}\n#portfolio .newWork{width:100%;border-radius:14px;border:1px dashed #96bfb4;color:var(--sea);font-size:15px;background:#f4fcf8;min-height:85px}\n#portfolio .rail{display:flex;gap:12px;overflow:auto;padding:4px 3px 10px;scroll-snap-type:x proximity}\n.work{align-items:flex-start;flex:none;scroll-snap-align:start;flex-direction:column;width:146px;gap:4px;font-size:15px;text-align:left}\n.work canvas{width:100%;border-radius:15px;background:#e8f4ef;aspect-ratio:1}\n.work b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}\n.work small{font-size:12px;color:var(--dim)}\n#portfolio .gameList{margin-top:15px}\n@media(hover:hover){\n .textlink:hover,#settings:hover{color:#00493f}\n #app nav:not([hidden]) button:not(.active):hover{background:#eef7f4}\n .feature:hover .samples{scale:1.025}\n}\n@media(max-width:850px){\n :host{--foot:calc(65px + env(safe-area-inset-bottom))}\n #app:not([data-view=play],[data-view=place],[data-view=remote]){\n  background:linear-gradient(167deg,#fffefb 0%,#fff 52%,#f8fbf8 100%);padding:calc(10px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(var(--foot) + 16px) max(20px,env(safe-area-inset-left))}\n #app:not([data-view=play],[data-view=place]) header{height:44px;margin:0 auto 10px;max-width:530px}\n #app nav:not([hidden]) button{height:54px;flex-direction:column;font-size:12px;gap:5px}\n #app nav:not([hidden]) button.active{color:var(--sea);background:none}\n #app header .brand{font-size:20px;gap:8px}.brandBeads{--size:12px}\n #settings.plain,#app header #surface{font-size:13px;height:38px;min-height:38px}\n #app header #surface{padding-inline:12px}\n #app main.home{display:flex;flex-direction:column;gap:0;max-width:530px;justify-content:center;--extra:0px;--art:min(100%,max(210px,calc(100dvh - var(--foot) - 316px - var(--extra) - env(safe-area-inset-top))))}\n #app main.home.hasCarry{--extra:45px}\n .home .heading{margin:0 0 clamp(10px,2dvh,22px);align-items:center}\n .home h1{font-size:clamp(23px,6.7vw,32px);margin:0}\n .home .eyebrow,.home .blurb{display:none}\n .textlink{font-size:15px}\n .home .frame{align-self:center}\n .home .photo{border-radius:19px;box-shadow:0 0 0 1px #173d5312,0 9px 24px #203d4f09}\n .frame .tag{left:12px;top:12px;font-size:13px;padding:6px 13px}\n .frame #toggle,.frame #expand{font-size:14px;min-height:35px}\n .frame #expand{top:10px;right:10px;min-width:35px}\n .frame #toggle{bottom:11px;right:11px;padding:0 16px}\n .home .tasks{margin-top:10px}\n .home .between h2{font-size:17px}\n #app .home .strips{margin-top:2px}.home .strips div{height:6px}\n .upcoming{min-height:clamp(55px,7.5dvh,76px);font-size:15px;gap:10px}\n .upcoming canvas{width:40px}\n #download{font-size:13px;gap:4px}\n #go{font-size:19px;min-height:55px;border-radius:17px}\n #app main:is(.create,.games,.mine,.album){margin-top:10px;max-width:580px}\n .sectionTitle h1{font-size:26px}.sectionTitle{margin-bottom:16px}\n main:is(.create,.games,.mine)>h2{font-size:18px;margin:18px 0 12px}\n .gameList{grid-template-columns:1fr;gap:10px}\n .mode{min-height:74px;padding:12px;border-radius:16px;gap:7px}\n .mode .gameIcon{padding:10px}.mode b{font-size:16px}.mode small{font-size:13px}\n .slim .mode{min-height:66px;padding:10px}.slim .gameIcon{padding:9px}\n .feature{min-height:164px;padding:21px 19px;border-radius:20px}\n .feature b{font-size:22px}.feature small{font-size:13px}\n .feature strong{font-size:14px;margin-top:9px;padding:10px 13px}\n .samples{height:min(22vw,115px)}.samples canvas{padding:4px;left:-5%;border-radius:12px}\n .samples #pupDots{right:0;top:13px}\n .samples.gift canvas{top:50%;transform:translate(-50%,-50%) rotate(9deg);width:min(80%,114px)}\n .samples.gift:before,.samples.gift:after{font-size:18px;right:-5px}\n .lineLinks{padding:3px 0}\n .localNote{margin-top:18px}\n .work{width:35%}.work b{font-size:14px}\n}\n@media(max-width:380px){\n #app:not([data-view=play],[data-view=place],[data-view=remote]){padding-inline:max(13px,env(safe-area-inset-left))}\n #app header .brand{font-size:17px;gap:6px}.brandBeads{--size:10px}\n #settings.plain,#app header #surface{font-size:12px;gap:3px}#settings.plain svg{display:none}\n .home .between h2{font-size:16px}\n .upcoming canvas{width:32px}.upcoming{font-size:14px;gap:6px}\n .picker{padding:15px}.picker .part b:lang(en){font-size:11.5px}.picker .part small{font-size:10px}\n .feature{padding:18px 14px}.feature b{font-size:20px}\n .mode small{font-size:12px}\n #portfolio .between{gap:10px}#portfolio .between button,#portfolio .between .textlink{font-size:12px}\n .categories button{font-size:13px}\n}\n@media(max-height:735px) and (max-width:850px){\n :host{--foot:calc(58px + env(safe-area-inset-bottom))}\n #app nav:not([hidden]) button{height:48px;gap:3px}\n #app:not([data-view=play],[data-view=place]) header{height:39px;margin-bottom:6px}\n #app main.home{--art:min(100%,max(175px,calc(100dvh - var(--foot) - 270px - var(--extra) - env(safe-area-inset-top))))}\n .home .heading{margin-bottom:7px}.home h1{font-size:23px}\n .home .tasks{margin-top:2px}\n .upcoming{min-height:49px;font-size:14px}\n .upcoming canvas{width:31px}\n #go{min-height:49px;font-size:17px}\n}\n@media(max-height:600px) and (min-width:600px){\n :host{--foot:calc(45px + env(safe-area-inset-bottom))}\n #app:not([data-view=play],[data-view=place],[data-view=remote]){padding-top:calc(4px + env(safe-area-inset-top));padding-bottom:calc(var(--foot) + 7px)}\n #app:not([data-view=play],[data-view=place]) header{max-width:970px;height:36px;margin:0 auto 5px}\n #app nav:not([hidden]) button{height:35px;flex-direction:row;font-size:13px;gap:5px}\n #app nav:not([hidden]) svg{width:19px;height:19px}\n #app main.home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:min-content min-content;gap:0 20px;max-width:900px;--art:min(100%,max(210px,calc(100dvh - var(--foot) - 66px)))}\n .home .heading{margin:0;align-items:center}\n .home .eyebrow,.home .blurb{display:none}\n .home .heading h1{margin:0;font-size:22px}\n .home .between h2{font-size:15px}\n .textlink{font-size:13px;min-height:37px}\n .home .tasks{margin:0}\n .upcoming{font-size:13px;min-height:52px;gap:6px}\n .upcoming canvas{width:32px}\n #go{font-size:16px;min-height:44px}\n #resumeLast{font-size:12px;min-height:30px}\n .gameList{grid-template-columns:1fr 1fr}\n #app main:is(.create,.games,.mine,.album){max-width:900px}\n}\n\n@media(min-width:851px) and (min-height:601px){\n #app main.home{grid-template-rows:1fr 1.6fr}\n .home .tasks{margin-top:0}\n}\n@media(min-width:361px) and (max-width:850px) and (min-height:780px){\n main.games .gameList{gap:8px}\n main.games .mode{min-height:68px;padding-block:9px}\n}\n/* Handcraft board. Colors and surfaces are shared with every 2D bead desk. */\n#app[data-view=play],#app[data-view=place]{\n background:var(--bench-bg);font-family:var(--bench-font);color:var(--bench-ink);\n padding:8px max(14px,env(safe-area-inset-right)) calc(13px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));\n padding-top:calc(8px + env(safe-area-inset-top))\n}\n#app:is([data-view=play],[data-view=place]) header{max-width:1050px;min-height:40px;height:auto;gap:6px;margin-bottom:13px}\n#app:is([data-view=play],[data-view=place]) header button{min-height:40px;background:var(--bench-paper);border-color:var(--bench-line);box-shadow:var(--bench-key)}\n#app[data-view=play] .hTitle{font-size:16px;text-align:center}\n.play .boardBox,.place .mount{\n background:var(--bench-paper);border:1px solid var(--bench-line);box-shadow:var(--bench-depth);padding:8px;border-radius:19px\n}\n#board{background:var(--bench-board);box-shadow:var(--bench-edge);border-radius:12px}\n.play .headText h1{letter-spacing:0;margin:4px 0;line-height:1.2}\n.play .eyebrow{font-size:12px;color:var(--bench-sea);letter-spacing:.6px}\n.play #count{font:700 14px/1.25 var(--bench-font);color:var(--bench-dim);margin-top:3px}\n.play #pattern{flex-direction:column;min-height:42px;min-width:72px;padding:0 13px;background:var(--bench-soft);color:var(--bench-dark);border:0;border-radius:14px;box-shadow:var(--bench-key)}\n.play #pattern:has(canvas){background:white;padding:5px 6px;gap:3px}\n.play #pattern span{font-size:14px;flex-direction:row;gap:6px}\n.play #pattern canvas{width:min(24vw,15svh,160px);background:var(--bench-board);border-radius:8px}\n.play #tip{color:var(--bench-sea);font:650 14px/1.35 var(--bench-font);min-height:20px;text-align:center;margin:3px 0 9px}\n.play #paintbox{padding:8px;gap:4px;border-color:var(--bench-line);border-radius:18px;box-shadow:var(--bench-key)}\n.play .ink{\n width:100%;min-width:0;min-height:45px;display:grid;grid-template-columns:100%;place-items:center;gap:0;border-radius:12px;padding:1px;\n background:transparent;\n}\n.play .ink canvas{width:min(86%,43px);height:auto;pointer-events:none}\n.play .ink[aria-pressed=true]{background:var(--bench-soft);box-shadow:inset 0 0 0 2px var(--bench-sea)}\n.play .ink.suggested{outline:3px solid #b65200;outline-offset:1px}\n.play .tools{gap:7px;margin-top:11px}\n.play .tools button{color:var(--bench-ink);font-size:14px;background:var(--bench-paper);border-radius:14px;border:1px solid var(--bench-line);box-shadow:var(--bench-key);gap:5px;min-height:45px}\n.play .tools button[aria-pressed=true]{background:var(--bench-dark);color:white;border-color:transparent}\n.play #place,.place #apply{background:var(--bench-dark);box-shadow:var(--bench-key);border-radius:14px;color:white}\n@media(max-width:850px) and (min-height:601px),(max-width:599px){\n #app:is([data-view=play],[data-view=place]) header{max-width:530px}\n #app main.play{max-width:min(100%,max(270px,calc(100svh - 320px)),530px);gap:clamp(8px,1.1svh,12px)}\n .play .pieceHead{min-height:70px;gap:6px}\n .play .headText h1{font-size:clamp(21px,5.9vw,29px)}\n}\n@media(max-width:450px){\n .play .tools button{flex-direction:column;gap:4px;min-height:50px;font-size:13px;padding:5px 1px}\n .play .tools svg{height:18px;width:18px}\n}\n@media(max-width:360px){\n #app[data-view=play] .hTitle{font-size:14px}\n #app:is([data-view=play],[data-view=place]) header button{padding-inline:10px;min-height:36px;min-width:36px}\n #app:is([data-view=play],[data-view=place]) header .round{padding:0}\n .play #count,.play #tip{font-size:13px}\n}\n@media(min-width:600px) and (max-height:600px){\n .play #tip{margin:5px 0}.play .tools{margin-top:5px}.play .tools button{min-height:36px}\n .play #paintbox{padding:5px}.play .ink{min-height:32px}\n .play .ink canvas{width:min(84%,28px)}.play .headText h1{font-size:20px}\n}\n#app:is([data-view=play],[data-view=place]) header .round{width:40px;min-width:40px;flex:none}\n@media(max-width:360px){\n #app:is([data-view=play],[data-view=place]) header .round{width:36px;min-width:36px}\n}\n\n/* Quick picks use the actual chart. A card is a single focus and touch target. */\n#shortStart{flex:none;gap:2px;border-radius:15px;min-height:44px;font-size:14px;color:#05695e;background:#def1eb;padding:0 11px}\n.quickPick{background:#fffdf7}\n.quickPick p{text-align:left;color:var(--dim);margin:4px 0 14px}\n.quickCard,#nextPrize{display:flex;align-items:center;gap:14px;text-align:left;width:100%;border-radius:18px;line-height:1.3}\n.quickCard{padding:10px 15px 10px 10px;background:#f1f6f3;border:1px solid #dfebe5;color:var(--deep)}\n.quickCard+.quickCard{margin-top:9px}\n.quickCard:hover,#shortStart:hover{background:#d3f1e7}\n.quickCard canvas,#nextThumb{flex:none;width:clamp(59px,19vw,80px);border-radius:13px;background:#fffdf7;padding:4px;box-shadow:0 2px 5px #123c4f0c}\n.quickCard span,#nextPrize span{flex:1;min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}\n.quickCard b,#nextPrize b{font-size:17px}\n.quickCard small,.quickCard em,#nextPrize small{font-size:13px;font-weight:620}\n.quickCard small{color:var(--dim)}.quickCard em{font-style:normal;color:var(--sea);font-weight:750}\n.certificate .reward{width:min(82%,max(128px,calc(88svh - 282px)));margin:0 auto 21px}\n.certificate .medal{height:46px;width:46px;bottom:-11px;right:-10px;border-width:3px}\n#prize{box-shadow:var(--float);border:4px solid white;border-radius:19px}\n.prizeActions{min-width:0}.prizeActions h2{font-size:clamp(17px,5vw,22px);line-height:1.23}\n.prizeActions p{margin:5px 0 12px;color:var(--sea);font-size:14px}\n.prizeActions .notSaved{background:#fff0d5;border-radius:11px;color:#80330e;padding:5px}\n#nextPrize{gap:11px;padding:10px 13px 10px 10px;background:linear-gradient(118deg,#105e5d,#007267);color:white;white-space:normal}\n#nextPrize:hover{background:#095854}\n#nextPrize small{color:#dcfff4}\n#nextThumb{width:53px;padding:2px}\n.prizeTools{display:flex;justify-content:space-evenly;gap:8px;flex-wrap:wrap;margin-top:6px}\n.prizeTools button{font-size:14px;min-height:44px}\n#backupPrize{color:#893e10}\n.certificate .ph{margin-bottom:10px}\n@media(max-width:375px){\n #shortStart{padding:0 7px;font-size:12px}\n .quickCard{gap:10px;padding:9px}\n #nextPrize{padding:8px;gap:8px}\n .prizeTools button{font-size:13px}\n}\n@media(max-height:540px) and (min-width:490px){\n dialog.certificate[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,1.25fr);column-gap:19px;align-items:center;width:min(92vw,670px);max-height:95svh;padding:11px 17px}\n .certificate .ph{grid-column:1/-1;margin:0 0 6px}\n .certificate .reward{width:min(100%,max(110px,calc(88svh - 76px)));margin:0 auto 9px}\n .prizeActions p{margin-bottom:7px}\n .prizeTools{margin-top:2px}\n #nextThumb{width:44px}\n}\n/* Same camera controls inside the scene shadow tree and the two older desks. */\n:is(.handTable,.play) button.pv-view{\n display:inline-flex;flex:none;align-items:center;justify-content:center;gap:5px;order:1;min-width:0;width:auto;height:42px;\n border-radius:14px;padding:0 11px;border:1px solid #b9d9cf;background:var(--bench-paper);color:var(--bench-dark);\n box-shadow:var(--bench-key);font:760 14px/1.1 var(--bench-font);letter-spacing:0\n}\n.play .pieceHead .headText{flex:1;min-width:0}\n.play .pieceHead .pv-view{order:0;margin-right:-8px}\n:is(.handTable,.play) button.pv-view[aria-pressed=true]{background:var(--bench-dark);color:white;border-color:var(--bench-dark)}\n:is(.handTable,.play) button.pv-view svg,.pv-panel button svg{width:18px;height:18px;display:block;flex:none;stroke:currentColor;fill:none}\n.pv-guide,.pv-panel{position:absolute;z-index:1;left:50%;transform:translateX(-50%);white-space:nowrap;color:#22505b;letter-spacing:0;user-select:none;-webkit-user-select:none}\n.pv-guide{top:calc(8px + 2.6%);pointer-events:none;font:650 12px/1.2 var(--bench-font);padding:3px 9px;border-radius:20px;background:#f8fffcbd}\n.pv-panel{bottom:calc(9px + 1.6%);display:flex;align-items:center;gap:1px;box-shadow:0 2px 7px #143a4521;background:#ffffffed;padding:3px;border-radius:15px}\n.pv-panel[hidden],.pv-guide[hidden],#mat8:has(#ref5:not([hidden])) :is(.pv-panel,.pv-guide){display:none!important}\n.boardBox .magnifier{z-index:2}\n:is(.handTable,.play) .pv-panel button{\n border:none;box-shadow:none;border-radius:12px;background:transparent;color:#155763;padding:0;min-width:0;width:35px;height:34px;\n display:inline-flex;align-items:center;justify-content:center;gap:4px;font:760 13px/1 var(--bench-font);letter-spacing:0;touch-action:manipulation\n}\n:is(.handTable,.play) .pv-panel button.pv-lock{width:auto;padding:0 10px;background:var(--bench-soft);color:var(--bench-dark);margin-right:4px}\n:is(.handTable,.play) .pv-panel .pv-lock[aria-pressed=true]{background:var(--bench-dark);color:white}\n:is(.handTable,.play) .pv-panel button.pv-fit{font-variant-numeric:tabular-nums;width:41px}\n:is(.handTable,.play) .pv-panel button:disabled{opacity:.36}\n:is(.handTable,.play) canvas[data-view]{touch-action:none;-webkit-touch-callout:none}\n:is(.handTable,.play) canvas.pv-free[data-view]{cursor:grab}\n:is(.handTable,.play) canvas.pv-free[data-view]:active{cursor:grabbing}\n@media(max-width:850px),(max-height:600px){\n .play .pieceHead .pv-view{margin-right:0}\n :is(.handTable,.play) button.pv-view{padding-inline:8px}\n #workshop.handTable .heading8 button.pv-view{padding-inline:7px}\n}\n@media(max-width:365px),(max-height:520px){\n :is(.handTable,.play) button.pv-view{flex-direction:column;gap:1px;padding:0 7px;font-size:12px;min-width:42px}\n :is(.handTable,.play) .pv-panel button{height:28px;width:30px}\n .pv-guide{font-size:11px;top:11px}\n .pv-panel{bottom:12px}\n}\n\n/* Use the board's existing hint area and the non-interactive wordmark.\n   Neither status takes space from the board or changes control positions. */\n.play .tipLine {\n  display:grid;\n  place-items:center;\n  height:32px;\n  min-width:0;\n}\n.play .tipLine #tip {\n  min-height:0;\n  margin:0;\n  line-height:1.15;\n}\n.brandSlot {\n  flex:1;\n  min-width:0;\n  display:grid;\n  align-items:center;\n}\n.brandSlot > * { grid-area:1/1 }\n.fileStatus {\n  display:grid;\n  align-items:center;\n  margin:6px 0 16px;\n}\n.fileStatus > * { grid-area:1/1 }\n.storage .fileStatus p { margin:0 }\n.fileStatus #toast {scroll-margin-block:10px calc(var(--foot) + 10px)}\n.fileStatus #toast:not([hidden]) + p,\n.tipLine #toast:not([hidden]) + #tip,\n.brandSlot #toast:not([hidden]) + .brand { visibility:hidden }\n.tipLine > * { grid-area:1/1 }\n#app #toast {\n  position:static;\n  transform:none;\n  max-width:100%;\n  width:100%;\n  min-width:0;\n  margin:0;\n  padding:0 3px;\n  background:#fff0ce;\n  box-shadow:none;\n  border-radius:8px;\n  color:#694009;\n  font-size:13px;\n  font-weight:650;\n  line-height:16px;\n  text-wrap:balance;\n  overflow-wrap:anywhere;\n  pointer-events:none;\n}\n.play #toast { font-family:var(--bench-font) }\n@media(max-width:370px), (max-height:600px) {\n  #app #toast {font-size:12px;line-height:15px}\n  #app .brandSlot #toast {font-size:11px;line-height:14px}\n}\n/* Reserve enough room for two lines and the full toolbar on short phones. */\n@media(max-width:430px) and (max-height:680px) and (orientation:portrait) {\n  #app[data-view=play] {\n    padding-top:calc(4px + env(safe-area-inset-top));\n    padding-bottom:calc(6px + env(safe-area-inset-bottom));\n  }\n  #app[data-view=play] header {margin-bottom:3px}\n  #app main.play {gap:5px}\n  .play .pieceHead {min-height:60px}\n  .play .headText h1 {font-size:clamp(17px,5vw,21px);line-height:1.1;margin:2px 0}\n  .play #count {font-size:12px;line-height:1.2;margin-top:0}\n  .play #pattern {padding-inline:8px;min-width:58px}\n  .play #pattern span {font-size:13px}\n  .play #paintbox {padding:5px}\n  .play .tools,.play #place {margin-top:6px}\n}\n/* On compact landscape phones the original one-column board scrolls the\n   hint area off screen. Keep the same two columns as larger phones. */\n@media(min-width:500px) and (max-width:599px) and (max-height:480px) and (orientation:landscape) {\n  #app main.play {\n    display:grid;\n    grid-template-columns:minmax(0,1fr) minmax(245px,1.05fr);\n    grid-template-rows:auto auto;\n    gap:4px 12px;\n    max-width:100%;\n  }\n  .play .boardBox {width:min(100%,calc(100svh - 76px));padding:6px}\n  .play .headText h1 {font-size:17px}\n  .play #count {font-size:12px}\n  .play #paintbox {padding:5px}\n  .play .ink {min-height:32px}\n  .play .ink canvas {width:min(84%,28px)}\n  .play .tools {margin-top:5px}\n  .play .tools button {min-height:36px}\n}\n\n/* Scene import lives in the existing shadow root and native, scrollable dialog. */\ndialog.diffModal {\n  width:min(94vw,462px);\n  max-height:92vh;max-height:92svh;\n  padding:16px 18px 12px;\n  overflow:auto;\n  overflow-wrap:anywhere;\n  font-variant-numeric:tabular-nums;\n  --diffSea:#086b60;\n}\n.diffModal .ph{margin:0 0 10px}\n.diffModal .ph h2{line-height:1.25}\n.diffTotals,.diffCaption,.diffNav,.diffPills,.diffArt span,.diffTabs {\n  display:flex;align-items:center;justify-content:center;gap:8px;\n}\n.diffTotals{\n  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);\n  background:#e4f0e9;color:#365e60;font-size:13px;\n  border-radius:14px;padding:10px 4px;gap:2px;\n}\n.diffTotals b{color:#124b47;font-size:15px;white-space:nowrap}\n.diffTotals svg{color:var(--diffSea)}\n.diffCaption{justify-content:space-between;text-align:left;margin:15px 0 10px}\n.diffCaption small,.diffDrafts small{display:block;color:var(--dim);font-size:12px;font-weight:600}\n.diffCaption h3{font-size:18px;line-height:1.3;margin:2px 0 0}\n.diffNav{font-size:13px;color:var(--dim);white-space:nowrap;gap:7px}\n.diffNav .round{min-width:39px;min-height:39px}\n.diffNote{font-size:13px;color:#833e1b;text-align:left;margin:-4px 0 9px}\n.diffBoards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}\n.diffArt{display:flex;flex-direction:column;align-self:start;gap:6px;padding:0;border-radius:13px}\n.diffArt span{width:100%;color:var(--dim);justify-content:space-between;padding:0 4px;font-size:13px}\n.diffArt canvas,#diffZoom,.diffDrafts canvas{\n width:100%;height:auto;border-radius:13px;background:#f2f6f0;\n border:1px solid #d0ded3;box-shadow:inset 0 2px 5px #16423d0c;\n}\n.diffArt strong{font-size:13px}\n.diffPills {gap:6px;margin:11px 0 4px}\n.diffPills span{flex:1;display:flex;justify-content:center;gap:5px;align-items:center;\n font-size:13px;font-weight:650;padding:6px 3px;border-radius:10px;line-height:1.35}\n.diffPills b{font-weight:850}\n.diffAdded {color:#006357;background:#dcf1e9}\n.diffRemoved {color:#9f381f;background:#ffe8de}\n.diffChanged {color:#733d8d;background:#f0e4fc}\n.diffPills .neutral {color:#506c70;background:#eef1ee}\n.diffLegend,.diffModal .diffSmall,#diffMeta p{color:var(--dim);font-size:12px;line-height:1.4}\n.diffLegend{margin-top:7px}\n#diffMeta p{margin:9px 0 0;text-align:left}\n.diffModal .diffActions {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.48fr);gap:10px;margin:15px 0 5px}\n.diffModal .diffActions button,.diffModal #keep,.diffModal #backToReview,.diffModal #restoredHome {\n width:100%;min-height:44px;font-size:15px;padding:9px;border-radius:15px;\n}\n.diffModal .primary{background:var(--diffSea);box-shadow:0 3px 0 #064841}\n.diffExport{color:#285967;min-height:41px;font-size:13px;min-width:50%;padding:5px 8px}\n.diffModal .diffRisk{font-size:14px;text-align:left;margin:10px 0 3px;color:#74331b;border-radius:13px;background:#fceadd;padding:12px 14px}\n.diffModal .diffSmall{margin:8px 0 4px;text-align:left}\n.diffSummary{padding:14px 0 0;font-size:14px}\n.diffModal.diffConfirm .diffActions{margin-top:5px}\n.diffConfirm #restoreNow{background:#aa4228;box-shadow:0 3px 0 #782713}\n.diffSame {display:grid;justify-items:center;gap:6px;padding:22px 0}\n.diffSame svg{background:#e2f1e2;border-radius:50%;color:var(--diffSea);width:42px;height:42px;padding:8px}\n.diffSame p,.diffSummary p{margin:1px;color:var(--dim);font-size:13px}\n.diffTabs{background:#e4efeb;padding:4px;margin-bottom:10px;border-radius:14px}\n.diffTabs button{flex:1;min-height:40px;font-size:14px;border-radius:11px}\n.diffTabs button[aria-pressed=true]{background:var(--diffSea);color:white}\n.diffModal #backToReview{margin:9px 0 4px}\n.diffDrafts{display:grid;gap:8px;margin:0 0 14px}\n.diffDrafts button{justify-content:start;text-align:left;padding:8px 12px;gap:13px;border:1px solid var(--rim);border-radius:16px;background:#fff}\n.diffDrafts canvas{width:58px}\n.diffDrafts svg{margin-left:auto}\n@media(max-width:365px),(max-height:660px){\n dialog.diffModal{padding:10px 12px 7px;max-height:95svh;border-radius:21px}\n .diffModal .ph{margin-bottom:6px}\n .diffCaption{margin:8px 0 7px}\n .diffCaption h3{font-size:16px}\n .diffArt{gap:3px}\n .diffTotals{padding:7px 4px;font-size:12px}\n .diffTotals b{font-size:13px}\n .diffPills{gap:4px;margin-top:7px}\n .diffPills span{font-size:12px;gap:3px;flex-wrap:wrap;padding:5px 1px}\n .diffModal .diffActions{margin-top:10px}\n .diffModal .diffActions button{font-size:14px}\n .diffLegend{margin-top:5px}\n}\n@media(orientation:landscape) and (max-height:500px){\n .diffBoards{max-width:58vh;margin-inline:auto}\n #diffZoom{width:min(100%,62vh);margin:auto}\n}\n\n.diffCell{justify-content:space-between;line-height:1.35;margin-top:8px;text-align:center}\n.diffCell b{font-size:13px;color:var(--inkblue);white-space:normal}\n.diffCell .round{min-width:42px;min-height:42px}\n";
 const worlds = [];
 function registerWorld(world) {
 if(worlds.some(w => w.id === world.id) || world.parts.length !== 6) throw Error('Invalid stage');
@@ -10831,9 +10805,17 @@ return write(exportText());
 }
 function replace(input) {
 const next = normalize(input);
-const saved = write(JSON.stringify(next));
-if (status !== 'conflict') data = next;
-return saved;
+if (status === 'conflict') return false;
+const previous = status;
+if (!write(JSON.stringify(next))) {
+if (status !== 'conflict' && previous === 'corrupt') status = previous;
+if (status === 'memory' && snapshot !== null && previous !== 'memory') {
+try { status = storage.getItem(key) === snapshot ? previous : 'conflict'; } catch (_) {}
+}
+return false;
+}
+data = next;
+return true;
 }
 function load() {
 get(data.active);
@@ -11821,7 +11803,8 @@ const hub=document.createElement('div');
 hub.id='sceneHouse';hub.hidden=true;
 document.body.append(hub);
 const ui=hub.attachShadow({mode:'open'});
-ui.innerHTML='<style>'+sceneCSS+'</style><div id="app"><header></header><section id="alert" hidden></section><main></main><nav></nav></div><dialog></dialog><div role="status" id="toast" hidden></div>';
+ui.innerHTML='<style>'+sceneCSS+'</style><div id="app"><header></header><section id="alert" role="alert" hidden></section><main></main><nav></nav></div><dialog></dialog>';
+const noticeSlot='<div role="status" aria-atomic="true" id="toast" hidden></div>';
 const $=q=>ui.querySelector(q), main=$('main'), mod=$('dialog'), app=$('#app');
 const lang=()=>document.documentElement.lang.startsWith('zh')?0:1;
 const T=(zh,en)=>lang()?en:zh, label=pair=>pair[lang()], pad=v=>String(v).padStart(2,'0');
@@ -11839,11 +11822,24 @@ const placed=r=>r?.placed.filter(Boolean).length||0;
 const beads=r=>r?r.marks.reduce((n,a)=>n+a.length,0):0;
 const worldTitle=(w,t)=>label(w.name)+(t?' · '+T('变奏 ','Remix ')+t:'');
 const stampNo=(w,t)=>t?T('变奏 ','REMIX ')+pad(t):T('场景 ','SCENE ')+pad(list.indexOf(w)+1);
-const number=n=>n+T(' 颗',' beads');
+const number=n=>n+T(' 颗',n===1?' bead':' beads');
 const onBoard=n=>T('已放 '+n+' 颗',n+' placed');
-function notice(msg,ms=2100) {
-const t=$('#toast');clearTimeout(toastTimer);t.textContent=msg;t.hidden=false;
-toastTimer=setTimeout(()=>{t.hidden=true},ms);
+function notice(msg,ms=2100,kind='') {
+const t=$('#toast');if(!t)return;
+const note=page==='album'&&$('.storage p');
+if(note?.before&&!t.closest('.storage')){
+const area=document.createElement('div');
+area.className='fileStatus';
+note.before(area);area.append(t,note);
+}
+clearTimeout(toastTimer);t.dataset.kind=kind;t.textContent=msg;t.hidden=false;
+if(note)t.scrollIntoView?.({block:'nearest'});
+toastTimer=setTimeout(()=>{t.hidden=true;t.textContent=''},ms);
+}
+function clearResumeNotice(){
+const t=$('#toast');
+if(t?.dataset.kind!=='resume')return;
+clearTimeout(toastTimer);t.hidden=true;t.textContent='';t.dataset.kind='';
 }
 function updateAlert(){
 const a=$('#alert'), on={
@@ -11852,7 +11848,7 @@ conflict:T('其他窗口修改了存档。请先导出，再刷新。','Another 
 corrupt:T('旧档异常，已保留原件。请导出本次进度。','Unreadable save kept intact. Export this session.')
 }[ledger.status];
 a.hidden=!on;
-if(on){a.textContent=on+' ';a.append(Object.assign(document.createElement('button'),{textContent:T('备份','Backup'),onclick:backup}))}
+if(on){clearResumeNotice();a.textContent=on+' ';a.append(Object.assign(document.createElement('button'),{textContent:T('备份','Backup'),onclick:backup}))}
 }
 function commit(){const ok=ledger.save();updateAlert();return ok}
 function bindRecord(id,t) {
@@ -12001,9 +11997,12 @@ function edited(i){
 Object.assign(ledger.data,{active:world.id,trip});
 const event={kind:'scene',id:world.id+'/'+trip,i},ok=commit();
 sessionEdit=ok?null:event;
-if(ok&&!remember(event)&&!warnedRecent){
+const ongoing=page==='play'&&!record.placed[i]&&record.marks[i].length>0;
+if(!ok||!ongoing)clearResumeNotice();
+if(ok&&!remember(event)&&ongoing&&!warnedRecent){
 warnedRecent=true;
-notice(T('进度已存。若续拼位置有误，可从首页「选物件」找回。','Progress saved. If you resume elsewhere, use Motifs on Home.'),4200);
+const name=label(world.parts[i].name);
+notice(T('「'+name+'」仅存于此浏览器。到首页点「选物件」找回。',name+' saved in this browser only. Home → Motifs.'),4200,'resume');
 }
 return ok
 }
@@ -12116,7 +12115,7 @@ if(page==='place')return arrange(pieceId,drawMode.offsets);
 });
 }
 function shell(view,backFn=null){
-closePop();drawMode=null;page=view;
+clearResumeNotice();closePop();drawMode=null;page=view;
 const h=$('header'),nav=$('nav');
 app.dataset.view=view;app.lang=T('zh-CN','en');
 nav.hidden=!!backFn;
@@ -12128,7 +12127,7 @@ click('help',help);click('settings',settings);
 click('back',()=>{drawMode?.flush?.();backFn()});
 nav.innerHTML='';
 }else{
-h.innerHTML='<div class="brand"><i class="brandBeads" aria-hidden="true"><i></i><i></i><i></i></i>'+T('岛屿拼豆','Island Beads')+'</div>'+
+h.innerHTML='<div class="brandSlot">'+noticeSlot+'<div class="brand"><i class="brandBeads" aria-hidden="true"><i></i><i></i><i></i></i>'+T('岛屿拼豆','Island Beads')+'</div></div>'+
 '<div class="headerTools">'+(['home','map','album'].includes(view)?button('surface',surfaceTitle(),'locale',T('切换场景画风','Change scene finish')):'')+
 button('settings',icon('gear',18)+T('设置','Settings'),'plain')+'</div>';
 click('settings',settings);
@@ -12246,7 +12245,7 @@ main.innerHTML='<div class="boardBox">'+cv('board',1064,T('拼板，方向键移
 '<div class="pieceHead"><div class="headText"><div class="eyebrow">'+n+' × '+n+' <i></i> '+keys.length+T(' 色',' colors')+'</div><h1>'+label(p.name)+'</h1>'+
 '<strong id="count"></strong></div>'+
 button('pattern','<span>'+icon('book',18)+T('图纸','Chart')+'</span>','pattern')+'</div>'+
-'<div class="tray"><div id="tip" role="status"></div><div id="paintbox">'+keys.map((k,j)=>
+'<div class="tray"><div class="tipLine">'+noticeSlot+'<div id="tip" role="status"></div></div><div id="paintbox">'+keys.map((k,j)=>
 button('ink'+j,cv('pigment'+j,112,''),'ink',T('豆色 ','Color ')+(j+1))).join('')+
 '</div><div class="tools">'+button('undo',icon('undo')+T('撤销','Undo'))+
 button('lift',icon('lift')+T('取豆','Lift'))+button('hint',icon('hint')+T('提示','Hint'))+'</div>'+
@@ -12276,6 +12275,7 @@ camera.present(n,tilted);
 }
 function update(){
 const done=ready(),show=hint>=0,want=show?hintGoal[hint]:null;
+if(show||lifting)clearResumeNotice();
 $('#count').textContent=onBoard(slots.size)+' · '+T('图纸 '+p.total+' 颗',p.total+' in chart');
 $('#tip').textContent=done?T('拼好了，带它去画里吧！','Ready to join the scene!'):
 show?(want==='.'?T('圈里留空，取下这颗豆','Lift the circled bead'):
@@ -12520,6 +12520,235 @@ click('nextPrize',()=>enterMotif(target));
 }
 
 ;
+function diffSceneSaves(local,incoming) {
+const left=local.records,right=incoming.records;
+const keys=new Set([...Object.keys(left),...Object.keys(right)]);
+const items=[],extra=[],sums={added:0,removed:0,changed:0};
+let localCount=0,remoteCount=0,changedScenes=0;
+const sameList=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+for(const key of keys){
+const [id,no]=key.split('/'),t=Number(no),w=worlds.find(v=>v.id===id);
+const a=left[key],b=right[key],missing=!a||!b;
+localCount+=beads(a);remoteCount+=beads(b);
+const before=items.length,order=!missing&&!sameList(a.order,b.order);
+for(const [i,p] of w.parts.entries()){
+const old=a?.marks[i]||[],next=b?.marks[i]||[];
+const onA=!!a?.placed[i],onB=!!b?.placed[i];
+const posA=a?.offsets[i]||[0,0],posB=b?.offsets[i]||[0,0];
+const moved=!sameList(posA,posB);
+const identical=old.length===next.length&&old.every(([j,k],q)=>j===next[q][0]&&k===next[q][1]);
+if(identical&&onA===onB&&!moved)continue;
+const oldMap=new Map(old);
+let added=0,changed=0;
+for(const [j,k] of next){
+if(!oldMap.has(j))added++;
+else if(oldMap.get(j)!==k)changed++;
+}
+const removed=old.length+added-next.length;
+const sequence=!identical&&!added&&!removed&&!changed;
+items.push({w,t,p,i,old,next,onA,onB,posA,posB,moved,sequence,added,removed,changed,
+localOnly:!b,remoteOnly:!a,loss:removed+changed+(onA&&!onB?1:0)+(moved?1:0)});
+sums.added+=added;sums.removed+=removed;sums.changed+=changed;
+}
+if(order)extra.push({w,t,reason:'order'});
+if(missing&&items.length===before)extra.push({w,t,reason:a?'emptyLocal':'emptyBackup'});
+if(order||missing||items.length!==before)changedScenes++;
+}
+items.sort((a,b)=>b.loss-a.loss||b.added-a.added);
+const switched=local.active!==incoming.active||local.trip!==incoming.trip;
+return {items,extra,sums,localCount,remoteCount,changedScenes,switched,same:!changedScenes&&!switched};
+}
+
+function renderBackupBoard(canvas,item,incoming){
+const {w,t,p,old,next}=item,colors=colorsFor(w,t),n=p.n;
+const map=new Map(incoming?next:old),other=new Map(incoming?old:next);
+const c=canvas.getContext('2d'),z=canvas.width/(n+.66);
+c.clearRect(0,0,canvas.width,canvas.height);
+c.imageSmoothingQuality='high';
+for(let j=0;j<n*n;j++){
+const h=screenIndex(j,n,t),x=(h%n+.83)*z,y=(Math.floor(h/n)+.83)*z;
+const k=map.get(j);
+if(!k){circle(c,x,y,z*.115,'#c0d2cc');continue}
+const delta=other.get(j)!==k;
+beadPen(c,x,y,z*(delta ? .76 : .96),colors[k]);
+if(delta){
+const color=other.has(j)?'#8547ab':incoming?'#007568':'#bc432c';
+ring(c,x,y,.433*z,.127*z,color);
+}
+}
+}
+function backupPills(d){
+return '<div class="diffPills">'+[
+['Added',T('新增','Added'),d.added],['Removed',T('移除','Removed'),d.removed],['Changed',T('换色','Recolored'),d.changed]
+].map(([key,title,n])=>'<span class="diff'+key+(n?'':' neutral')+'">'+title+' <b>'+n+'</b></span>').join('')+'</div>';
+}
+function reviewSceneBackup(data){
+const original=ledger.exportText();
+const local=ledger.data,d=diffSceneSaves(local,data);
+const {items,extra,sums,localCount,remoteCount,switched}=d;
+const localTitle=T('本机','Local'),remoteTitle=T('备份','Backup');
+const title=T('核对场景进度','Compare scenes');
+const current=x=>worldTitle(worlds.find(w=>w.id===x.active),x.trip);
+const mismatch=ledger.status==='corrupt',blocked=ledger.status==='conflict';
+const same=d.same&&!mismatch&&ledger.status!=='memory';
+const overview='<div class="diffTotals"><div>'+localTitle+' <b>'+number(localCount)+'</b></div>'+
+icon('right',18)+'<div>'+remoteTitle+' <b>'+number(remoteCount)+'</b></div></div>';
+const recovery=mismatch?T('原存档无法读取。左侧只显示本次进度，替换会覆盖原文件。','Original save unreadable. Local shows only this session. Replacing overwrites the unreadable save.'):
+blocked?T('其他窗口已更新进度。请导出当前进度后刷新。','Another tab saved. Export your progress and reload.'):
+ledger.status==='memory'?T('左侧为本次进度，尚未确认写入本机。','Local shows this session. Saving has not been verified.'):'';
+const cancel=()=>button('keep',T('取消','Cancel'),'secondary');
+const first=()=>button('firstBackup',icon('save',17)+T('先导出本机进度','Export local progress'),'diffExport');
+let index=0,metaPage=0;
+function show(){
+const noChange=blocked||same;
+const info=noChange?'<div class="diffSame">'+icon(blocked?'undo':'check',27)+'<b>'+
+(blocked?T('存档已变化','Save changed'):T('两份进度相同','Identical progress'))+'</b>'+
+(blocked?'':'<p>'+T('无需替换，保留原来的续拼位置。','No replacement needed. Your place is preserved.')+'</p>')+'</div>':'';
+pop(title,overview+(recovery?'<p class="diffRisk">'+recovery+'</p>':'')+
+'<div id="diffList">'+info+(!noChange?'<div id="diffSpot"></div><div id="diffMeta"></div>':'')+'</div>'+
+(noChange?(blocked?first():'')+button('keep',T('关闭','Close'),'primary'):
+'<div class="go diffActions">'+cancel()+button('reviewReplace',T('下一步','Next')+icon('right',17),'primary')+'</div>'+first()),'diffModal');
+click('keep',closePop);
+if($('#firstBackup'))click('firstBackup',backup);
+if(noChange)return;
+if(items.length)focusItem();
+renderMeta();
+click('reviewReplace',confirm);
+}
+function renderMeta(){
+const notes={order:T('物件顺序不同','Different motif order'),emptyLocal:T('移除空场景','Remove blank scene'),emptyBackup:T('新增空场景','Add blank scene')};
+const start=metaPage*4;
+$('#diffMeta').innerHTML=(switched?'<p>'+T('当前场景','Active scene')+' · '+current(local)+' → '+current(data)+'</p>':'')+
+extra.slice(start,start+4).map(m=>'<p>'+worldTitle(m.w,m.t)+' · '+notes[m.reason]+'</p>').join('')+
+(extra.length>4?'<div class="diffNav">'+round('metaPrev','prev',T('上一页','Previous page'))+
+(metaPage+1)+' / '+Math.ceil(extra.length/4)+round('metaNext','next',T('下一页','Next page'))+'</div>':'');
+if(extra.length>4)for(const [id,n] of [['metaPrev',-1],['metaNext',1]]){
+$('#'+id).disabled=start+n*4<0||start+n*4>=extra.length;
+click(id,()=>{metaPage+=n;renderMeta()});
+}
+}
+function focusItem(){
+const m=items[index],{w,t,p,old,next,onA,onB,posA,posB,moved,sequence}=m;
+const name=label(p.name);
+const state=(a,on,xy)=>number(a.length)+(on?' · '+T('已入画','Placed')+(moved?' ('+xy.join(', ')+')':''):
+(onA!==onB?' · '+T('未入画','Not placed'):''));
+const card=(id,title,n)=>button(id,'<span>'+title+icon('expand',14)+'</span>'+
+cv(id+'Art',540,name+' · '+title)+'<strong>'+n+'</strong>','diffArt',T('放大','Enlarge')+' '+title+' · '+name+' · '+n);
+const note=m.localOnly?T('备份里没有这个场景','Scene missing from backup'):
+m.remoteOnly?T('本机没有这个场景','New scene on this device'):
+!next.length?T('这件作品只在本机有进度','Draft only on this device'):
+!old.length?T('这件作品只在备份里有进度','Draft only in the backup'):
+sequence?T('落豆顺序不同，图案相同','Same pattern, different bead order'):
+moved&&onA&&onB?T('入画位置发生变化','Placement has shifted'):'';
+$('#diffSpot').innerHTML='<section class="diffItem"><div class="diffCaption"><div><small>'+
+worldTitle(w,t)+'</small><h3 aria-live="polite">'+name+'</h3></div>'+
+(items.length>1?'<div class="diffNav">'+round('diffPrev','prev',T('上一件','Previous change'))+
+'<b>'+(index+1)+' / '+items.length+'</b>'+round('diffNext','next',T('下一件','Next change'))+'</div>':'')+'</div>'+
+(note?'<div class="diffNote">'+note+'</div>':'')+
+'<div class="diffBoards">'+card('diffLocal',localTitle,state(old,onA,posA))+card('diffIncoming',remoteTitle,state(next,onB,posB))+'</div>'+
+backupPills(m)+(m.added+m.removed+m.changed?'<div class="diffLegend">'+T('圈出有变化的豆子，点图可放大','Rings mark changes. Tap a board to zoom.')+'</div>':'')+'</section>';
+for(const [id,side] of [['diffLocal',false],['diffIncoming',true]]){
+renderBackupBoard($('#'+id+'Art'),m,side);
+click(id,()=>zoom(side));
+}
+if(items.length>1)for(const [id,n] of [['diffPrev',-1],['diffNext',1]]){
+$('#'+id).disabled=index+n<0||index+n>=items.length;
+click(id,()=>{index+=n;focusItem();const el=$('#'+id);if(!el.disabled)el.focus({preventScroll:true})});
+}
+}
+function zoom(side){
+const m=items[index],name=label(m.p.name),n=m.p.n;
+const a=new Map(m.old),b=new Map(m.next),cells=[];
+for(let k=0;k<n*n;k++){
+const j=screenIndex(k,n,m.t);
+if(a.get(j)===b.get(j))continue;
+cells.push([k,!a.has(j)?T('新增','Added'):!b.has(j)?T('移除','Removed'):T('换色','Recolored')]);
+}
+let at=0;
+pop(name,'<div class="diffTabs">'+button('sideA',localTitle+' · '+m.old.length)+button('sideB',remoteTitle+' · '+m.next.length)+'</div>'+
+cv('diffZoom',864,name)+(cells.length?'<div class="diffNav diffCell">'+round('pegPrev','prev',T('上一处','Previous peg'))+
+'<b id="pegInfo" aria-live="polite"></b>'+round('pegNext','next',T('下一处','Next peg'))+'</div>':'')+
+button('backToReview',icon('prev',17)+T('返回核对','Back to comparison'),'secondary'),'diffModal diffZoom');
+function highlight(){
+const cv=$('#diffZoom');
+renderBackupBoard(cv,m,side);
+if(!cells.length)return;
+const [k,what]=cells[at],row=Math.floor(k/n)+1,col=k%n+1;
+$('#pegInfo').innerHTML=what+' · '+(at+1)+' / '+cells.length+'<br>'+T('第 '+row+' 行 · 第 '+col+' 列','Row '+row+' · Column '+col);
+$('#pegPrev').disabled=at===0;$('#pegNext').disabled=at===cells.length-1;
+const c=cv.getContext('2d'),z=cv.width/(n+.66);
+for(const [size,color] of [[.16,'white'],[.085,'#22375c']]){
+c.lineWidth=z*size;c.strokeStyle=color;
+c.strokeRect((col-.72)*z,(row-.72)*z,1.10*z,1.10*z);
+}
+}
+const toggle=incoming=>{
+side=incoming;
+$('#sideA').setAttribute('aria-pressed',String(!incoming));
+$('#sideB').setAttribute('aria-pressed',String(incoming));
+highlight();
+};
+if(cells.length){
+click('pegPrev',()=>{if(at>0){at--;highlight()}});
+click('pegNext',()=>{if(at+1<cells.length){at++;highlight()}});
+}
+click('sideA',()=>toggle(false));click('sideB',()=>toggle(true));toggle(side);
+click('backToReview',show);click('shut',show);
+}
+function confirm(){
+const losses=items.filter(m=>m.onA&&!m.onB).length;
+const drafts=Object.values(data.records).reduce((n,r)=>n+r.marks.filter((a,i)=>a.length&&!r.placed[i]).length,0);
+pop(T('替换场景进度？','Replace all scenes?'),overview+
+'<div class="diffSummary"><b>'+T('全部变化','All changes')+' · '+T(items.length+' 件',items.length===1?'1 motif':items.length+' motifs')+'</b>'+backupPills(sums)+
+(extra.length?'<p>'+T('另有 '+extra.length+' 项场景记录或顺序变化。','Scene or order changes · '+extra.length)+'</p>':'')+
+(losses?'<p>'+T(losses+' 件物件将退出画面。',losses+(losses===1?' placed motif':' placed motifs')+' will leave the scene.')+'</p>':'')+
+(switched?'<p>'+T('备份场景','Backup scene')+' · '+current(data)+'</p>':'')+'</div>'+
+'<p class="diffRisk">'+T('将用备份替换此浏览器的全部场景进度，不会合并。其他玩法不受影响。','This replaces all scene progress in this browser. No merge. Other modes are unaffected.')+
+(mismatch?' '+recovery:'')+'</p>'+
+(drafts>1?'<p class="diffSmall">'+T('备份未记录最后拼的物件。恢复后可自选续拼。','Backups omit the last motif. Choose a draft after restoring.')+'</p>':'')+
+first()+'<div class="go diffActions">'+cancel()+button('restoreNow',T('确认替换','Replace all'),'primary')+'</div>'+
+button('returnToDiff',icon('prev',16)+T('返回核对','Back to comparison'),'diffExport'),'diffModal diffConfirm');
+click('returnToDiff',show);click('firstBackup',backup);click('keep',closePop);
+const replaceButton=$('#restoreNow');
+replaceButton.disabled=true;
+setTimeout(()=>{replaceButton.disabled=false},420);
+click('restoreNow',e=>{
+if(replaceButton.disabled||e.currentTarget!==$('#restoreNow')||!mod.open)return;
+e.currentTarget.disabled=true;
+if(ledger.exportText()!==original||page!=='album'||hub.hidden){
+closePop();notice(T('进度已变化，请重新核对。','Progress changed. Review again.'),3800);return;
+}
+const ok=ledger.replace(data);
+closePop();updateAlert();
+if(!ok){
+const reason=ledger.status==='conflict'?T('其他窗口修改了存档，请先导出当前进度再刷新。','Another tab saved. Export before reloading.'):
+T('未能确认写入，已保留当前进度。请检查可用空间。','Could not verify the save. Current progress kept. Check available space.');
+notice(T('未导入。','Import stopped. ')+reason,5200);return;
+}
+if(!d.same)forgetScenes();
+resumeLedger();
+const options=record.order.filter(i=>record.marks[i].length&&!record.placed[i]);
+if(options.length>1&&!d.same)chooseRestored(options);
+else notice(T('已恢复场景进度','Scenes restored'));
+});
+}
+show();
+}
+function chooseRestored(options){
+pop(T('已恢复，接着拼哪件？','Restored. Pick a draft'),'<div class="diffDrafts">'+options.map(i=>{
+const p=world.parts[i];
+return button('draft'+i,cv('saved'+i,288,label(p.name))+'<span>'+label(p.name)+'<small>'+
+number(record.marks[i].length)+'</small></span>'+icon('next',17));
+}).join('')+'</div>'+button('restoredHome',T('回到首页','Home'),'secondary'),'diffModal');
+for(const i of options){
+const a=record.marks[i];
+renderBackupBoard($('#saved'+i),{w:world,t:trip,p:world.parts[i],old:a,next:a},false);
+click('draft'+i,()=>openPart(i));
+}
+click('restoredHome',closePop);
+}
+
+;
 function linkFile(url,name){
 const a=document.createElement('a');a.href=url;a.download=name;
 ui.append(a);a.click();a.remove();
@@ -12555,26 +12784,22 @@ function backup() {
 const blob=new Blob([ledger.exportText()],{type:'application/json'}),url=URL.createObjectURL(blob);
 linkFile(url,'Island-Beads-scenes-'+Date.now()+'.json');setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
+let importRequest=0;
 async function restore(file) {
 if(!file)return;
+const input=$('#openJSON'),request=++importRequest;
+const valid=()=>request===importRequest&&page==='album'&&!hub.hidden&&input===$('#openJSON')&&!mod.open;
+let data;
 try{
 if(file.size>16*1024*1024)throw Error('Oversized');
-const data=ledger.parse(await file.text());
-if(page!=='album'||hub.hidden)return;
-const incoming=Object.values(data.records).reduce((n,r)=>n+beads(r),0);
-const existing=Object.values(ledger.data.records).reduce((n,r)=>n+beads(r),0);
-pop(T('导入场景进度','Restore scenes'),'<p>'+T('本机已有 ','Local progress · ')+number(existing)+'<br>'+T('备份包含 ','Backup · ')+number(incoming)+'</p><p>'+
-T('确认后会替换本机全部场景记录。其他玩法不受影响。建议先导出一份。','This replaces all scene progress on this device. Other modes are unaffected. Export a copy first.')+
-'</p>'+button('firstBackup',icon('save')+T('导出本机进度','Export local progress'),'subaction')+'<div class="go">'+button('keep',T('取消','Cancel'),'secondary')+
-button('restoreNow',T('确认替换','Replace'),'primary')+'</div>');
-click('firstBackup',backup);click('keep',closePop);
-click('restoreNow',()=>{
-const ok=ledger.replace(data);
-closePop();updateAlert();
-if(ledger.status==='conflict'){notice(T('存档冲突，未导入。','Conflict. Nothing imported.'));return}
-forgetScenes(ok);resumeLedger();notice(ok?T('场景进度已恢复','Progress restored'):T('仅在本次打开时生效','Restored for this session only'));
-});
-}catch{notice(T('备份无效，原进度未更改。','Invalid backup. Your progress was not changed.'),3400)}
+const text=await file.text();
+if(!valid())return;
+data=ledger.parse(text);
+}catch{
+if(valid())notice(T('备份无效，原进度未更改。','Invalid backup. Your progress was not changed.'),3400);
+return;
+}
+reviewSceneBackup(data);
 }
 function tiles(entries,showFull,prefix){
 const box=$('#tiles');
@@ -12624,7 +12849,7 @@ button('begin',T('去拼一件','Make a motif')+icon('right'),'primary')+'</div>
 (maxPage?'<div class="pages">'+round('earlier','prev',T('上一页','Previous page'))+(albumPage+1)+' / '+(maxPage+1)+round('later','next',T('下一页','Next page'))+'</div>':'')+
 '<section class="storage"><b>'+T('场景存档','Scene backup')+'</b><p>'+
 T('进度只保存在当前浏览器。换设备前导出 JSON，仅包含场景拼豆。','Local to this browser. Export JSON before switching devices. Only scene progress is included.')+
-'</p><div class="buttons">'+button('backupJSON',icon('save',17)+T('导出进度','Export'),'secondary')+button('readJSON',icon('upload',17)+T('导入进度','Import'),'secondary')+
+'</p><div class="buttons">'+button('backupJSON',icon('save',17)+T('导出进度','Export'),'secondary')+button('readJSON',icon('upload',17)+T('预览导入','Preview import'),'secondary')+
 '<input type="file" accept=".json,application/json" id="openJSON" hidden></div></section>';
 if(entries.length)tiles(entries.slice(6*albumPage,6*albumPage+6),false,'item');
 else click('begin',()=>resumeLedger());
@@ -12855,7 +13080,7 @@ if(!hub.hidden&&page!=='remote'){
 origin=page==='album'?'mine':page==='map'?'home':page;
 onReturn=null;
 }
-closePop();hub.hidden=true;original.inert=false;document.body.classList.remove('withScenes');
+clearResumeNotice();closePop();hub.hidden=true;original.inert=false;document.body.classList.remove('withScenes');
 
 }
 function showRemote(key){
