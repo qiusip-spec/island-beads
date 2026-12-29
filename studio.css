@@ -2019,3 +2019,17 @@ body .handTable:is(#workshop,.station) :is(#deskTools,#act8) :is(.isDone,#hint:e
  .pv-guide{font-size:11px;top:11px}
  .pv-panel{bottom:12px}
 }
+
+button.pressArt60 {
+ display:flex; align-items:center; justify-content:center; gap:6px;
+ background:#fff0d9; border:1px solid #e6b57f; color:#874012;
+ border-radius:14px; min-height:44px; padding:9px 12px; margin:9px auto;
+ width:100%; font-size:15px; font-weight:750; line-height:1.25;
+}
+button.pressArt60 svg {width:20px;height:20px;flex:none}
+button.pressArt60:hover {background:#ffe2b9}
+button.pressArt60:active {transform:translateY(1px)}
+#lookStyle8 .pressArt60,#mStyles .pressArt60 {margin:0; width:auto; min-width:0; flex:1.25}
+#lookStyle8 .pressArt60 {gap:3px; font-size:13px; min-height:38px; padding:3px}
+#lookStyle8 .pressArt60 svg {width:16px;height:16px}
+@media (max-width:360px){#lookStyle8 .pressArt60 svg,#mStyles .pressArt60 svg{display:none}}
