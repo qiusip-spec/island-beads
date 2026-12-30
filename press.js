@@ -154,10 +154,10 @@ function createFusedSurface(n,cells){
 
 const tile=s=>Object.assign(document.createElement('canvas'),{width:s,height:s});
 function openPress(o){
- if(document.getElementById('pressRoot'))return;
+ if(document.getElementById('pressRoot'))return false;
  const {n,cells}=o,idx=[];
  cells.forEach((v,i)=>{if(v)idx.push(i)});
- if(!idx.length)return;
+ if(!idx.length)return false;
  const T=(a,b)=>document.documentElement.lang.startsWith('zh')?a:b;
  const host=document.createElement('div');host.id='pressRoot';
  const root=host.attachShadow({mode:'open'}),$=id=>root.getElementById(id);
@@ -178,6 +178,13 @@ function openPress(o){
  $('name').textContent=o.name+'  ·  '+n+' × '+n;
  $('pressClose').ariaLabel=T('关闭','Close');
  $('pressDone').textContent=o.doneLabel||T('完成','Done');
+ if(o.quickLabel){
+  const quick=document.createElement('button');
+  quick.id='pressQuick';quick.textContent=o.quickLabel;
+  quick.onclick=()=>{level=1;close(true)};
+  $('pressAuto').before(quick);
+  $('pressClose').ariaLabel=o.quickLabel;
+ }
  document.body.append(host);
  const heat=new Float32Array(n*n),face=tile(n*Math.round(810/n)),work=tile(n*Math.round(540/n)),bg=tile(720);
  let stage,level=o.level??1,raw=false,back=false,yaw=0,pitch=0,fold=0,progress=0,task='',frame=0,start=0,pointer=null,last,origin,iron,closed=false;
@@ -334,7 +341,7 @@ function openPress(o){
  };
  function close(ok){
   if(closed)return;closed=true;cancelAnimationFrame(frame);modal.close();host.remove();
-  if(ok)o.onDone?.(level,output(false,false));else o.onClose?.()
+  if(ok)o.onDone?.(level,o.levelOnly?null:output(false,false));else o.onClose?.()
  }
  modal.oncancel=e=>{e.preventDefault();close(false)};
  modal.onkeydown=e=>e.stopPropagation();

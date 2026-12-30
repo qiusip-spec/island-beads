@@ -2989,12 +2989,15 @@ if(note?.tagName==='P')note.textContent='如未下载，请长按或右键图片
 }
 }
 
-function pressButton60(source,id,onDone,withName=false){
+function pressButton60(source,id,onDone,again=false){
 const b=document.createElement('button'),en=document.documentElement.lang.startsWith('en');
 b.type='button';b.className='pressArt60';
 b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M3 18c1-6 6-9 12-9h4l2 9H3Zm16-9-1-4H9M2 21h20"/></svg>';
+if(again){
+b.append('重新熨烫 · '+source.name);
+return b
+}
 b.append(en?'Iron beads':'手动熨烫');
-if(withName)b.append(' · '+window.IBText(source.name));
 b.onclick=()=>{
 const t=typeof source==='function'?source():source;
 const cells=Array.from(t.map,v=>v>=0?t.pal[v]:null);
@@ -5087,7 +5090,8 @@ byId8('erase8').hidden=!blank||win8;byId8('layer8').hidden=win8;str8(byId8('laye
 byId8('zoom8').disabled=win8;
 pair8(byId8('zoom8'),lens8>=0);str8(byId8('zoom8'),lens8>=0?(t.mosaic?'缩小':'全图'):'放大');
 pair8(byId8('erase8'),erase8);pair8(byId8('layer8'),under8);
-const h=byId8('check8');h.textContent=win8?(t.mosaic&&!t.simple?'分区':'看作品'):'检查';
+const ironing=t.voyage&&!t.mosaic&&!t.post&&(!t.extra20||t.routeKey);
+const h=byId8('check8');h.textContent=win8?ironing?'熨烫':(t.mosaic&&!t.simple?'分区':'看作品'):'检查';
 h.classList.toggle('isDone',win8);h.hidden=!blank&&!win8;h.removeAttribute('aria-pressed');
 [...byId8('ink8').children].forEach((b,i)=>{
 const used=!a.left[i];
@@ -5097,7 +5101,7 @@ b.classList.toggle('filled8',!blank&&used);b.setAttribute('aria-label',t.labels[
 const mini=byId8('sample8').firstChild;
 if(t.mosaic)Voyage10.dotMap11(t,mini);
 else front8(t,s,mini,-1,-1,true);
-const col=t.labels[s.ink],help=win8?(t.mosaic&&!t.simple?'本区完成，点「分区」继续':'完成了！点「看作品」收藏'):erase8?'正在取豆，选颜色继续拼':under8?'空圈是待拼位置，点「收起」隐藏':precision5.exact?'移动瞄准，松手放豆':!s.order.length?'按住看图，松开拼豆':blank?'点图纸取色，点提示看孔位':'对照图纸，拼对才能落豆';
+const col=t.labels[s.ink],help=win8?ironing?'拼好了，准备熨烫':(t.mosaic&&!t.simple?'本区完成，点「分区」继续':'完成了！点「看作品」收藏'):erase8?'正在取豆，选颜色继续拼':under8?'空圈是待拼位置，点「收起」隐藏':precision5.exact?'移动瞄准，松手放豆':!s.order.length?'按住看图，松开拼豆':blank?'点图纸取色，点提示看孔位':'对照图纸，拼对才能落豆';
 if(win8||!a.ok)resumeCue8=false;
 if(note||!showResume8())caption8(note||(!win8&&!erase8?col+' · ':'')+help);
 boardPaint8()
@@ -5683,10 +5687,123 @@ const last8=get8(book8.current);
 
 const Voyage10=byId8("harbor")?.hasAttribute?.("data-launch")?(()=>{
 
+// voyagePress
+
+
+const voyagePress=(()=>{
+const T=(zh,en)=>document.documentElement.lang.startsWith('en')?en:zh;
+const cells=a=>a.map.map(v=>v<0?null:a.pal[v]);
+const id=(i,k)=>'route-'+k+(s.studio.route[k]===i?'':'@'+i);
+const key=(i,k)=>i+'/'+k;
+const level=(i,k)=>{
+const x=s.studio?.iron62?.[key(i,k)];
+return x===0||x===2?x:1
+};
+function save(i,k,l){
+if(![0,1,2].includes(l)||l===level(i,k))return;
+const map=s.studio.iron62??={};
+if(l===1)delete map[key(i,k)];else map[key(i,k)]=l;
+commit()
+}
+
+const cache=new Map();
+function draw(a,i,k,img){
+if(window.openPress?.surface)try{
+window.openPress.surface(a.n,cells(a)).draw(img,1,level(i,k));
+return
+}catch{}
+front8(a,null,img)
+}
+function figure(a,i,k,crop=true){
+const l=level(i,k),tag=[s.seed,i,k,l,crop].join('/');
+if(cache.has(tag))return cache.get(tag);
+const n=a.n,u=Math.ceil(360/n),img=cv8(n*u);
+draw(a,i,k,img);
+let out=img;
+if(crop){
+let left=n,right=-1,top=n,bottom=-1;
+a.map.forEach((v,j)=>{
+if(v<0)return;
+const x=j%n,y=Math.floor(j/n);
+left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y)
+});
+const w=(right-left+1)*u,h=(bottom-top+1)*u;
+out=cv8(w+8);out.height=h+8;
+out.getContext('2d').drawImage(img,left*u,top*u,w,h,4,4,w,h)
+}
+if(cache.size>=16)cache.delete(cache.keys().next().value);
+cache.set(tag,out);return out
+}
+function collect(add,slots){
+
+
+const d=s.studio,seen=new Set();
+function put(k,i){
+if(!allKeys.includes(k)||!Number.isSafeInteger(i)||i<1||i>s.i||!d.route[k])return;
+const ident=id(i,k);
+if(seen.has(ident))return;
+seen.add(ident);
+const a=grid(k,i,s.seed);
+add(ident,a.name+(i===d.route[k]?'':' · '+i),a,'航线',i)
+}
+for(const [k,i] of Object.entries(d.route)){
+put(k,i);put(k,d.latest62?.[k])
+}
+for(const k of [s.place,s.friend])if(k)put(k,s.i);
+for(const token of [...slots,s.pin20?.id]){
+const m=typeof token==='string'&&/^route-([a-z]+)@(\d+)$/.exec(token);
+if(m)put(m[1],Number(m[2]))
+}
+}
+function remember(k,i){
+const d=s.studio;
+d.route[k]??=i;
+if(d.route[k]!==i)(d.latest62??={})[k]=i
+}
+let opening=null;
+function open(t,k,done,again=false){
+const i=t.island;
+if(opening)return;
+if(!window.openPress){if(!again)done();return}
+opening=t;
+function finish(l){
+if(opening!==t)return;
+opening=null;
+if(!again&&(!active8||target!==t||!win8))return;
+if(l!=null)save(i,k,l);
+if(!again||l!=null)done()
+}
+const side=t.extra20;
+const options={
+id:'route/'+key(i,k),name:window.IBText(t.name),n:t.n,cells:cells(t),
+level:level(i,k),levelOnly:true,
+quickLabel:again?'':side?T('标准收好','Use classic'):T('标准上岛','Use classic'),
+doneLabel:again?T('应用成品','Apply'):side?T('收好成品','Collect'):T('放上岛','Place on island'),
+onDone:finish,onClose:()=>finish(null)
+};
+
+try{if(window.openPress(options)===false)finish(null)}
+catch(e){
+if(opening!==t)throw e;
+document.getElementById('pressRoot')?.remove();
+finish(null);
+journal20.toast(T('熨烫暂不可用，已保留作品','Iron unavailable. Your piece is safe.'))
+}
+}
+function buttonFor(i,k,done){
+const a=grid(k,i,s.seed),b=pressButton60(a,'route/'+key(i,k),undefined,true);
+b.append(' · '+['轻熨','标准','全熔'][level(i,k)]);
+b.onclick=()=>open({...a,island:i},k,done,true);
+return b
+}
+return {level,id,draw,figure,open,collect,remember,buttonFor}
+})();
+
+
 // scenery
 const { mix } = IB.random;
 const { palette,art,guides,places,cast,letters,rows,minis,tinyPlaces,animals,freeform,allKeys,generated,pattern,grid,choose,islandName,advance,errand } = IB.route;
-let activeImages={};
+
 const seas={
 day:['#65cbea','#fff0cc','#fed45a','#179ccc','#49daca','#91e8ce','#81b9be','#fffdf3'],
 sun:['#ffaf96','#ffebbb','#fff1a2','#438fb6','#51c5c2','#ffe59f','#ac8391','#ffe8cc'],
@@ -5694,33 +5811,8 @@ night:['#303b80','#d199bd','#fff3aa','#34457d','#267d9c','#29aaa9','#615985','#e
 dawn:['#788bd4','#ffe3d0','#fff1a6','#4b86b7','#43c9c4','#b9e4be','#827cb3','#fce6ee']
 };
 const tau=Math.PI*2;
-const cache=new Map();
-function image(key){
-if(cache.has(key))return cache.get(key);
-const rows=activeImages[key]||art[key],w=Math.max(...rows.map(s=>s.length)),pic=document.createElement('canvas');
-pic.width=w*24+12;pic.height=rows.length*24+14;const g=pic.getContext('2d');
-for(let pass=0;pass<2;pass++)rows.forEach((row,j)=>[...row].forEach((c,i)=>{
-if(c==='.')return;
-const x=i*24+18,y=j*24+16;
-function dot(a,b,r,fill){g.fillStyle=fill;g.beginPath();g.arc(a,b,r,0,tau);g.fill()}
-if(!pass){dot(x,y+2,14.1,'#183956');return}
-dot(x,y+2,11.9,(activeImages[key]?.tones||palette)[c]);dot(x,y+2,11.9,'#151e474a');dot(x,y-.4,11.65,(activeImages[key]?.tones||palette)[c]);
-dot(x,y,4.7,c==='D'?'#25485e':'#ffffff69');dot(x,y-.85,4.1,(activeImages[key]?.tones||palette)[c]);dot(x,y-.85,4.1,'#101b3985');
-g.strokeStyle='#ffffff85';g.lineWidth=2.3;g.lineCap='round';g.beginPath();g.arc(x,y-.3,9,3.65,4.95);g.stroke()
-}));
-cache.set(key,pic);return pic
-}
-function swatch(k){
-const cv=document.createElement('canvas'),g=cv.getContext('2d'),obj=image(k);
-cv.width=cv.height=180;cv.setAttribute('aria-hidden','true');const z=162/Math.max(obj.width,obj.height);
-g.drawImage(obj,(180-z*obj.width)/2,(180-z*obj.height)/2,obj.width*z,obj.height*z);
-return cv
-}
 function scene(win,s,num,seed){
 const c=win.getContext('2d');
-cache.clear();
-const images={[s.place]:s.place&&pattern(s.place,num,seed),[s.friend]:s.friend&&pattern(s.friend,num,seed),[s.guide]:pattern(s.guide,Math.max(0,num-1),seed)};
-activeImages=images;
 c.setTransform(3,0,0,3,0,0);c.clearRect(0,0,420,238);
 if(!(num%2)){c.translate(420,0);c.scale(-1,1)}
 let randomSeed=mix(seed,num,3)%2147483646+1;
@@ -5735,7 +5827,8 @@ function poly(pts,color){c.fillStyle=color;c.beginPath();c.moveTo(...pts[0]);for
 function grad(a,b,colors){const g=c.createLinearGradient(0,a,0,b);colors.forEach((x,i)=>g.addColorStop(i/(colors.length-1),x));return g}
 function star(x,y,z,fill){poly([[x,y-z],[x+z*.23,y-z*.22],[x+.85*z,y],[x+.22*z,y+.25*z],[x,y+z],[x-.22*z,y+.25*z],[x-.85*z,y],[x-.22*z,y-.22*z]],fill)}
 function sprite(k,x,bottom,maxW,maxH,angle=0){
-const img=image(k),z=Math.min(maxH/img.height,maxW/img.width),w=z*img.width,h=z*img.height;
+const i=k===s.guide?num-1:num;
+const img=voyagePress.figure(grid(k,i,seed),i,k),z=Math.min(maxH/img.height,maxW/img.width),w=z*img.width,h=z*img.height;
 c.save();c.translate(x,bottom-h*.5);if(!(num%2))c.scale(-1,1);c.rotate(angle);c.shadowOffsetY=5;c.shadowBlur=5;c.shadowColor='#15244438';c.drawImage(img,-w/2,-h/2,w,h);c.restore()
 }
 rect(0,0,420,122,grad(0,120,[sky,haze]));
@@ -7320,21 +7413,24 @@ state=d
 }catch{warning='海岛存档读取异常，已保留原记录。本次仅可临时布置。'}
 return {state,raw,warning}
 }
-function collection(){
+function collection(slots){
 const all=new Map();
-for(const item of journal20.items()){
+for(const item of journal20.items(slots)){
 const a=item?.art;
 if(typeof item?.id!=='string'||!item.id||item.id.length>512||all.has(item.id)||!Number.isInteger(a?.n)||a.n<1||a.n>96||a.map?.length!==a.n*a.n||!a.pal?.length)continue;
 all.set(item.id,item)
 }
+
+all.unique=new Set([...all.keys()].map(id=>id.split('@')[0])).size;
 return all
 }
-const capacity=(items,d)=>items.size>=5||d.slots.slice(5).some(Boolean)?7:items.size>=3||d.slots.slice(3).some(Boolean)?5:3;
+const capacity=(items,d)=>items.unique>=5||d.slots.slice(5).some(Boolean)?7:items.unique>=3||d.slots.slice(3).some(Boolean)?5:3;
 
 
 const figures=new WeakMap();
 function figure(item){
 const a=item.art;
+if(item.island)return voyagePress.figure(a,item.island,a.key);
 if(figures.has(a))return figures.get(a);
 const n=a.n,u=Math.ceil(365/n),cv=cv8(n*u);
 let l=n,r=-1,t=n,b=-1,count=0;
@@ -7551,10 +7647,10 @@ c.restore();
 cv.setAttribute('aria-label','我的海岛 · '+hours[d.light]+(labels.length?' · '+labels.join('、'):''))
 }
 function preview(canvas){
-paint(canvas,readIsland().state,collection());return canvas
+const d=readIsland().state;paint(canvas,d,collection(d.slots));return canvas
 }
 function open(preselect){
-const saved=readIsland(),all=collection(),undo=[];
+const saved=readIsland(),all=collection(saved.state.slots),undo=[];
 let d=saved.state,raw=saved.raw,warning=saved.warning||'',blocked=!!warning&&!saved.temporary;
 let from=-1,pick=all.has(preselect)?preselect:'',group=all.get(pick)?.group||'',page=pick?Math.floor([...all.values()].filter(a=>a.group===group).findIndex(a=>a.id===pick)/4):0;
 function persist(next,kind){
@@ -7635,7 +7731,7 @@ hint.style.gridColumn='span '+(4-list.length);row.append(hint)
 }
 function render(){
 const cap=capacity(all,d),area=cap===3?'花屿':'月牙湾',missing=d.slots.filter(id=>id&&!all.has(id)).length;
-q('isleLevel').textContent=cap===7?'三片岛屿已开放':'再集 '+(need(cap)-all.size)+' 幅解锁'+area;
+q('isleLevel').textContent=cap===7?'三片岛屿已开放':'再集 '+(need(cap)-all.unique)+' 幅解锁'+area;
 q('isleCount').textContent=all.size+' 幅作品 · 已放 '+d.slots.filter(id=>all.has(id)).length+' / '+cap;
 const note=q('isleAlert');
 note.textContent=[warning,missing?missing+' 幅原作已不在图册，点问号可替换或收回。':''].filter(Boolean).join(' ');
@@ -7733,7 +7829,7 @@ render()
 }
 editor();emit('open')
 }
-return {open,preview,figure}
+return {open,preview,figure,slots:()=>readIsland().state.slots}
 })();
 
 
@@ -7865,6 +7961,17 @@ return {summary,toggle,event,enter,observe,sceneEvent}
 
 
 // saves
+
+function validVoyagePref(v,field){
+const map=v.studio?.[field];
+if(map===undefined)return true;
+const index=i=>Number.isSafeInteger(i)&&i>0&&i<=v.i;
+return !!map&&typeof map==='object'&&!Array.isArray(map)&&Object.entries(map).every(([k,val])=>{
+if(field==='latest62')return allKeys.includes(k)&&index(val);
+const pair=/^([1-9]\d*)\/([a-z]+)$/.exec(k);
+return pair&&index(Number(pair[1]))&&allKeys.includes(pair[2])&&[0,1,2].includes(val)
+})
+}
 const backup20=(()=>{
 const {mark,owned,error,diskFiles,equal,apply}=restoreDisk61();
 const obj=a=>a&&typeof a==='object'&&!Array.isArray(a);
@@ -7904,6 +8011,7 @@ if(!obj(v)||v.v!==1||!validIsland(v)||!Array.isArray(v.recent)||!v.recent.every(
 if(!tide31.valid(v.tide31)||!validTide41(v.tide41))error('每日同题记录格式有误。');
 const d=v.studio;
 if(d&&(!obj(d)||d.v!==1||!['sets','route','mail','prizes','flags'].every(k=>obj(d[k]))||!['patch','weave','riddle','photos'].every(k=>Number.isSafeInteger(d[k])&&d[k]>=0)||Object.values(d.prizes).some(a=>!obj(a)||typeof a.name!=='string'||!a.art)))error('工坊存档有误。');
+if(!validVoyagePref(v,'iron62')||!validVoyagePref(v,'latest62'))error('工坊存档有误。');
 if(v.free20&&Object.values(v.free20).some(a=>!obj(a)||!Number.isSafeInteger(a.i)||!(a.type==='side'?allKeys.includes(a.key):minis20.has(a.key))))error('作品存档有误。')
 }else if(key.includes('.mosaic.')){
 regions.push([key,v])
@@ -8227,6 +8335,7 @@ if(store().photos||Object.keys(store().sets).some(id=>originals11[id]?.art.n===8
 }
 const d=store();
 if(!d.route||!d.sets||!d.flags||!d.prizes||!d.mail){damaged=true;s.studio=starter()}
+for(const field of ['iron62','latest62'])if(!validVoyagePref(s,field))delete store()[field];
 if(finishes.some(([,k,min])=>k===store().mat&&points()>=min))finish20=store().mat;
 document.addEventListener('ib20gain',e=>{const {kind,id,level}=e.detail;if(kind==='weave'&&order13.includes(id))gain(kind,id,level)});
 document.addEventListener('ib20decor',e=>{
@@ -8244,7 +8353,7 @@ if(key===except||!allKeys.includes(key)||(!r.bare?.order?.length&&!r.trace?.orde
 function source(a){return a?.type==='side'&&allKeys.includes(a.key)?grid(a.key,a.i,s.seed):minis20.get(a?.key)}
 function resume(key){
 const a=s.free20?.[key],pic=source(a);if(!pic)return false;
-const t={...pic,labels:photoLabels8(pic.pal),voyage:true,post:false,extra20:true,key,id:'free-'+key,island:a.i};
+const t={...pic,labels:photoLabels8(pic.pal),voyage:true,post:false,extra20:true,routeKey:a.type==='side'?a.key:null,key,id:'free-'+key,island:a.i};
 s.playing={extra:key};s.screen='book';start8(t,record(t).method);return true
 }
 function mini(key){
@@ -8254,7 +8363,7 @@ const id='set-'+key;(s.free20??={})[id]??={type:'set',key,i:s.i};resume(id)
 function finishExtra(t){
 const a=s.free20[t.key];
 if(a.type==='side'){
-store().route[a.key]??=a.i;
+voyagePress.remember(a.key,a.i);
 toast('自由作品已收好 · 航线不变')
 }else if(!store().sets[t.key]){
 store().sets[t.key]=1;toast(minis20.get(a.key).name+' · 已收入系列')
@@ -8270,7 +8379,7 @@ Number(!!d.flags.placed)+Number(!!d.flags.zone)+Number(!!d.flags.half)
 const level=()=>tiers.findLastIndex(([,v])=>v<=points());
 const title=()=>{const a=store().title;return a>=0&&a<=level()?tiers[a][0]:tiers[level()][0]};
 function earn(kind,key,i,t){
-if(kind==='mail')store().mail[key]=1;else store().route[key]??=i;
+if(kind==='mail')store().mail[key]=1;else {voyagePress.remember(key,i);s.latest31=voyagePress.id(i,key)}
 research20.event('finish',t.id);
 if(kind==='mail'||i!==1)toast('已收好'+t.name+' · 可在我的海岛摆放')
 }
@@ -8336,12 +8445,12 @@ document.body.append(glint);setTimeout(()=>glint.remove(),750)
 }
 }
 }
-function items(){
+function items(slots=[]){
 const d=store(),a=new Map();
-const add=(id,name,art,group)=>{if(knownArt(art)&&!a.has(id))a.set(id,{id,name,art,group})};
+const add=(id,name,art,group,island)=>{if(knownArt(art)&&!a.has(id))a.set(id,{id,name,art,group,island})};
 const tower=grid('tower',1,s.seed);tower.pal=tower.pal.map(c=>c===palette.R?'#1a9fc1':c===palette.r?'#185690':c);add('welcome','蓝湾灯塔',tower,'初遇');
 for(const one of tide31.collectibles())add(one.id,one.name,one.art,'每日');
-for(const [k,i] of Object.entries(d.route))if(allKeys.includes(k)){const g=grid(k,i,s.seed);add('route-'+k,g.name,g,'航线')}
+voyagePress.collect(add,slots);
 for(const k of cast)if(d.mail[k]||s.cards[k]){const g=grid(k,0,s.seed);add('mail-'+k,g.name,g,'来信')}
 for(const [k,v] of Object.entries(d.prizes))add(k,v.name,v.art,'挑战');
 for(const id of Object.keys(d.sets)){
@@ -8483,17 +8592,19 @@ panel.append(act('jIsland20','去布置我的海岛',islet20.open,'cta jCta20'))
 }
 function finished(t){
 show('作品已收好','<div id="miniWon20" class="journal20"></div>');
-const box=q('miniWon20'),cv=cv8(972);front8(t,null,cv);
+const box=q('miniWon20'),cv=cv8(972);
+if(t.routeKey)voyagePress.draw(t,t.island,t.routeKey,cv);
+else front8(t,null,cv);
 const earned=t.key.startsWith('side-')?'自由完成 · 原航线保持不变':'已收入系列 · 可在海岛摆放';
-box.append(cv,element('strong','',t.name),note(earned),pressButton60(t,'mini/'+t.key),act('shareMini20','分享作品',()=>j.share(cv,t.name)),
-act('continueMini20','继续收集',()=>journal('sets')),act('placeMini20','去布置我的海岛',islet20.open,'cta jCta20'))
+box.append(cv,element('strong','',t.name),note(earned),t.routeKey?voyagePress.buttonFor(t.island,t.routeKey,()=>finished(t)):pressButton60(t,'mini/'+t.key),act('shareMini20','分享作品',()=>j.share(cv,t.name)),
+act('continueMini20','继续收集',()=>journal('sets')),act('placeMini20','去布置我的海岛',()=>islet20.open(t.routeKey?voyagePress.id(t.island,t.routeKey):null),'cta jCta20'))
 }
-function decorate(card,img,title,item){
+function decorate(card,img,title,item,pin=s.pin20){
 const base=cv8(card.width);base.height=card.height;base.getContext('2d').drawImage(card,0,0);
 const c=card.getContext('2d'),group=element('div','pin20'),art=element('select','');
 art.id='pinSelect20';art.setAttribute('aria-label','选一件装饰');
 art.add(new Option('原版合影',''));
-const all=j.items();
+const all=j.items(islet20.slots());
 for(const a of all)art.add(new Option(a.name+' · '+a.group,a.id));
 const loc=element('select','');loc.id='pinAt20';loc.setAttribute('aria-label','装饰位置');
 for(const name of ['云间','海边','船头'])loc.add(new Option(name));
@@ -8503,7 +8614,7 @@ s.pin20=art.value?{id:art.value,slot:loc.selectedIndex}:null;
 commit();j.toast(art.value?'新合影将沿用这件装饰':'已恢复原版合影')
 });
 group.append(art,loc,keep,share);q('vPicture').after(group);
-if(s.pin20&&all.some(v=>v.id===s.pin20.id)){art.value=s.pin20.id;loc.selectedIndex=s.pin20.slot}
+if(pin&&all.some(v=>v.id===pin.id)){art.value=pin.id;loc.selectedIndex=pin.slot}
 function paint(touched){
 const a=all.find(v=>v.id===art.value);c.drawImage(base,0,0);loc.disabled=!a;keep.textContent=a?'下座岛沿用':'沿用原版';
 if(a){
@@ -8653,30 +8764,16 @@ const ocean=cv.getContext('2d');
 const charts={};
 function parts(k){
 if(charts[k])return charts[k];
-const a=grid(k,k==='cat'?0:1,seed),n=a.n;
-const tokens=a.map.map((v,i)=>v<0?null:[i%n-(n-1)/2,Math.floor(i/n)-(n-1)/2,a.pal[v]]).filter(Boolean);
-const img=document.createElement('canvas');img.width=img.height=n*28+6;
-const g=img.getContext('2d');
-for(const [x,y] of tokens){
-g.beginPath();g.arc(img.width/2+28*x,img.height/2+28*y+1,15.6,0,TAU);
-g.fillStyle='#142649';g.fill()
-}
-for(const [x,y,col] of tokens)bead(g,img.width/2+28*x,img.height/2+28*y,27.9,col,0);
-return charts[k]={tokens,img,n}
+const a=grid(k,k==='cat'?0:1,seed);
+const img=voyagePress.figure(a,k==='cat'?0:1,k,false);
+return charts[k]={img}
 }
 function actor(k,x,y,width,a,arrive=1){
-const {img,n,tokens}=parts(k),u=width/n;
-at(x,y,1,a,()=>{
-if(arrive>=1){
-const z=img.width/28*u;
-c.drawImage(img,-z/2,-z/2,z,z);return
-}
-for(const [dx,dy,col] of tokens){
-const t=ease((arrive-(n/2-.5-dy)*.48/(n-1))*1.93),v=1-t;
-if(!t)continue;
-c.globalAlpha=t;
-bead(c,(dx+v*(dx*1.65-3))*u,(dy-5*v-v*dx*dx*.39)*u,u*(1+.25*v),col,0)
-}
+if(arrive<=0)return;
+const {img}=parts(k),v=1-ease(arrive);
+at(x,y-18*v,1-.13*v,a-.14*v,()=>{
+c.globalAlpha*=1-v;c.shadowOffsetY=4;c.shadowBlur=5;c.shadowColor='#15244438';
+c.drawImage(img,-width/2,-width/2,width,width)
 })
 }
 function frame(seconds){
@@ -9193,7 +9290,7 @@ const b=on('resume31',current.go,'','carry31');
 b.append(element('b','','续拼 · '+current.title),element('span','',current.sub+'  ›'));body10.prepend(b)
 }
 if(s.place){
-const k=s.friend||s.place,place=on('place31',()=>islet20.open('route-'+k),'把'+(guides[k]||places[k])[0]+'摆到我的海岛  ›','place31');
+const k=s.friend||s.place,place=on('place31',()=>islet20.open(voyagePress.id(s.i,k)),'把'+(guides[k]||places[k])[0]+'摆到我的海岛  ›','place31');
 body10.append(place);
 if(s.i>1&&photo.querySelector('.vImage'))shine(photo,s)
 }
@@ -9319,7 +9416,7 @@ if(cast.includes(k))s.cards[k]=Math.max(s.cards[k]||0,medal);
 if(t.post){delete s.post[k];records.delete(t.id)}
 else{
 if(!choose(s).includes(k))return;
-journal20.archive(k);s.latest31='route-'+k;
+journal20.archive(k);
 if(s.place)s.friend=k;else{s.place=k;s.visitors=choose(s)}
 if(medal===3)s.stars++;
 s.badges.push(medal);if(s.friend&&errand(s)?.done)s.seals=(s.seals||0)+1;s.drafts={};
@@ -9332,9 +9429,14 @@ s.playing=null;s.screen=t.post?'post':'route';commit()
 function complete(t){
 if(!active8||target!==t||!win8)return;
 if(t.mosaic){resumeRegion11(t);return}
-if(t.extra20){home('book');hub20.finished(t);return}
-leave();home(t.post?'post':'route');
-if(t.post)portrait(t.key)
+clearTimeout(settle8);
+if(t.post){home('post');portrait(t.key);return}
+if(t.extra20){
+const finish=()=>{home('book');hub20.finished(t)};
+if(t.routeKey)voyagePress.open(t,t.routeKey,finish);else finish();
+return
+}
+voyagePress.open(t,t.key,()=>home('route',false))
 }
 function hide(){
 light30.stop();
@@ -9415,7 +9517,7 @@ sheet.style.left=idx%2?'-100%':'0';sheet.style.top=idx>1?'-100%':'0';d.append(sh
 return d
 }
 function sceneCanvas(item){
-const cv=cv8(1260);cv.height=714;cv.className='vImage';
+const cv=cv8(1260);cv.height=714;cv.className='vImage';cv.dataset.voyage=item.i;
 scene(cv,item,item.i,s.seed);const task=errand(item);if(item.friend&&task?.done)frank(cv,item,task);return cv
 }
 function gallery(item){
@@ -9424,10 +9526,10 @@ const tag=element('div','vLocation'+(item.i%2?'':' flipped'));
 tag.innerHTML=glyphs.pin+'<span>第 '+fmt(item.i)+' 座</span>';
 tag.append(element('b','',islandName({...item,seed:s.seed})));panel.append(cv,tag);return panel
 }
-function pressRoute60(i,k){
-return pressButton60(grid(k,i,s.seed),'route/'+i+'/'+k,undefined,true)
+function pressRoute60(i,k,update){
+return voyagePress.buttonFor(i,k,update||(()=>home('route',false)))
 }
-function dlScene(item,back){
+function dlScene(item,back,pin){
 const title=islandName({...item,seed:s.seed});
 const card=cv8(1340);card.height=948;const c=card.getContext('2d');
 c.fillStyle='#fff9e9';c.fillRect(0,0,1340,948);
@@ -9442,8 +9544,21 @@ c.font='bold 28px sans-serif';c.fillText('第 '+item.i+' 座',0,32,197);c.restor
 show('海岛合影','<img id="vPicture" class="vPicture" alt="海岛合影"><div class="actions"><button class="dialogbtn" id="vReturn">返回</button><a class="cta" download id="vDownload">保存合影</a></div><p class="foot8">也可以长按图片保存</p>');
 const img=q('vPicture');img.src=card.toDataURL('image/png');
 offerPrint(q('vDownload'),img,'岛屿拼豆-'+item.i+'-'+title+'.png');q('vReturn').onclick=back||closeDialog;
-hub20.decorate(card,img,title,item);
-body.append(pressRoute60(item.i,item.place),pressRoute60(item.i,item.friend))
+hub20.decorate(card,img,title,item,pin);
+function redraw(){
+const keep={id:q('pinSelect20').value,slot:q('pinAt20').selectedIndex};
+if(s.screen==='book'){
+const top=dom.scrollTop;
+for(const cv of dom.querySelectorAll('.vThumb canvas')){
+const row=past(Number(cv.dataset.voyage));
+if(row)cv.replaceWith(sceneCanvas(row))
+}
+if(q('islePreview20'))islet20.preview(q('islePreview20'));
+dom.scrollTop=top
+}else if(s.screen==='route')home('route',false);
+dlScene(item,back,keep)
+}
+body.append(pressRoute60(item.i,item.place,redraw),pressRoute60(item.i,item.friend,redraw))
 }
 function portrait(k){
 if(!s.cards[k])return;
@@ -9543,7 +9658,7 @@ paging.append(prev,element('span','',(showPage+1)+' / '+Math.ceil(n/4)),next);bo
 box.append(button('vPrimary','回到当前航线',()=>home('route')))
 }
 function guidebook(){
-show('无限航线','<section class="vHelp"><p><b>每座岛拼两幅</b>。在橘子港点「看故事」预览首航，两条路线任选其一。完成风景后可点「首航回忆」回看、保存明信片，以后也能在岛册找到。动画中可以跳过或直接选伙伴。每座岛先选一处风景，再选一个伙伴。完成后合影留在岛册，伙伴带你去下一座岛。</p><p>想快点拼就选小图。第二座岛起还有会变换形状的花、蝴蝶、城堡和风筝。熟悉的主题会再出现。</p><p>新图从白板开始，可自由换色或擦掉。按住看图，松开回到原位置。连划能一次放多颗，精点会放大指尖位置，松手放一颗，划出棋盘可取消。点「图纸」查看目标，点「提示」显示无色孔位，再点可收起。不用提示和检查拼完可获得金星。</p><p>点「创作」中的「照片拼豆」，从相册选照片并选择 81×81。全图统一取色，制作后可从任意分区开始。原照片仅用于取景，保存的是简化图纸和进度。</p><p>大图分成 27 × 27 的小区。点「分区」看进度或切换位置，点「放大」精拼 9 × 9。集齐各区自动合成整幅作品。</p><p>同一步的两幅图都可以试。拼好一幅后，另一幅试拼留在「在拼」中，续拼不改变航线。第二座岛起可以接委托，达成条件后合影会加盖专属邮戳。没完成也能出航。</p><p>点「今日同题」挑战三幅中高难度谜画，每天北京时间零点更新。解出任意一幅，即可在海岛摆放今日纪念品。可用题码或分享链接让朋友玩同一题。</p><p>在右上角「☰」中，点「拼块」把不同形状的彩豆拼回图纸局部，过关继续出题。双尺寸图鉴里每幅图都可选 27×27 轻松拼，或 81×81 分区精拼，进度独立保存。</p><p>点「挑战」进入无限谜画。用行列数字推理，解开后收集图章，点「下一关」继续。挑战和航线分开存档。</p><p>在「我的」找系列、材质和岛册，点「我的海岛」布置作品，在「拼块」试接纹路。在「我的」里选择对应存档进行备份或恢复。</p><p>进度保存在当前浏览器。清除浏览器数据可能丢失记录。</p><button type="button" class="textbtn" id="insideOld">打开经典图册</button></section><div class="actions"><button class="cta" id="vOkay">知道了</button></div>');
+show('无限航线','<section class="vHelp"><p><b>每座岛拼两幅</b>。拼完自动进入熨烫工坊。可手动熨烫或按标准直接上岛。在橘子港点「看故事」预览首航，两条路线任选其一。完成风景后可点「首航回忆」回看、保存明信片，以后也能在岛册找到。动画中可以跳过或直接选伙伴。每座岛先选一处风景，再选一个伙伴。完成后合影留在岛册，伙伴带你去下一座岛。</p><p>想快点拼就选小图。第二座岛起还有会变换形状的花、蝴蝶、城堡和风筝。熟悉的主题会再出现。</p><p>新图从白板开始，可自由换色或擦掉。按住看图，松开回到原位置。连划能一次放多颗，精点会放大指尖位置，松手放一颗，划出棋盘可取消。点「图纸」查看目标，点「提示」显示无色孔位，再点可收起。不用提示和检查拼完可获得金星。</p><p>点「创作」中的「照片拼豆」，从相册选照片并选择 81×81。全图统一取色，制作后可从任意分区开始。原照片仅用于取景，保存的是简化图纸和进度。</p><p>大图分成 27 × 27 的小区。点「分区」看进度或切换位置，点「放大」精拼 9 × 9。集齐各区自动合成整幅作品。</p><p>同一步的两幅图都可以试。拼好一幅后，另一幅试拼留在「在拼」中，续拼不改变航线。第二座岛起可以接委托，达成条件后合影会加盖专属邮戳。没完成也能出航。</p><p>点「今日同题」挑战三幅中高难度谜画，每天北京时间零点更新。解出任意一幅，即可在海岛摆放今日纪念品。可用题码或分享链接让朋友玩同一题。</p><p>在右上角「☰」中，点「拼块」把不同形状的彩豆拼回图纸局部，过关继续出题。双尺寸图鉴里每幅图都可选 27×27 轻松拼，或 81×81 分区精拼，进度独立保存。</p><p>点「挑战」进入无限谜画。用行列数字推理，解开后收集图章，点「下一关」继续。挑战和航线分开存档。</p><p>在「我的」找系列、材质和岛册，点「我的海岛」布置作品，在「拼块」试接纹路。在「我的」里选择对应存档进行备份或恢复。</p><p>进度保存在当前浏览器。清除浏览器数据可能丢失记录。</p><button type="button" class="textbtn" id="insideOld">打开经典图册</button></section><div class="actions"><button class="cta" id="vOkay">知道了</button></div>');
 q('insideOld').onclick=classics;
 q('vOkay').onclick=closeDialog
 }
